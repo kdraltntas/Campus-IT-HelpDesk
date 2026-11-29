@@ -81,21 +81,28 @@ Detailed business rules are maintained in the Business Rules Specification.
 
 | Component | Technology |
 |---|---|
-| Programming Language | C# |
-| Framework | ASP.NET Core |
+| Programming Language | C# 14 |
+| Framework | ASP.NET Core 10 |
 | Runtime | .NET 10 |
 | User Interface | Razor Pages |
 | Frontend Styling | Bootstrap |
 | Database | SQLite |
 | Object-Relational Mapping | Entity Framework Core |
-| Architecture | Modular Monolith |
+| Architecture | Layered Modular Monolith |
 | Automated Testing | xUnit |
+| Test Execution | VSTest |
+| Integration Testing | WebApplicationFactory |
+| In-Memory HTTP Testing | TestServer |
+| Code Coverage | Coverlet |
+| Coverage Report Format | Cobertura XML |
+| Test Result Format | TRX |
 | Version Control | Git |
 | Repository Hosting | GitHub |
 | Continuous Integration | GitHub Actions |
 | Containerization | Docker |
 | UML Modeling | PlantUML |
 | Development Environment | Visual Studio Code |
+| Command-Line Environment | PowerShell |
 
 ## Architecture
 
@@ -122,8 +129,11 @@ Campus-IT-HelpDesk/
 │   ├── CampusITHelpDesk.Application/
 │   ├── CampusITHelpDesk.Infrastructure/
 │   └── CampusITHelpDesk.Web/
-├── tests/ (planned test projects)
+├── tests/
+│   ├── CampusITHelpDesk.UnitTests/
+│   └── CampusITHelpDesk.IntegrationTests/
 ├── CampusITHelpDesk.slnx
+├── coverlet.runsettings
 ├── global.json
 ├── Directory.Build.props
 ├── .editorconfig
@@ -226,6 +236,7 @@ The project adopts the following software engineering practices:
 | [Requirements Prioritization and Backlog](docs/requirements-prioritization-and-backlog.md) | Product backlog and development planning |
 | [Git and GitHub Repository Setup](docs/repository-setup.md) | Repository initialization, configuration, and synchronization evidence |
 | [Solution Architecture and Project Structure](docs/solution-architecture.md) | Layered architecture, project dependencies, build and runtime verification |
+| [Testing Infrastructure](docs/testing-infrastructure.md) | Automated testing architecture, xUnit, integration testing, and code coverage verification |
 
 Additional technical documentation will be introduced as development progresses.
 
@@ -283,23 +294,62 @@ The current application displays the initial Razor Pages template. Product-speci
 
 ## Testing
 
-The project will use xUnit for automated verification.
+The solution includes two automated test projects.
 
-Planned testing activities include:
+| Project | Responsibility |
+|---|---|
+| CampusITHelpDesk.UnitTests | Isolated business logic and architectural verification |
+| CampusITHelpDesk.IntegrationTests | HTTP endpoints and component integration verification |
 
-- Unit testing.
-- Integration testing.
-- Boundary value analysis.
-- Equivalence partitioning.
-- Decision table testing.
-- State transition testing.
-- Authorization testing.
-- Concurrency testing.
-- Acceptance testing.
-- Performance testing.
-- Deployment smoke testing.
+### Run All Tests
 
-Actual test results and coverage reports will be recorded during implementation.
+```powershell
+dotnet test CampusITHelpDesk.slnx --configuration Debug
+```
+
+### Run Unit Tests
+
+```powershell
+dotnet test tests/CampusITHelpDesk.UnitTests/CampusITHelpDesk.UnitTests.csproj
+```
+
+### Run Integration Tests
+
+```powershell
+dotnet test tests/CampusITHelpDesk.IntegrationTests/CampusITHelpDesk.IntegrationTests.csproj
+```
+
+Integration tests use WebApplicationFactory and TestServer. A manually started web application is not required.
+
+### Code Coverage
+
+```powershell
+dotnet test CampusITHelpDesk.slnx --configuration Debug --settings coverlet.runsettings --collect "XPlat Code Coverage" --results-directory TestResults
+```
+
+Coverage reports are generated in Cobertura XML format.
+
+Generated test results and coverage artifacts are excluded from version control.
+
+### Initial Testing Baseline
+
+| Metric | Result |
+|---|---|
+| Unit and Architecture Tests | 2/2 Passed |
+| Integration Tests | 4/4 Passed |
+| Total Automated Tests | 6/6 Passed |
+| Failed Tests | 0 |
+| Skipped Tests | 0 |
+| Test Pass Rate | 100% |
+| Integration Line Coverage | 50% |
+| Integration Branch Coverage | 73.33% |
+| Unit Test Coverage | N/A |
+
+The initial coverage results describe the application infrastructure rather than implemented business functionality.
+
+The minimum 80% core business logic line coverage target will be evaluated after the relevant product functionality has been implemented.
+
+Detailed testing architecture and verification evidence are available in [Testing Infrastructure](docs/testing-infrastructure.md).
 
 ## Security and Privacy
 
@@ -314,23 +364,25 @@ The project is currently in the foundation stage.
 Completed activities:
 
 - Initial requirements engineering documentation.
-- Local Git and private GitHub repository initialization.
+- Git and private GitHub repository initialization.
 - Four-layer .NET solution initialization.
 - Architectural project reference configuration.
 - Repository-level SDK and build configuration.
-- Successful NuGet restore.
-- Successful Debug and Release builds.
-- Successful initial web application smoke tests (3/3).
+- Initial web application smoke tests (3/3).
+- xUnit unit and integration test infrastructure.
+- WebApplicationFactory and TestServer configuration.
+- Initial automated test execution (6/6).
+- Code coverage collection infrastructure.
 
-Remaining foundation activities:
+Remaining activities:
 
-- Automated unit and integration test infrastructure.
 - GitHub Actions continuous integration.
 - Formal branching and pull request policies.
 - Formal SRS preparation and independent review.
 - UML modeling.
+- Requirements-driven product implementation.
 
-Product-specific business functionality has not yet been implemented.
+Product-specific business logic has not yet been implemented.
 
 ## Academic Use
 

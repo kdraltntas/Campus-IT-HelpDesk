@@ -24,3 +24,8 @@ app.MapRazorPages()
    .WithStaticAssets();
 
 app.Run();
+
+// Expose the application entry point for integration testing.
+public partial class Program
+{
+}

@@ -5,4 +5,8 @@
     <Project Path="src/CampusITHelpDesk.Infrastructure/CampusITHelpDesk.Infrastructure.csproj" />
     <Project Path="src/CampusITHelpDesk.Web/CampusITHelpDesk.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CampusITHelpDesk.IntegrationTests/CampusITHelpDesk.IntegrationTests.csproj" />
+    <Project Path="tests/CampusITHelpDesk.UnitTests/CampusITHelpDesk.UnitTests.csproj" />
+  </Folder>
 </Solution>
