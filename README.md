@@ -187,6 +187,7 @@ The project adopts the following software engineering practices:
 | [User and System Requirements](docs/user-system-requirements.md) | Functional requirements and traceability |
 | [Non-Functional Requirements](docs/non-functional-requirements.md) | Measurable quality requirements |
 | [Requirements Prioritization and Backlog](docs/requirements-prioritization-and-backlog.md) | Product backlog and development planning |
+| [Git and GitHub Repository Setup](docs/repository-setup.md) | Repository initialization, configuration, and synchronization evidence |
 
 Additional technical documentation will be introduced as development progresses.
 
