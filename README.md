@@ -237,6 +237,7 @@ The project adopts the following software engineering practices:
 | [Git and GitHub Repository Setup](docs/repository-setup.md) | Repository initialization, configuration, and synchronization evidence |
 | [Solution Architecture and Project Structure](docs/solution-architecture.md) | Layered architecture, project dependencies, build and runtime verification |
 | [Testing Infrastructure](docs/testing-infrastructure.md) | Automated testing architecture, xUnit, integration testing, and code coverage verification |
+| [Continuous Integration](docs/continuous-integration.md) | GitHub Actions workflow, automated build and test verification, and CI execution evidence |
 
 Additional technical documentation will be introduced as development progresses.
 
@@ -351,6 +352,51 @@ The minimum 80% core business logic line coverage target will be evaluated after
 
 Detailed testing architecture and verification evidence are available in [Testing Infrastructure](docs/testing-infrastructure.md).
 
+## Continuous Integration
+
+The project uses GitHub Actions for automated build and test verification.
+
+[![Continuous Integration](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/workflows/ci.yml)
+
+### Workflow Configuration
+
+| Component | Configuration |
+|---|---|
+| CI Platform | GitHub Actions |
+| Workflow | .github/workflows/ci.yml |
+| Runner | Ubuntu 24.04 |
+| SDK Configuration | global.json |
+| Build Configuration | Release |
+| Automated Testing | xUnit and VSTest |
+| Code Coverage | Coverlet |
+| Test Reports | TRX and Cobertura XML |
+| Artifact Retention | 30 days |
+
+The workflow runs automatically for pull requests targeting main and pushes to main. Manual execution is also configured.
+
+### Initial CI Baseline
+
+| Metric | Result |
+|---|---|
+| Initial PR Workflow | Success |
+| Workflow Duration | 47 seconds |
+| Job Duration | 43 seconds |
+| Successfully Built Projects | 6/6 |
+| Build Warnings | 0 |
+| Build Errors | 0 |
+| Automated Tests Passed | 6/6 |
+| Integration Line Coverage | 58.62% |
+| Integration Branch Coverage | 73.33% |
+| Unit Test Coverage | N/A |
+| Artifact Publication | Successful |
+| Artifact Integrity Verification | Passed |
+
+The initial CI results represent infrastructure verification rather than formal business logic coverage compliance.
+
+Detailed configuration and execution evidence are available in [Continuous Integration](docs/continuous-integration.md).
+
+[View Initial Successful CI Execution](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/46292238751)
+
 ## Security and Privacy
 
 The project uses synthetic demonstration data.
@@ -373,10 +419,14 @@ Completed activities:
 - WebApplicationFactory and TestServer configuration.
 - Initial automated test execution (6/6).
 - Code coverage collection infrastructure.
+- GitHub Actions CI infrastructure and initial successful pull request workflow.
+- Remote Linux Release build verification (6/6 projects).
+- Remote automated test execution (6/6).
+- Automated test and coverage artifact publication.
+- SHA-256 artifact integrity verification.
 
 Remaining activities:
 
-- GitHub Actions continuous integration.
 - Formal branching and pull request policies.
 - Formal SRS preparation and independent review.
 - UML modeling.
