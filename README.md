@@ -97,6 +97,43 @@ Detailed business rules are maintained in the Business Rules Specification.
 | UML Modeling | PlantUML |
 | Development Environment | Visual Studio Code |
 
+## Architecture
+
+The application follows a layered modular monolith architecture.
+
+| Project | Responsibility |
+|---|---|
+| CampusITHelpDesk.Domain | Core entities and business rules |
+| CampusITHelpDesk.Application | Application use cases and interfaces |
+| CampusITHelpDesk.Infrastructure | Persistence and technical implementations |
+| CampusITHelpDesk.Web | Razor Pages presentation and application composition |
+
+The Domain project remains independent of the other application projects.
+
+All application projects target .NET 10.
+
+### Project Structure
+
+```text
+Campus-IT-HelpDesk/
+├── docs/
+├── src/
+│   ├── CampusITHelpDesk.Domain/
+│   ├── CampusITHelpDesk.Application/
+│   ├── CampusITHelpDesk.Infrastructure/
+│   └── CampusITHelpDesk.Web/
+├── tests/ (planned test projects)
+├── CampusITHelpDesk.slnx
+├── global.json
+├── Directory.Build.props
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+└── README.md
+```
+
+Detailed architecture and dependency rules are documented in [Solution Architecture and Project Structure](docs/solution-architecture.md).
+
 ## Project Management
 
 The project follows the Kanban development methodology.
@@ -188,6 +225,7 @@ The project adopts the following software engineering practices:
 | [Non-Functional Requirements](docs/non-functional-requirements.md) | Measurable quality requirements |
 | [Requirements Prioritization and Backlog](docs/requirements-prioritization-and-backlog.md) | Product backlog and development planning |
 | [Git and GitHub Repository Setup](docs/repository-setup.md) | Repository initialization, configuration, and synchronization evidence |
+| [Solution Architecture and Project Structure](docs/solution-architecture.md) | Layered architecture, project dependencies, build and runtime verification |
 
 Additional technical documentation will be introduced as development progresses.
 
@@ -202,9 +240,46 @@ The planned development environment requires:
 
 ## Build and Run
 
-The application solution has not yet been initialized.
+The solution contains four application projects targeting .NET 10.
 
-Build, test, and execution instructions will be added after the project structure and automated test infrastructure have been configured.
+### Restore Dependencies
+
+```powershell
+dotnet restore CampusITHelpDesk.slnx
+```
+
+### Debug Build
+
+```powershell
+dotnet build CampusITHelpDesk.slnx --configuration Debug --no-restore
+```
+
+### Release Build
+
+```powershell
+dotnet build CampusITHelpDesk.slnx --configuration Release --no-restore
+```
+
+### Configure Local HTTPS
+
+```powershell
+dotnet dev-certs https --trust
+```
+
+### Run the Web Application
+
+```powershell
+dotnet run --project src/CampusITHelpDesk.Web/CampusITHelpDesk.Web.csproj --launch-profile https
+```
+
+The default local development endpoints are:
+
+- HTTPS: https://localhost:7083
+- HTTP: http://localhost:5206
+
+The HTTP endpoint redirects requests to HTTPS.
+
+The current application displays the initial Razor Pages template. Product-specific functionality has not yet been implemented.
 
 ## Testing
 
@@ -236,7 +311,26 @@ Production university credentials, authentication secrets, private configuration
 
 The project is currently in the foundation stage.
 
-Initial requirements engineering documentation has been completed. Application implementation, automated verification, continuous integration, and deployment verification have not yet been completed.
+Completed activities:
+
+- Initial requirements engineering documentation.
+- Local Git and private GitHub repository initialization.
+- Four-layer .NET solution initialization.
+- Architectural project reference configuration.
+- Repository-level SDK and build configuration.
+- Successful NuGet restore.
+- Successful Debug and Release builds.
+- Successful initial web application smoke tests (3/3).
+
+Remaining foundation activities:
+
+- Automated unit and integration test infrastructure.
+- GitHub Actions continuous integration.
+- Formal branching and pull request policies.
+- Formal SRS preparation and independent review.
+- UML modeling.
+
+Product-specific business functionality has not yet been implemented.
 
 ## Academic Use
 

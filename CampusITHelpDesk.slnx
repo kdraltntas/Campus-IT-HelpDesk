@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CampusITHelpDesk.Application/CampusITHelpDesk.Application.csproj" />
+    <Project Path="src/CampusITHelpDesk.Domain/CampusITHelpDesk.Domain.csproj" />
+    <Project Path="src/CampusITHelpDesk.Infrastructure/CampusITHelpDesk.Infrastructure.csproj" />
+    <Project Path="src/CampusITHelpDesk.Web/CampusITHelpDesk.Web.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,87 @@
+# Campus IT Help Desk
+# Repository-wide coding conventions
+
+root = true
+
+# Default text settings
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# C# source files
+[*.cs]
+indent_size = 4
+
+# Using directives
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# Namespace conventions
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+# Type declaration preferences
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Code organization
+dotnet_style_require_accessibility_modifiers = always:suggestion
+dotnet_style_readonly_field = true:suggestion
+csharp_prefer_braces = true:suggestion
+
+# Expression preferences
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_style_expression_bodied_constructors = false:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+
+# Formatting
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+
+# Important diagnostics
+dotnet_diagnostic.CS8600.severity = warning
+dotnet_diagnostic.CS8602.severity = warning
+dotnet_diagnostic.CS8603.severity = warning
+dotnet_diagnostic.CS8618.severity = warning
+dotnet_diagnostic.IDE0005.severity = suggestion
+
+# XML and .NET project files
+[*.{xml,csproj,props,targets,slnx,config}]
+indent_size = 2
+
+# JSON and YAML configuration
+[*.{json,yml,yaml}]
+indent_size = 2
+
+# Web source files
+[*.{html,cshtml,css,js,ts}]
+indent_size = 4
+
+# Markdown documentation
+[*.md]
+trim_trailing_whitespace = false
+indent_size = 2
+
+# PlantUML diagrams
+[*.{puml,plantuml}]
+indent_size = 2
+
+# PowerShell scripts
+[*.ps1]
+indent_size = 4
+
+# Shell scripts
+[*.sh]
+indent_size = 2
+
+# Windows batch scripts
+[*.{bat,cmd}]
+end_of_line = crlf
