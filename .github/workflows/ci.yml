@@ -1,0 +1,90 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Verify .NET environment
+        run: |
+          dotnet --version
+          dotnet --info
+
+      - name: Restore dependencies
+        run: dotnet restore CampusITHelpDesk.slnx
+
+      - name: Build solution
+        id: build
+        run: dotnet build CampusITHelpDesk.slnx --configuration Release --no-restore
+
+      - name: Run unit tests and collect coverage
+        run: |
+          dotnet test tests/CampusITHelpDesk.UnitTests/CampusITHelpDesk.UnitTests.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --settings coverlet.runsettings \
+            --collect "XPlat Code Coverage" \
+            --results-directory TestResults/UnitTests \
+            --logger "trx;LogFileName=unit-tests.trx"
+
+      - name: Run integration tests and collect coverage
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          dotnet test tests/CampusITHelpDesk.IntegrationTests/CampusITHelpDesk.IntegrationTests.csproj \
+            --configuration Release \
+            --no-build \
+            --no-restore \
+            --settings coverlet.runsettings \
+            --collect "XPlat Code Coverage" \
+            --results-directory TestResults/IntegrationTests \
+            --logger "trx;LogFileName=integration-tests.trx"
+
+      - name: Verify generated test reports
+        run: |
+          test -s TestResults/UnitTests/unit-tests.trx
+          test -s TestResults/IntegrationTests/integration-tests.trx
+
+          test -n "$(find TestResults/UnitTests -name coverage.cobertura.xml -size +0c -print -quit)"
+          test -n "$(find TestResults/IntegrationTests -name coverage.cobertura.xml -size +0c -print -quit)"
+
+          echo "Test execution and coverage reports verified."
+
+      - name: Upload test and coverage artifacts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-and-coverage-results
+          path: |
+            TestResults/**/*.trx
+            TestResults/**/coverage.cobertura.xml
+          retention-days: 30
+          if-no-files-found: error
