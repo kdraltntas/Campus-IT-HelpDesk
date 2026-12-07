@@ -460,6 +460,7 @@ The repository contains an active ruleset named Main Branch Protection targeting
 | Pull request requirement | Enabled |
 | Required status checks | Enabled |
 | Required CI check | Build and Test |
+| Required status check source | GitHub Actions |
 | Up-to-date branch requirement | Enabled |
 | Review conversation resolution | Required |
 | Force push restriction | Enabled |
@@ -469,7 +470,7 @@ The repository contains an active ruleset named Main Branch Protection targeting
 
 The saved ruleset configuration has been verified.
 
-Runtime enforcement verification is tracked through CIHD-12 execution evidence. The required status check source is currently configured as Any source.
+The required status check source is restricted to GitHub Actions. Runtime enforcement verification is tracked through CIHD-12 execution evidence.
 
 ### Review Policy
 

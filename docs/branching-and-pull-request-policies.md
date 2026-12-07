@@ -599,19 +599,19 @@ An approval count of zero shall not be interpreted as evidence of peer review.
 | Require branches to be up to date before merging | Enabled |
 | Do not require status checks on creation | Disabled |
 | Required Status Check | Build and Test |
-| Status Check Source | Any source |
+| Status Check Source | GitHub Actions |
 
-The required check was added manually using the existing CI job display name.
+The required check was initially added manually using the existing CI job display name and the Any source configuration.
 
-At configuration time, GitHub did not offer an automatically discovered matching check.
+Pull Request #4 and Continuous Integration workflow run 47814166237 confirmed that the configured check matches the actual Build and Test job.
 
-The manually configured check shall be evaluated against the next actual pull request CI execution.
+Following successful CI execution, the required status check source was restricted to GitHub Actions.
 
-Where available, the source should be restricted to GitHub Actions after confirming the correct status check identity.
+This configuration reduces the risk of an identically named status check from another source satisfying the merge requirement.
 
-The current Any source configuration is less restrictive than a verified source-specific configuration.
+Verification of the source-specific check against the subsequent pull request revision remains pending.
 
-Runtime enforcement verification remains pending.
+Merge blocking during pending or failed CI has not yet been directly observed.
 
 ## 21. GitHub Actions Permissions
 
@@ -927,7 +927,7 @@ Risks and mitigation effectiveness shall be evaluated using actual evidence.
 
 The feature branch was created from the synchronized repository baseline.
 
-Remote publication and pull request integration remain pending at this documentation checkpoint.
+Remote branch publication has been completed and local and remote commit consistency has been verified. Pull Request #4 has been opened. Final integration remains pending.
 
 ## 34. Verification Results
 
@@ -941,7 +941,7 @@ Remote publication and pull request integration remain pending at this documenta
 | GIT-V-06 | Target branch and bypass configuration | Passed |
 | GIT-V-07 | Branch rule configuration | Passed |
 | GIT-V-08 | Pull request protection settings | Passed |
-| GIT-V-09 | Required status check configuration | Passed |
+| GIT-V-09 | Required status check configuration | Passed — GitHub Actions source configured |
 | GIT-V-10 | Actions permissions inspection | Completed |
 | GIT-V-11 | Workflow token permissions inspection | Completed |
 | GIT-V-12 | Feature branch creation | Passed |
@@ -949,8 +949,8 @@ Remote publication and pull request integration remain pending at this documenta
 | GIT-V-14 | Automatic template population | Pending |
 | GIT-V-15 | Documentation technical review | Passed — Technical self-review |
 | GIT-V-16 | README verification | Passed |
-| GIT-V-17 | Pull request CI execution | Pending |
-| GIT-V-18 | Required CI gate runtime verification | Pending |
+| GIT-V-17 | Pull request CI execution | Initial PR #4 execution passed; latest revision pending |
+| GIT-V-18 | Required CI gate runtime verification | Required check recognized; merge blocking verification pending |
 | GIT-V-19 | Post-merge main CI execution | Pending |
 | GIT-V-20 | Final repository synchronization and cleanup | Pending |
 
@@ -974,7 +974,7 @@ It does not independently prove that every configured restriction has blocked a 
 | AC-10 | Configuration verified |
 | AC-11 | Passed |
 | AC-12 | Configuration verified; runtime verification pending |
-| AC-13 | Required check configured; runtime verification pending |
+| AC-13 | Required check recognized; GitHub Actions source configured; runtime verification pending |
 | AC-14 | Configuration verified; runtime restrictions not individually exercised |
 | AC-15 | Policy documented; final execution pending |
 | AC-16 | Passed — Technical documentation self-review |
@@ -1000,13 +1000,14 @@ Final acceptance decisions shall be recorded after the corresponding verificatio
 | GIT-EV-09 | Feature branch creation terminal output | Available |
 | GIT-EV-10 | Pull request template verification output | Available |
 | GIT-EV-11 | Documentation and README verification | Available |
-| GIT-EV-12 | Commit and remote branch publication | Pending |
-| GIT-EV-13 | Pull request and review evidence | Pending |
-| GIT-EV-14 | Pull request CI and required check evidence | Pending |
+| GIT-EV-12 | Commit and remote branch publication | Available |
+| GIT-EV-13 | Pull request and review evidence | Pull request available; technical PR review pending |
+| GIT-EV-14 | Pull request CI and required check evidence | Initial PR #4 execution evidence available |
 | GIT-EV-15 | Merge verification | Pending |
 | GIT-EV-16 | Main branch CI execution | Pending |
 | GIT-EV-17 | Final repository verification | Pending |
 | GIT-EV-18 | Jira completion record | Pending |
+| GIT-EV-19 | Trusted status check source configuration | Available |
 
 Available evidence refers to observed screenshots and terminal outputs.
 
@@ -1022,6 +1023,9 @@ CIHD-12-ruleset-branch-rules.png
 CIHD-12-ruleset-pr-and-status-checks.png
 CIHD-12-actions-permissions.png
 CIHD-12-workflow-permissions.png
+CIHD-12-PR4-required-check-passed.png
+CIHD-12-PR4-CI-build-and-test-success.png
+CIHD-12-ruleset-trusted-status-check-source.png
 ```
 
 ## 37. Verification Limitations
@@ -1029,7 +1033,7 @@ CIHD-12-workflow-permissions.png
 The following limitations remain at this documentation checkpoint:
 
 - Runtime enforcement of the configured ruleset has not yet been observed.
-- The required status check uses the Any source configuration.
+- The required status check is restricted to GitHub Actions; verification against the subsequent pull request revision remains pending.
 - Automatic pull request template population remains pending.
 - Independent peer review is not established by the current technical self-review process.
 - Direct push, force push, and branch deletion restrictions have not been individually exercised.
