@@ -123,6 +123,10 @@ All application projects target .NET 10.
 
 ```text
 Campus-IT-HelpDesk/
+├── .github/
+│   ├── workflows/
+│   │   └── ci.yml
+│   └── pull_request_template.md
 ├── docs/
 ├── src/
 │   ├── CampusITHelpDesk.Domain/
@@ -238,6 +242,7 @@ The project adopts the following software engineering practices:
 | [Solution Architecture and Project Structure](docs/solution-architecture.md) | Layered architecture, project dependencies, build and runtime verification |
 | [Testing Infrastructure](docs/testing-infrastructure.md) | Automated testing architecture, xUnit, integration testing, and code coverage verification |
 | [Continuous Integration](docs/continuous-integration.md) | GitHub Actions workflow, automated build and test verification, and CI execution evidence |
+| [Branching and Pull Request Policies](docs/branching-and-pull-request-policies.md) | Git branching conventions, pull request workflow, review policies, branch protection, and CI quality gates |
 
 Additional technical documentation will be introduced as development progresses.
 
@@ -397,6 +402,93 @@ Detailed configuration and execution evidence are available in [Continuous Integ
 
 [View Initial Successful CI Execution](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/46292238751)
 
+## Repository Governance
+
+The project uses a lightweight Git branching strategy based on short-lived Jira-linked work item branches.
+
+### Branching Strategy
+
+| Branch Type | Naming Convention |
+|---|---|
+| Main | `main` |
+| Feature | `feature/CIHD-n-short-description` |
+| Bug Fix | `bugfix/CIHD-n-short-description` |
+| Hotfix | `hotfix/CIHD-n-short-description` |
+
+Normal development is performed on dedicated work item branches rather than directly on main.
+
+### Commit Message Convention
+
+```text
+CIHD-n: Concise English description
+```
+
+### Pull Request Workflow
+
+1. Synchronize the local main branch.
+2. Create a dedicated work item branch.
+3. Implement and verify the intended changes.
+4. Commit and push the changes.
+5. Open a pull request targeting main.
+6. Complete the applicable review.
+7. Verify the required CI checks.
+8. Merge using the merge commit strategy.
+9. Verify the post-merge repository state.
+10. Clean up the integrated branch and finalize Jira evidence.
+
+A standardized [Pull Request Template](.github/pull_request_template.md) is maintained in the repository.
+
+### Merge Strategy
+
+| Setting | Configuration |
+|---|---|
+| Merge commits | Enabled |
+| Squash merging | Disabled |
+| Rebase merging | Disabled |
+| Branch update suggestions | Enabled |
+| Automatic merging | Disabled |
+| Automatic branch deletion | Disabled |
+
+The merge commit strategy preserves original development revisions and supports traceable Test-Driven Development evidence.
+
+### Main Branch Protection
+
+The repository contains an active ruleset named Main Branch Protection targeting the default main branch.
+
+| Protection Rule | Configuration |
+|---|---|
+| Pull request requirement | Enabled |
+| Required status checks | Enabled |
+| Required CI check | Build and Test |
+| Up-to-date branch requirement | Enabled |
+| Review conversation resolution | Required |
+| Force push restriction | Enabled |
+| Branch deletion restriction | Enabled |
+| Required approving reviews | 0 |
+| Bypass list | Empty |
+
+The saved ruleset configuration has been verified.
+
+Runtime enforcement verification is tracked through CIHD-12 execution evidence. The required status check source is currently configured as Any source.
+
+### Review Policy
+
+Changes shall receive an appropriate technical review before integration.
+
+Technical self-review, AI-assisted review, and independent peer review shall be distinguished explicitly.
+
+The configured approval count does not establish independent reviewer participation or remove applicable academic review obligations.
+
+### Workflow Security
+
+The repository uses restricted default workflow token permissions. The Continuous Integration workflow explicitly requests read-only repository contents access.
+
+GitHub Actions pull request creation and approval permissions are disabled.
+
+Full-length Action commit SHA enforcement and Action allowlisting remain potential security improvements.
+
+Detailed policies, configuration records, and verification evidence are maintained in [Branching and Pull Request Policies](docs/branching-and-pull-request-policies.md).
+
 ## Security and Privacy
 
 The project uses synthetic demonstration data.
@@ -419,18 +511,36 @@ Completed activities:
 - WebApplicationFactory and TestServer configuration.
 - Initial automated test execution (6/6).
 - Code coverage collection infrastructure.
-- GitHub Actions CI infrastructure and initial successful pull request workflow.
+- GitHub Actions CI infrastructure.
+- Three successful CI workflow executions.
+- Successful pull request opening and synchronization checks.
+- Successful post-merge main branch CI execution.
 - Remote Linux Release build verification (6/6 projects).
 - Remote automated test execution (6/6).
 - Automated test and coverage artifact publication.
-- SHA-256 artifact integrity verification.
+- Initial CI artifact SHA-256 integrity verification.
+- Repository merge strategy configuration.
+- Main Branch Protection ruleset configuration.
+- Required CI status check configuration.
+- Workflow permissions inspection.
+- Standardized Pull Request Template creation.
+
+Current activities:
+
+- Finalization of branching and pull request policy documentation.
+- Repository governance documentation review.
+- Required CI gate runtime verification.
+- CIHD-12 pull request integration and final verification.
 
 Remaining activities:
 
-- Formal branching and pull request policies.
-- Formal SRS preparation and independent review.
+- Formal SRS preparation and independent requirements review.
 - UML modeling.
 - Requirements-driven product implementation.
+- Product-specific Test-Driven Development.
+- Requirements change management.
+- Deployment and operational verification.
+- Acceptance testing and final quality evaluation.
 
 Product-specific business logic has not yet been implemented.
 
