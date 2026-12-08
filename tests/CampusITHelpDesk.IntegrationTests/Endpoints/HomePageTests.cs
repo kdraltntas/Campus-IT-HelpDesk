@@ -1,15 +1,32 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace CampusITHelpDesk.IntegrationTests.Endpoints;
 
-public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>
+public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>, IDisposable
 {
     private readonly WebApplicationFactory<Program> _factory;
 
+    private readonly string _databasePath = Path.Combine(
+        Path.GetTempPath(),
+        $"cihd-home-{Guid.NewGuid():N}.db");
+
     public HomePageTests(WebApplicationFactory<Program> factory)
     {
-        _factory = factory;
+        _factory = factory.WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.AddInMemoryCollection(
+                    new Dictionary<string, string?>
+                    {
+                        ["ConnectionStrings:CampusITHelpDesk"] =
+                            $"Data Source={_databasePath};Pooling=False"
+                    });
+            });
+        });
     }
 
     private HttpClient CreateClient()
@@ -76,5 +93,20 @@ public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    public void Dispose()
+    {
+        _factory.Dispose();
+
+        foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" })
+        {
+            var path = _databasePath + suffix;
+
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
     }
 }
