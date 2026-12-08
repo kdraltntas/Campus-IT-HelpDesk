@@ -334,6 +334,63 @@ The initial schema uses EnsureCreatedAsync. A versioned migration strategy must 
 
 This command is a local setup mechanism, not a public registration or account administration feature.
 
+## Authorization Foundation
+
+CIHD-43 (US-02A), a child of CIHD-24 (US-02), establishes
+the initial server-side authorization foundation.
+
+| Policy | Permitted operational roles |
+|---|---|
+| OperationalUser | Requester, Technician, Coordinator |
+| RequesterOnly | Requester |
+| TechnicianOnly | Technician |
+| CoordinatorOnly | Coordinator |
+
+Named policies require a validated cookie identity with one
+account identifier, one operational role, and one session
+identifier. Anonymous or invalid sessions are challenged.
+Authenticated access denied by a policy returns HTTP 403.
+
+The existing Dashboard is an authenticated landing page,
+not the Coordinator operational statistics dashboard.
+
+Application-level `TicketAuthorization` evaluates operation,
+role, account activity, authentication, ownership, and
+technician assignment. Unsupported operations and invalid
+required context are denied by default.
+
+Future protected operations must obtain the actor from
+the validated server-side principal and ticket relationships
+from persistence. Request-supplied identifiers are lookup
+inputs, not authorization evidence. Lifecycle, timing,
+input validation, technician eligibility and concurrency
+guards remain independently required.
+
+Authorization decisions must be applied before restricted
+information is returned or business state is modified.
+
+### Authorization Verification
+
+- TDD-AUTHZ-01: original 20 authorization tests retained.
+- Additional boundary, identity and HTTP security checks
+  exercise unassigned ticket relationships, role mismatches,
+  malformed principals, named policies and account deactivation.
+- The HTTP authorization probe exists only in the integration
+  test host. It does not introduce production ticket endpoints.
+- Current local regression: 24 unit and 57 integration
+  tests passed, 81 tests in total.
+
+Traceability: SR-02, SR-23, DOC-004 Section 7.2,
+AC-US-02A-01 through AC-US-02A-05.
+
+CIHD-24 retains its original acceptance criteria. Actual
+ticket access, manipulated identifiers, unauthorized mutation
+and restricted ticket information checks must be verified
+when the respective persistent ticket operations are delivered.
+
+Versioned EF Core migrations are required before the next
+persistent schema change.
+
 ## Testing
 
 The solution includes two automated test projects.

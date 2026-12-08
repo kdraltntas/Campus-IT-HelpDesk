@@ -85,7 +85,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddOperationalAuthorization();
 
 var app = builder.Build();
 

@@ -1833,6 +1833,28 @@ Recommended labels include:
 
 Jira issue links shall be used to represent relevant dependencies and traceability relationships.
 
+### 24.5 Incremental Authorization Work Item
+
+| Backlog ID | Jira Key | Parent | Scope |
+|---|---|---|---|
+| US-02A | CIHD-43 | CIHD-24 / US-02 | Initial server-side authorization foundation |
+
+The decomposition follows Section 14.2. The original
+US-02 acceptance criteria, five-point estimate, requirements,
+and planned dates remain unchanged.
+
+The subtask has independent acceptance criteria and does
+not add effort points to the original estimate.
+
+US-02 remains an aggregate cross-cutting story until its
+original acceptance criteria are verified against actual
+implemented operations. The relevant downstream work items
+shall enforce and test resource-specific authorization,
+identifier manipulation, non-mutation, and confidentiality.
+
+Parent and child work items shall not be counted twice in
+delivery metrics.
+
 ## 25. Backlog Risks and Mitigation
 
 | Risk ID | Risk | Likelihood | Impact | Mitigation |
