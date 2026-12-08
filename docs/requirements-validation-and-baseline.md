@@ -5,11 +5,11 @@
 |---|---|
 | Document ID | CIHD-DOC-015 |
 | Related Work Item | CIHD-15 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Planned Start | 2026-11-28 |
 | Planned Completion | 2026-11-29 |
 | Methodology | Kanban |
-| Status | Draft - baseline candidate |
+| Status | Approved for initial academic MVP - author-attested; see Section 14.9 |
 | Source Revision | 84db253d6ba76542581b4c3fb0c3060bdc6e3726 |
 
 ## 1. Purpose and Scope
@@ -334,3 +334,346 @@ AI assistance is not independent human review.
 - CIHD-DOC-013 - Software Requirements Specification, Draft v1.1.
 - CIHD-DOC-014 - UML System Models, Draft v1.0.
 - CIHD-15 independent reviewer feedback supplied by the project author.
+
+## 14. CIHD-16 - Detailed Semantic Validation
+
+### 14.1 Review Context
+
+| Attribute | Value |
+|---|---|
+| Related Work Item | CIHD-16 |
+| Planned Start | 2026-11-29 |
+| Planned Completion | 2026-11-29 |
+| Source Revision | bd8fde84dc658fc09b0f548214054d4f3e97b860 |
+| Review Type | AI-assisted technical requirements inspection |
+| Document Revision | 1.1 |
+| Baseline Identifier | CIHD-RB-01 |
+| Formal Approval | Approved for initial academic MVP; author-attested verbal approval |
+
+The previous CIHD-15 records are retained as historical
+validation and integration checkpoints.
+
+CIHD-16 evaluates the remaining validation and approval scope.
+No normative requirement, business rule or UML model is modified
+by this document revision.
+
+### 14.2 Evaluation Criteria
+
+Each requirement is evaluated against the seven quality
+criteria specified in SRS Section 27.2.
+
+- V: Validity within documented stakeholder needs and MVP scope.
+- C: Consistency with related requirements and business rules.
+- Co: Completeness within the defined requirement scope.
+- R: Realism within the selected architecture and resources.
+- Ve: Verifiability through observable outcomes.
+- Cl: Comprehensibility of the specified behavior.
+- T: Traceability to source and verification records.
+
+Assessment notation:
+
+- S: Supported within the inspected specification.
+- L: Identified limitation or outstanding clarification.
+- P: Further confirmation or execution evidence required.
+
+Validity assessments are technical assessments of documented
+needs, not independent stakeholder approval.
+
+Realism assessments establish plausible design feasibility,
+not demonstrated implementation feasibility.
+
+All product verification candidates remain unexecuted unless
+separately supported by actual execution evidence.
+
+### 14.3 Requirement-Level Quality Assessment
+
+| Requirement | V | C | Co | R | Ve | Cl | T | Technical Assessment and Disposition |
+|---|---|---|---|---|---|---|---|---|
+| UR-01 | S | S | S | P | S | S | S | Role-scoped access supported by SR-01, SR-02 and SR-23; authentication verification mapping addressed below. |
+| UR-02 | S | S | S | P | S | S | S | Valid submission, unique ID, Open status and Medium priority align with SR-03, SR-04 and BR-01-03. |
+| UR-03 | S | S | S | P | S | S | S | Ownership, detail retrieval and retained history align with SR-02, SR-05 and SR-18. |
+| UR-04 | S | L | L | P | S | L | S | Assignment is defined; exceptional Resolved recovery remains subject to CLR-01. |
+| UR-05 | S | S | S | P | S | S | S | Category, impact and priority remain distinct; coordinator authority is preserved. |
+| UR-06 | S | S | S | P | S | S | S | Assigned technician access, start-work and resolution align with SR-11 and SR-12. |
+| UR-07 | S | L | L | P | S | L | S | Ownership, closure and inclusive reopening defined; CLR-01 and elapsed-time interpretation retained. |
+| UR-08 | L | S | S | P | S | S | S | Dashboard and deadline monitoring are coherent; uniform initial SLA remains an operational concern raised in IRF-04. |
+| SR-01 | S | S | S | P | S | S | L | Local authentication and active supported account checks are explicit; TV-43 alone is insufficient; SEC-01-04, SEC-15 and SEC-18 provide supplementary planned verification. |
+| SR-02 | S | S | S | P | S | S | S | Requester ownership, technician assignment and coordinator access match SRS Section 14 and UML-01. |
+| SR-03 | S | S | S | P | S | S | S | Server-side trimmed title, description and location boundaries and supported domain values are explicit. |
+| SR-04 | S | S | S | P | S | S | S | Creation defaults, ownership, timestamps, initial version and creation history align with BR-03 and SR-18. |
+| SR-05 | S | S | S | P | S | S | S | Authorized lists, persisted details and empty-state behavior are observable and consistent with SR-02. |
+| SR-06 | S | S | S | P | S | S | S | Six categories and coordinator-controlled unresolved-state modification align with BR-04 and BR-19. |
+| SR-07 | S | S | S | P | S | S | S | Four priorities; coordinator-only changes preserve deadline; impact does not determine priority automatically. |
+| SR-08 | S | S | S | P | S | S | S | Initial assignment guards, single assignee, concurrency and original deadline match FS-01 and UML-03. |
+| SR-09 | L | L | L | P | S | L | S | Standard reassignment and inactive-assignee recovery are explicit; role-ineligible Resolved recovery is not authorized by the existing rule. |
+| SR-10 | S | S | S | P | S | S | S | Five existing-state transitions and terminal Closed state align with BR-07 and UML-05. |
+| SR-11 | S | S | S | P | S | S | S | Assigned active technician starts work; first response is recorded once under BR-18. |
+| SR-12 | S | S | L | P | S | S | S | Minimum 20 non-whitespace characters and new resolution timestamp are explicit; CLR-02 remains a technical input-size consideration. |
+| SR-13 | S | S | S | P | S | S | S | Active owner closes a Resolved ticket; no automatic closure; prior resolution data preserved. |
+| SR-14 | S | L | L | P | S | L | S | Ownership, eligible assignee, current version and inclusive 0-72 elapsed-hour guards align with BR-16; CLR-01 remains open. Same-issue intent is not automatically diagnosable. |
+| SR-15 | L | S | S | P | S | S | S | Creation plus 24 elapsed hours is deterministic and preserved; IRF-04 proposes a future controlled SLA change. |
+| SR-16 | S | S | S | P | S | S | S | Strictly-after-deadline calculation and no response prerequisite preserve lifecycle state and stored data. |
+| SR-17 | S | S | S | P | S | S | S | On Time includes exact deadline; Late is retained separately from current overdue. |
+| SR-18 | S | S | S | P | S | S | S | Significant successful operations retain actor, timestamp and applicable values; ordinary history mutation is prohibited. |
+| SR-19 | S | S | S | P | S | S | S | Expected version, exactly-one competing success and atomic ticket/history persistence align with NFR-03 and both sequence models. |
+| SR-20 | S | S | S | P | S | S | S | Coordinator-only, read-only counts and overdue list; zero-count behavior is explicit. |
+| SR-21 | S | S | S | P | S | S | S | Critical before High; oldest first and stable ID tie-breaker; Resolved and Closed excluded. |
+| SR-22 | S | S | S | P | S | S | S | Assigned and In Progress counts only; inactive technicians with active assignments remain visible. |
+| SR-23 | S | S | L | P | S | L | S | Rejections preserve data and confidentiality; CLR-03 leaves exact UI and HTTP mappings to implementation. |
+| NFR-01 | S | S | S | P | S | S | S | Per-operation p95 <= 2000 ms, unexpected failures < 1%, 20 virtual users, three qualifying runs; NVT-01 pending. |
+| NFR-02 | S | S | S | P | S | S | S | Defined security cases, password protection, session invalidation and anti-forgery checks; NVT-02 pending. |
+| NFR-03 | S | S | S | P | S | S | S | Eight reliability scenarios with at least ten independent repetitions each; no integrity violations; NVT-03 pending. |
+| NFR-04 | S | S | S | P | S | S | S | At least three real participants and fifteen attempts, >=90% success and defined task timing; NVT-04 pending. |
+| NFR-05 | S | S | S | P | S | S | S | Defined core logic coverage >=80%, controlled clock, architectural separation and reproducible coverage; NVT-05 pending. |
+| NFR-06 | S | S | S | P | S | S | S | Two clean Docker deployments, readiness within 60 seconds, seven smoke tests and persistence after restart; NVT-06 pending. |
+
+The 37 rows constitute item-level technical inspection.
+They are not 37 passed product tests or unconditional
+requirements approvals.
+
+### 14.4 Business Rule Consistency Assessment
+
+| Rule | Related Requirements | Model Evidence | Assessment |
+|---|---|---|---|
+| BR-01 | SR-01, SR-02, SR-04 | UML-01, UML-05 | Active Requester and authenticated ownership are consistent. |
+| BR-02 | SR-03, SR-04 | UML-02, UML-05 | All mandatory ticket fields are represented; detailed validation remains textual. |
+| BR-03 | SR-04, SR-15 | UML-02, UML-05 | Open, Medium, no assignee and original deadline are consistent. |
+| BR-04 | SR-06-09 | UML-01, UML-03, UML-05 | Coordinator-controlled classification and assignment retained. |
+| BR-05 | SR-08, SR-09, SR-14 | UML-03, UML-04 | Exists, active and Technician role are consistent; recovery limitation recorded under CLR-01. |
+| BR-06 | SR-08, SR-09, SR-19 | UML-02, UML-03 | At most one current assignee and version-checked competing assignments. |
+| BR-07 | SR-10-14 | UML-05 | Permitted transitions align; Closed is terminal. |
+| BR-08 | SR-12 | UML-02, UML-05 | Assigned active technician, valid note and Resolved transition align. |
+| BR-09 | SR-13, SR-14 | UML-01, UML-04, UML-05 | Active authenticated ticket owner controls closure and reopening. |
+| BR-10 | SR-16, SR-17 | UML-02, UML-05 | No response and strictly later than deadline; derived flag. |
+| BR-11 | SR-18, SR-19 | UML-02-05 | Actor, timestamp, values and atomic history persistence align. |
+| BR-12 | SR-19, SR-23 | UML-03-05 | Stale, invalid and unauthorized requests do not commit successful changes. |
+| BR-13 | SR-03 | UML-02 | Trimmed title length 5-100 inclusive. |
+| BR-14 | SR-03 | UML-02 | Trimmed description length 20-2000 inclusive. |
+| BR-15 | SR-12 | UML-02, UML-05 | At least 20 non-whitespace characters; new note after reopening. CLR-02 retained. |
+| BR-16 | SR-09, SR-14 | UML-04, UML-05 | Inclusive 0-72 elapsed-hour guard; role-ineligible recovery gap remains open. |
+| BR-17 | SR-04, SR-15 | UML-02, UML-03, UML-04, UML-05 | Original 24-hour deadline preserved. IRF-04 remains a controlled change candidate. |
+| BR-18 | SR-11, SR-17 | UML-02, UML-04, UML-05 | First response recorded once and preserved; exact deadline is On Time. |
+| BR-19 | SR-03, SR-06 | UML-01, UML-02 | Six category values and coordinator-controlled changes align. |
+| BR-20 | SR-04, SR-07, SR-21 | UML-01, UML-02 | Four priorities and Medium creation default; no automatic impact-based priority. |
+| BR-21 | SR-16, SR-20 | UML-01, UML-02, UML-05 | Overdue remains independent of lifecycle and dashboard refresh does not mutate tickets. |
+| BR-22 | SR-03, SR-04 | UML-02 | Location length 1-200 and three supported impact values are consistent. |
+
+The five editable UML sources were inspected against the
+applicable textual rules. Conceptual models do not replace
+operation-specific guards, complete acceptance criteria,
+physical persistence design or executed tests.
+
+### 14.5 Scenario and Operation Walkthrough
+
+| Artifact | Semantic Assessment | Follow-Up |
+|---|---|---|
+| EL-SC-01 | Active requester, mandatory fields, Open/Medium defaults and deadline align with SR-03-04 and SR-15. | Verify creation and history atomically; include invalid and boundary inputs. |
+| EL-SC-02 | Coordinator prioritization, assignment and competing updates align with SR-07-09 and SR-19. | Use the current version after any preceding successful priority change. |
+| EL-SC-03 | Start work, resolution, closure and reopening align with SR-11-14. | Preserve first response and prior history; CLR-01 recovery limitation remains. |
+| EL-SC-04 | Unauthorized, invalid and stale requests are rejected without data changes or restricted disclosure. | Verify logical errors and persistence invariants under SR-23. |
+| EL-SC-05 | Dashboard counts, overdue boundaries and historical response classification align with SR-15-17 and SR-20-22. | Verify zero counts, stable priority ordering, workload and read-only behavior. |
+| FS-01 | Assignment actor, state, eligibility, version and deadline postconditions align with UML-03. | Cover competing assignments and history persistence failure. |
+| FS-02 | Ownership, timing, eligibility and version guards align with UML-04. | Failure list names inactive assignee; SR-14 and BR-16 also reject role-ineligible assignees. |
+| DT-01 | Seven reduced first-failure rules cover six Boolean guards; success requires all guards. | Preserve source-specific DT identifiers and test atomic persistence conflicts separately. |
+
+### 14.6 Boundary and Concurrency Assessment
+
+| Area | Required Behavior | Planned Verification |
+|---|---|---|
+| Title | 4 reject; 5 and 100 accept; 101 reject after trimming | TV-23-26 |
+| Description | 19 reject; 20 and 2000 accept; 2001 reject | TV-13-14, TV-27-28 |
+| Location | 0 reject; 1 and 200 accept; 201 reject | TV-15, TV-48-49; include explicit lower-bound case |
+| Resolution note | 19 non-whitespace reject; 20 satisfies length condition | TV-04-05, TV-51 |
+| Mandatory fields | Missing, whitespace-only and unsupported values rejected | TV-15-17, TV-41, TV-50; include unsupported impact |
+| Technician eligibility | Nonexistent, inactive or incorrect-role account rejected | TV-03, TV-21; include nonexistent account |
+| Initial response | Creation plus exactly 24 elapsed hours | TV-46 |
+| Overdue | Before and at deadline false; after deadline true if unanswered | TV-07, TV-53; include immediately-before case |
+| Response outcome | At deadline On Time; after deadline Late | TV-06, TV-35, TV-52 |
+| Reopening | Negative elapsed invalid; zero and 72 hours inclusive valid; later invalid | TV-08-09 and DT-04; include zero and negative elapsed cases |
+| Repeated resolution | Latest resolution establishes new reopening window | TV-54 |
+| Competing assignments | Exactly one otherwise valid version-conflicting operation succeeds | TV-10 |
+| Competing close/reopen | Exactly one operation succeeds against original version | TV-11 |
+| Atomic history | Required history write failure rolls back ticket modification | TV-45 |
+| Authorization | Role, active status, ownership and assignment enforced server-side | SEC-01-12, SEC-15, SEC-17-18 |
+
+Time-dependent tests shall use a controlled clock and the
+full supported timestamp precision. Listed cases are planned,
+not execution results.
+
+### 14.7 Independent Review Evidence Inspection
+
+| Attribute | Result |
+|---|---|
+| Evidence File | independent_requirements_review.txt |
+| Jira Evidence Location | CIHD-15, attachment 10087 |
+| Inspected Copy | Author-supplied file |
+| File Size | 6280 bytes |
+| SHA-256 | db3ad10578470777b038d24a783c28f6f07ec96af5f52ba9110bc719c11b6972 |
+| Reviewer | Gorkem Ocal |
+| Role | Simulated Client - Help Desk Coordinator |
+| Reviewed Materials | Five UML diagrams and requirements summary |
+| Responses Present | 5 of 5 |
+| Finding Consistency | IRF-01 through IRF-10 supported by the supplied text |
+| Exact Meeting Date and Reviewed Revision | Not established in the inspected file |
+| Conditional Operational Acceptance | Separately reported by project author |
+| Formal Baseline Approval | Not present in the inspected file |
+
+The inspected file size matches the Jira attachment metadata.
+The Jira attachment bytes were not independently downloaded
+and compared.
+
+The reviewer explicitly proposed priority-dependent SLA targets
+and recovery after loss of Technician role eligibility.
+
+The author retains the initial scope. This is distinct from
+formal approval by the appropriate authority.
+
+No independent PR approval is inferred from this feedback.
+
+### 14.8 Remaining Findings and Dispositions
+
+| Finding | Disposition |
+|---|---|
+| CLR-01 / RVF-01 | Accepted known MVP limitation by the designated simulated client representative, as reported by the author. Existing recovery authorization remains unchanged. |
+| CLR-02 | Preserve the existing minimum resolution note length. Technical request-size constraints require separate evaluation. |
+| CLR-03 | Refine HTTP and UI error mappings during implementation without changing logical outcomes. |
+| CLR-04 | Six measurable NFRs are specified; actual measurements remain pending. |
+| CLR-05 / RVF-05 | Original feedback inspected. Verbal baseline approval is author-attested. Earlier independent review chronology and exact reviewed revision remain unconfirmed. |
+| RVF-02 | Keep contextual DT identifiers. |
+| RVF-04 | Synchronize authoritative source specifications when normative changes are approved. |
+| VF-01 | Supplement SR-01 verification mapping with SEC-01-04, SEC-15 and SEC-18. These existing planned security cases cover the identified authentication verification gap. |
+| VF-02 | Preserve 72 elapsed hours, including weekends; do not interpret as three working days. |
+| SVF-01 | FS-02 failure-condition wording is narrower than the general eligibility guard. Apply SR-14 and BR-16 as authoritative. |
+| SVF-02 | Supplement planned verification with the boundary and eligibility cases identified in Section 14.6. |
+| IRF-04 | Uniform 24-hour policy accepted for the initial MVP; priority-dependent SLA remains a future controlled change. |
+
+### 14.9 Requirements Baseline Approval Record
+
+| Attribute | Value |
+|---|---|
+| Baseline Identifier | CIHD-RB-01 |
+| Baseline Status | Approved for initial academic MVP |
+| Approval Authority | Görkem Öcal |
+| Authority Role | Simulated Client Representative |
+| Authority Designation | Explicitly confirmed by project author |
+| Approval Method | Verbal approval, attested by project author |
+| Actual Approval Date | 2026-12-08 |
+| Author Review | Completed, 5 of 5 items, author-reported |
+| Approval Scope | Initial academic MVP under documented limitations |
+| Requirements Source Revision | 84db253d6ba76542581b4c3fb0c3060bdc6e3726 |
+| Technical Inspection Revision | bd8fde84dc658fc09b0f548214054d4f3e97b860 |
+| SRS Version | 1.1 |
+| UML Specification Version | 1.0 |
+| Validation Document Version | 1.1 |
+| Formal Product Requirements | 37 |
+| Business Rules | 22 |
+| Product Acceptance Criteria | 224 |
+| Normative Requirement Changes | None |
+| Normative Business Rule Changes | None |
+| UML Model Changes | None |
+
+#### Approved Baseline Decisions
+
+| Decision | Disposition |
+|---|---|
+| BD-01 | Retain the initial uniform 24-hour response deadline. |
+| BD-02 | Defer priority-dependent SLA to subsequent controlled requirements change management. |
+| BD-03 | Accept CLR-01 as a known initial MVP limitation without introducing new recovery authorization. |
+| BD-04 | Interpret the reopening period as 72 elapsed hours, including weekends. |
+| BD-05 | Approve the existing requirements and UML models as the initial MVP development baseline under the documented conditions. |
+
+#### Approval Authority and Evidence Boundary
+
+CIHD-DOC-002 Section 9 assigns operational requirements
+validation to the Help Desk Coordinator and service-level
+policy definition to the IT Department Manager.
+
+For this academic simulated-client project, the author
+explicitly designated Görkem Öcal as the representative
+authorized to approve the initial MVP baseline.
+
+The author reports that the representative accepted all
+proposed baseline decisions verbally on 2026-12-08.
+
+This is an author-attested verbal approval record.
+It is not a signed approval, independently authenticated
+communication or real institutional authorization.
+
+The earlier independent review evidence remains unchanged.
+Its exact review date and reviewed revision are not established
+by the available original feedback file.
+
+Evidence records:
+
+- CIHD-15: independent_requirements_review.txt.
+- CIHD-16: Baseline Decision - Author-Reported Acceptance.
+- CIHD-16: Author Review and Baseline Approval Evidence.
+- Jira work item: https://kadiraltintas.atlassian.net/browse/CIHD-16
+- Approval evidence comment: https://kadiraltintas.atlassian.net/browse/CIHD-16?focusedCommentId=10021
+
+The approval date is recorded solely as actual approval evidence.
+The original planned schedule remains unchanged.
+
+#### Baseline Control
+
+The approved specification content is identified through the
+source revision and Git blob register in Section 9.
+
+Sections 1-13 retain the historical CIHD-15 validation and
+baseline candidate records. Their pending approval statements
+are superseded for the current baseline by Section 14.9.
+
+The pinned SRS, source specifications and UML revisions retain
+their historical document metadata. This approval record
+establishes the effective baseline status of the identified
+content without rewriting historical source snapshots.
+
+Subsequent normative changes shall follow the requirements
+change management procedure defined in SRS Section 25.
+
+#### Accepted Limitations and Outstanding Activities
+
+- CLR-01 remains an accepted technical limitation, not a corrected defect.
+- CLR-02 remains a technical request-size consideration.
+- CLR-03 remains an implementation-level error presentation decision.
+- Earlier independent review provenance limitations remain recorded.
+- Product implementation and product-specific TDD remain pending.
+- Product acceptance tests and NFR verification remain unexecuted.
+- Future requirements changes require genuine change control.
+
+### 14.10 CIHD-16 Acceptance Criteria Checkpoint
+
+| Criterion | Status |
+|---|---|
+| AC-01 | Item-level requirements assessment reviewed by author |
+| AC-02 | Business rule and UML consistency assessment reviewed; CLR-01 limitation retained |
+| AC-03 | Scenario, form, decision table and boundary assessment reviewed |
+| AC-04 | Independent feedback inspected; provenance limitations explicitly retained |
+| AC-05 | CLR-01 accepted as known MVP limitation through author-attested approval |
+| AC-06 | CIHD-RB-01 approved within academic simulated-client scope; verbal evidence recorded |
+| AC-07 | Normative scope preserved; final repository verification required |
+| AC-08 | Repository integration, CI and post-merge closure evidence pending |
+
+### 14.11 Final Author Review and Assistance Record
+
+The project author confirmed completion of the following
+five review activities:
+
+1. Review of the 37 requirement assessments.
+2. Review of the 22 business rule assessments.
+3. Review of scenario, form-based and decision table assessments.
+4. Review of findings and clarification dispositions.
+5. Designation of the simulated client baseline approval authority.
+
+The author reported acceptance of the reviewed technical
+documentation and confirmed the verbal approval decision.
+
+AI assistance supported semantic inspection, assessment
+matrix preparation, approval record drafting and verification
+script generation.
+
+AI assistance does not constitute independent human review.
+
+No product implementation, product-specific TDD completion,
+executed acceptance testing or measured NFR compliance is
+claimed by the baseline approval record.
