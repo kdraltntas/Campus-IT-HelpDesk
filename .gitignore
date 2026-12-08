@@ -98,3 +98,6 @@ $RECYCLE.BIN/
 ~$*.docx
 ~$*.xlsx
 ~$*.pptx
+
+# Generated PlantUML exports
+/out/

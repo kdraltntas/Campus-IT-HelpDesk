@@ -1,0 +1,138 @@
+@startuml
+title UML-04 - Ticket Reopening and Failure Alternatives
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam NoteBackgroundColor #F0F5FA
+skinparam NoteBorderColor #9AAFC3
+skinparam NoteFontColor #263746
+autonumber
+
+actor "Requester / Ticket Owner" as Requester
+boundary "Razor Page\n(Web)" as Web
+control "Reopening Use Case\n(Application)" as App
+participant "Account Access Port" as Accounts
+participant "Ticket\n(Domain)" as Ticket
+participant "Time Source" as Clock
+participant "Persistence Port\n(Infrastructure implementation)" as Store
+database "SQLite\n(planned)" as DB
+
+Requester -> Web : Request reopening(ticketId, expectedVersion)
+
+note over Requester,Web
+  Reopening is requested when
+  the same issue persists.
+end note
+
+Web -> Web : Validate request and antiforgery protection
+Web -> App : Reopen ticket(command, authenticated identity)
+
+
+note over App,Accounts
+  Evaluation follows C1-C6
+  first-failure ordering.
+end note
+
+App -> Accounts : Check acting account
+Accounts --> App : Authentication, role and active status
+
+break C1 fails - unauthorized actor
+    App --> Web : Authentication / authorization rejection
+    Web --> Requester : Appropriate rejection
+end
+
+App -> Store : Load ticket(ticketId)
+Store -> DB : Read ticket snapshot
+DB --> Store : Snapshot or unavailable
+Store --> App : Ticket or unavailable
+
+break Ticket unavailable
+    App --> Web : ERR-03
+    Web --> Requester : Unavailable resource
+end
+
+App -> Ticket : Check requester ownership
+Ticket --> App : Ownership result
+
+break C2 fails - not owner
+    App --> Web : Authorization rejection
+    Web --> Requester : No restricted details disclosed
+end
+
+App -> Ticket : Check Resolved status
+Ticket --> App : State validation result
+
+break C3 fails - invalid state
+    App --> Web : ERR-08
+    Web --> Requester : Reopening rejected
+end
+
+App -> Clock : Get UTC time
+Clock --> App : nowUtc
+App -> Ticket : Validate latest resolution timestamp\nand elapsed reopening period
+Ticket --> App : Timing validation result
+
+note over App,Ticket
+  Valid elapsed time:
+  0-72 hours inclusive.
+end note
+
+break C4 fails - invalid or expired period
+    App --> Web : ERR-10
+    Web --> Requester : Reopening rejected
+end
+
+App -> Accounts : Check current assignee eligibility
+Accounts --> App : Exists, active and Technician role
+
+note over App,Accounts
+  CLR-01 recovery ambiguity
+  remains unresolved.
+end note
+
+break C5 fails - ineligible assignee
+    App --> Web : ERR-11
+    Web --> Requester : Assignment recovery required
+end
+
+App -> Ticket : Compare expected version
+Ticket --> App : Version comparison result
+
+break C6 fails - outdated version
+    App --> Web : ERR-12
+    Web --> Requester : Refresh required
+end
+
+App -> Ticket : Prepare reopening and history
+Ticket --> App : In Progress state;\nprior response and resolution information preserved
+
+note over App,Ticket
+  Original response deadline and
+  initial response timestamp
+  remain unchanged.
+end note
+
+App -> Store : Persist change and history atomically\nusing expected version
+Store -> DB : Transactional version-checked update\nand history insertion
+
+alt Transaction succeeds
+    DB --> Store : Committed
+    Store --> App : Updated ticket
+    App --> Web : Reopening successful
+    Web --> Requester : Confirmation
+else Concurrent closure or other update wins
+    DB --> Store : Version conflict
+    Store -> DB : Roll back active transaction
+    Store --> App : ERR-12
+    App --> Web : Concurrency conflict
+    Web --> Requester : Refresh required
+else Persistence or history write failure
+    DB --> Store : Failure
+    Store -> DB : Roll back active transaction
+    Store --> App : ERR-13
+    App --> Web : Persistence failure
+    Web --> Requester : Reopening unsuccessful
+end
+
+
+@enduml
