@@ -1,0 +1,103 @@
+@startuml
+title UML-03 - Initial Technician Assignment
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam NoteBackgroundColor #F0F5FA
+skinparam NoteBorderColor #9AAFC3
+skinparam NoteFontColor #263746
+autonumber
+
+actor "Help Desk Coordinator" as Coordinator
+boundary "Razor Page\n(Web)" as Web
+control "Assignment Use Case\n(Application)" as App
+participant "Account Access Port" as Accounts
+participant "Ticket\n(Domain)" as Ticket
+participant "Time Source" as Clock
+participant "Persistence Port\n(Infrastructure implementation)" as Store
+database "SQLite\n(planned)" as DB
+
+Coordinator -> Web : Submit assignment(ticketId,\ntechnicianId, expectedVersion)
+Web -> Web : Validate request and antiforgery protection
+Web -> App : Assign technician(command, authenticated identity)
+
+App -> Accounts : Check acting account
+Accounts --> App : Authentication, role and active status
+
+break Actor not authorized
+    App --> Web : Authentication / authorization rejection
+    Web --> Coordinator : Appropriate rejection
+end
+
+App -> Store : Load ticket(ticketId)
+Store -> DB : Read ticket snapshot
+DB --> Store : Snapshot or unavailable
+Store --> App : Ticket or unavailable
+
+break Ticket unavailable
+    App --> Web : ERR-03
+    Web --> Coordinator : Unavailable resource
+end
+
+App -> Ticket : Validate Open status and no assignee
+Ticket --> App : State validation result
+
+break Invalid assignment state
+    App --> Web : ERR-08
+    Web --> Coordinator : Assignment rejected
+end
+
+App -> Accounts : Check selected technician
+Accounts --> App : Exists, active and role
+
+break Technician ineligible
+    App --> Web : ERR-07
+    Web --> Coordinator : Assignment rejected
+end
+
+App -> Ticket : Compare expected version
+Ticket --> App : Version comparison result
+
+break Record version outdated
+    App --> Web : ERR-12
+    Web --> Coordinator : Refresh required
+end
+
+App -> Clock : Get UTC time
+Clock --> App : nowUtc
+
+App -> Ticket : Prepare assignment and history
+Ticket --> App : Assigned state, one assignee,\noriginal deadline preserved
+
+App -> Store : Persist change and history atomically\nusing expected version
+Store -> DB : Transactional version-checked update\nand history insertion
+
+note over Store,DB
+  Exactly one competing valid update
+  may succeed for the same original version.
+  Rejected operations commit neither ticket
+  changes nor successful-operation history.
+end note
+
+alt Transaction succeeds
+    DB --> Store : Committed
+    Store --> App : Updated ticket
+    App --> Web : Assignment successful
+    Web --> Coordinator : Confirmation and updated details
+else Concurrent update detected
+    DB --> Store : Version conflict
+    Store -> DB : Roll back active transaction
+    Store --> App : ERR-12
+    App --> Web : Concurrency conflict
+    Web --> Coordinator : Refresh required
+else Persistence or history write failure
+    DB --> Store : Failure
+    Store -> DB : Roll back active transaction
+    Store --> App : ERR-13
+    App --> Web : Persistence failure
+    Web --> Coordinator : Assignment unsuccessful
+end
+
+
+
+@enduml

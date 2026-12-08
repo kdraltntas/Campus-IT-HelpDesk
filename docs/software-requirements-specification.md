@@ -5,7 +5,8 @@
 |---|---|
 | Document ID | CIHD-DOC-013 |
 | Related Work Item | CIHD-13 |
-| Version | 1.0 |
+| UML Integration Work Item | CIHD-14 |
+| Version | 1.1 |
 | Planned Start Date | 2026-11-23 |
 | Planned Completion Date | 2026-11-24 |
 | Methodology | Kanban |
@@ -431,7 +432,7 @@ Usability expectations shall be evaluated using the measurable conditions define
 | Project Management | Jira |
 | Continuous Integration | GitHub Actions |
 | Containerization | Docker |
-| System Modeling | PlantUML |
+| System Modeling | Draw.io and PlantUML |
 
 The table identifies selected project technologies rather than claiming that every component has already been integrated or verified.
 
@@ -2512,7 +2513,7 @@ All verification targets represent planned requirements rather than completed me
 | Version Control | Git and GitHub |
 | Continuous Integration | GitHub Actions |
 | Containerization | Docker |
-| Modeling | PlantUML |
+| Modeling | Draw.io and PlantUML |
 
 Equivalent verification tools may be selected if they provide the required measurement accuracy and reproducible evidence.
 
@@ -4499,19 +4500,33 @@ The UML models shall describe the system boundary, operational actors, core doma
 
 The models shall complement rather than replace textual requirements, business rules, acceptance criteria, and verification specifications.
 
-PlantUML is the selected modeling technology.
+Draw.io and PlantUML are the selected modeling technologies.
+
+Draw.io is used for the use case, domain class and ticket
+state machine models. PlantUML is retained for both sequence
+diagrams. Each model has an editable source and a rendered
+SVG representation.
 
 ### 19.2 Required UML Model Register
 
-| Model | Planned Scope | Related Requirements | Status |
-|---|---|---|---|
-| Use Case Diagram | System boundary and operational actors | UR-01 through UR-08 | Planned |
-| Domain Class Diagram | Core ticket, account, assignment, and history concepts | SR-04, SR-08, SR-09, SR-18, SR-19 | Planned |
-| Sequence Diagram 1 | Technician assignment and associated operational validation | SR-02, SR-08, SR-10, SR-18, SR-19 | Planned |
-| Sequence Diagram 2 | Ticket reopening, including rejection and concurrency alternatives | SR-02, SR-09, SR-14, SR-18, SR-19, SR-23 | Planned |
-| Ticket State Machine Diagram | Ticket lifecycle, transition guards, and terminal state | SR-10 through SR-14, BR-07, BR-09, BR-16 | Planned |
+| ID | Model | Related Requirements | Editable Source | Rendered Diagram | Status |
+|---|---|---|---|---|---|
+| UML-01 | Use Case Diagram | UR-01 through UR-08 | [Draw.io](uml/use-case.drawio) | [SVG](uml/use-case.svg) | Prepared and reviewed |
+| UML-02 | Domain Class Diagram | SR-04, SR-08, SR-09, SR-18, SR-19 | [Draw.io](uml/domain-class.drawio) | [SVG](uml/domain-class.svg) | Prepared and reviewed |
+| UML-03 | Technician Assignment Sequence | SR-02, SR-08, SR-10, SR-18, SR-19 | [PlantUML](uml/sequence-assignment.puml) | [SVG](uml/sequence-assignment.svg) | Prepared and reviewed |
+| UML-04 | Ticket Reopening Sequence | SR-02, SR-09, SR-14, SR-18, SR-19, SR-23 | [PlantUML](uml/sequence-reopening.puml) | [SVG](uml/sequence-reopening.svg) | Prepared and reviewed |
+| UML-05 | Ticket State Machine Diagram | SR-10 through SR-14, BR-07, BR-09, BR-16 | [Draw.io](uml/ticket-state-machine.drawio) | [SVG](uml/ticket-state-machine.svg) | Prepared and reviewed |
 
-The listed model scopes and initial requirement references represent proposed modeling coverage and shall be refined during the corresponding UML work items.
+The listed requirement references retain the initial
+modeling coverage established in SRS version 1.0.
+
+Detailed model descriptions, additional traceability references,
+modeling decisions, review findings and verification evidence
+are maintained in
+[CIHD-DOC-014 - UML System Models](uml-system-models.md).
+
+Model references do not establish complete requirements
+verification or successful implementation.
 
 ### 19.3 Modeling Constraints
 
@@ -4528,11 +4543,23 @@ The UML models shall:
 
 ### 19.4 Model Completion and Validation
 
-The required UML models have not been completed at the initial SRS drafting checkpoint.
+All five required UML models have been prepared under CIHD-14.
 
-The corresponding model identifiers, source file paths, rendered diagram references, and review results shall be recorded when the models are created.
+At the 2026-12-08 verification checkpoint, the author
+successfully executed the model inventory, XML validation,
+sequence structure checks and export hash comparisons.
 
-Formal model consistency verification and independent requirements review remain pending.
+Visual layout review and AI-assisted technical self-review
+have been performed. The corresponding review findings,
+corrections and verification limitations are recorded in
+CIHD-DOC-014.
+
+The modeling technology adjustment and diagram preparation
+do not introduce normative changes to existing requirements,
+business rules or acceptance criteria.
+
+Independent requirements review, formal baseline approval
+and product verification remain pending.
 
 ## 20. Requirements Traceability
 
@@ -5905,7 +5932,7 @@ Completion of CIHD-13 establishes preparation of the initial SRS draft, not comp
 | Deferred Requirements | 20 | Deferred |
 | Requirements Change Candidates | 2 | Not approved for changed behavior |
 | Requirements Clarification Records | 5 | See Section 26 |
-| Required UML Diagrams | 5 | Planned |
+| Required UML Diagrams | 5 | Prepared and reviewed |
 
 ### 28.2 Academic Requirements Coverage
 
@@ -5917,10 +5944,10 @@ Completion of CIHD-13 establishes preparation of the initial SRS draft, not comp
 | Form-Based Specifications | 2 | 2 | Included |
 | Decision Tables | 1 | 1 | Included |
 | Detailed Operational Scenarios | 3 | 5 | Included |
-| Use Case Diagram | 1 | 0 | Planned |
-| Class Diagram | 1 | 0 | Planned |
-| Sequence Diagrams | 2 | 0 | Planned |
-| State Diagram | 1 | 0 | Planned |
+| Use Case Diagram | 1 | 1 | Prepared |
+| Class Diagram | 1 | 1 | Prepared |
+| Sequence Diagrams | 2 | 2 | Prepared |
+| State Diagram | 1 | 1 | Prepared |
 | Independent Requirements Review | Required | Not performed | Pending |
 
 The inventory describes specification coverage rather than completed academic assessment, implementation, or verification.
@@ -5999,6 +6026,7 @@ These activities remain subject to subsequent work items and verification eviden
 | Version | Description | Status |
 |---|---|---|
 | 1.0 | Initial integrated SRS draft consolidating existing user requirements, system requirements, non-functional requirements, business rules, operational specifications, traceability relationships, and validation plans | Draft |
+| 1.1 | CIHD-14 documentation integration: UML model register, modeling technology references, academic coverage and verification checkpoint; no normative requirement changes | Draft |
 
 ### 30.2 AI Assistance Record
 
@@ -6011,6 +6039,8 @@ AI assistance was used to support:
 - Identification of requirement clarification and identifier consistency issues.
 - Preparation of requirements validation and verification records.
 - Preparation of the initial UML model register.
+- Integration of the completed UML model references under CIHD-14.
+- Preparation of model verification and technical self-review documentation.
 
 Existing formal requirement records and business rule definitions were incorporated from version-controlled source documents.
 
