@@ -1,0 +1,37 @@
+@page
+@model CampusITHelpDesk.Web.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Dashboard</h1>
+
+    <p class="lead">
+        Welcome, @User.Identity?.Name.
+    </p>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h2 class="h5">Your session</h2>
+
+            <p class="mb-1">
+                Role:
+                @User.FindFirst(
+                    System.Security.Claims.ClaimTypes.Role)?.Value
+            </p>
+
+            <p class="text-secondary mb-0">
+                You are signed in to the Campus IT Help Desk.
+            </p>
+        </div>
+    </div>
+
+    <form method="post"
+          asp-page="/Account/Logout"
+          asp-antiforgery="true">
+        <button type="submit" class="btn btn-outline-secondary">
+            Sign out
+        </button>
+    </form>
+</div>

@@ -1757,41 +1757,41 @@ Progress records shall represent completed activities rather than planned accomp
 
 | Epic ID | Epic Title | Jira Key |
 |---|---|---|
-| EP-01 | Authentication and Authorization | Pending creation |
-| EP-02 | Ticket Creation and Tracking | Pending creation |
-| EP-03 | Classification and Technician Assignment | Pending creation |
-| EP-04 | Ticket Lifecycle Management | Pending creation |
-| EP-05 | SLA and Operational Dashboard | Pending creation |
-| EP-06 | Quality Assurance and Deployment | Pending creation |
+| EP-01 | Authentication and Authorization | CIHD-17 |
+| EP-02 | Ticket Creation and Tracking | CIHD-18 |
+| EP-03 | Classification and Technician Assignment | CIHD-19 |
+| EP-04 | Ticket Lifecycle Management | CIHD-20 |
+| EP-05 | SLA and Operational Dashboard | CIHD-21 |
+| EP-06 | Quality Assurance and Deployment | CIHD-22 |
 
 ### 24.3 Planned Development Item Mapping
 
 | Backlog ID | Jira Key | Initial Status |
 |---|---|---|
-| US-01 | Pending creation | Planned |
-| US-02 | Pending creation | Planned |
-| US-03 | Pending creation | Planned |
-| US-04 | Pending creation | Planned |
-| US-05 | Pending creation | Planned |
-| US-06 | Pending creation | Planned |
-| US-07 | Pending creation | Planned |
-| US-08 | Pending creation | Planned |
-| US-09 | Pending creation | Planned |
-| US-10 | Pending creation | Planned |
-| US-11 | Pending creation | Planned |
-| US-12 | Pending creation | Planned |
-| US-13 | Pending creation | Planned |
-| US-14 | Pending creation | Planned |
-| QT-01 | Pending creation | Planned |
-| QT-02 | Pending creation | Planned |
-| QT-03 | Pending creation | Planned |
-| QT-04 | Pending creation | Planned |
-| QT-05 | Pending creation | Planned |
-| QT-06 | Pending creation | Planned |
+| US-01 | CIHD-23 | Backlog |
+| US-02 | CIHD-24 | Backlog |
+| US-03 | CIHD-25 | Backlog |
+| US-04 | CIHD-26 | Backlog |
+| US-05 | CIHD-27 | Backlog |
+| US-06 | CIHD-28 | Backlog |
+| US-07 | CIHD-29 | Backlog |
+| US-08 | CIHD-30 | Backlog |
+| US-09 | CIHD-31 | Backlog |
+| US-10 | CIHD-32 | Backlog |
+| US-11 | CIHD-33 | Backlog |
+| US-12 | CIHD-34 | Backlog |
+| US-13 | CIHD-35 | Backlog |
+| US-14 | CIHD-36 | Backlog |
+| QT-01 | CIHD-37 | Backlog |
+| QT-02 | CIHD-38 | Backlog |
+| QT-03 | CIHD-39 | Backlog |
+| QT-04 | CIHD-40 | Backlog |
+| QT-05 | CIHD-41 | Backlog |
+| QT-06 | CIHD-42 | Backlog |
 
 The initial product backlog is established in this document.
 
-The corresponding Jira items shall be created during development backlog setup.
+The corresponding Jira items have been created. Initial Status records the status at creation, not the current operational status. Detailed planned dates are recorded in Jira without replacing the original weekly planning baseline.
 
 Once created, Jira shall serve as the operational source for work item statuses, priorities, assignments, workflow history, and implementation progress.
 
