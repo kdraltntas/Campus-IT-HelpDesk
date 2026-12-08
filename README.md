@@ -20,7 +20,7 @@ The application provides a structured workflow for ticket creation, classificati
 | Project Management | Jira |
 | Jira Project Key | CIHD |
 | Version | 0.1.0-dev |
-| Current Status | Project Foundation |
+| Current Status | Product Development |
 
 ## Core Features
 
@@ -184,7 +184,7 @@ Development activities shall remain traceable to Jira work items, requirements, 
 | Preliminary Verification Candidates | 60 |
 | Planned Acceptance Test Scenarios | 5 |
 
-The initial requirements engineering documentation has been prepared. Formal SRS baseline approval and independent requirements review remain pending.
+The initial requirements engineering documentation, SRS, UML models, and recorded requirements baseline approval are available. Approval provenance and independent review limitations remain documented in the requirements validation register.
 
 ## Quality Objectives
 
@@ -296,7 +296,43 @@ The default local development endpoints are:
 
 The HTTP endpoint redirects requests to HTTPS.
 
-The current application displays the initial Razor Pages template. Product-specific functionality has not yet been implemented.
+The application supports local authentication, protected session access, and logout. Full ticket management and operational dashboard functionality remain under development.
+
+### Create Local Demonstration Accounts
+
+Run the following command from the repository root in an interactive terminal:
+
+    dotnet run --project src/CampusITHelpDesk.Web/CampusITHelpDesk.Web.csproj --no-launch-profile -- --provision-local-account
+
+Enter a synthetic username, display name, and one of the supported operational roles:
+
+- Requester
+- Technician
+- Coordinator
+
+Enter and confirm a password when prompted. Password input is hidden and is not supplied as a command-line argument.
+
+The provisioning command stores a salted password hash in SQLite and rejects duplicate usernames. It creates an active account and exits without starting the web server.
+
+No default account passwords are included in the repository. Use synthetic demonstration credentials only.
+
+Run the provisioning command separately for each required demonstration account, then launch the application using the HTTPS profile.
+
+The authentication implementation uses:
+
+- Local SQLite account and session persistence.
+- ASP.NET Core PasswordHasher.
+- Protected authentication cookies.
+- Server-side session validation and revocation.
+- A fixed eight-hour session lifetime.
+- Anti-forgery validation for login and logout forms.
+- Cache protection for login and protected dashboard responses.
+
+The default database is created in the Web project's content root. Automated integration tests use isolated temporary databases.
+
+The initial schema uses EnsureCreatedAsync. A versioned migration strategy must be established before subsequent persistent schema changes. Do not delete an existing database containing required data to apply a schema change.
+
+This command is a local setup mechanism, not a public registration or account administration feature.
 
 ## Testing
 
@@ -498,7 +534,7 @@ Production university credentials, authentication secrets, private configuration
 
 ## Project Status
 
-The project is currently in the foundation stage.
+The project is currently in the first product development increment (INC-01).
 
 Completed activities:
 
@@ -528,22 +564,21 @@ Completed activities:
 
 Current activities:
 
-- Finalization of branching and pull request policy documentation.
-- Repository governance documentation review.
-- Required CI gate runtime verification.
-- CIHD-12 pull request integration and final verification.
+- INC-01 local authentication and security verification.
+- Incremental role-based authorization and ticket development.
+- Requirements traceability and product-specific testing.
 
 Remaining activities:
 
-- Formal SRS preparation and independent requirements review.
-- UML modeling.
-- Requirements-driven product implementation.
-- Product-specific Test-Driven Development.
+- Ticket management and lifecycle implementation.
+- Representative business logic TDD cycles.
+- Full authorization matrix verification.
 - Requirements change management.
 - Deployment and operational verification.
 - Acceptance testing and final quality evaluation.
+- Outstanding independent review and academic evidence obligations.
 
-Product-specific business logic has not yet been implemented.
+Authentication is implemented and locally verified. Full MVP functionality and final quality compliance have not yet been established.
 
 ## Academic Use
 

@@ -8,7 +8,16 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+const string provisionArgument = "--provision-local-account";
+
+var provisionAccount = args.Contains(
+    provisionArgument, StringComparer.Ordinal);
+
+var hostArguments = args
+    .Where(x => x != provisionArgument)
+    .ToArray();
+
+var builder = WebApplication.CreateBuilder(hostArguments);
 
 builder.Services.AddRazorPages();
 
@@ -47,6 +56,7 @@ builder.Services.AddScoped<
     LocalAuthenticationService>();
 
 builder.Services.AddScoped<LocalCookieEvents>();
+builder.Services.AddScoped<LocalAccountProvisioner>();
 
 builder.Services
     .AddAuthentication(
@@ -81,6 +91,16 @@ var app = builder.Build();
 
 await DatabaseInitializer.InitializeAsync(app.Services);
 
+if (provisionAccount)
+{
+    var exitCode =
+        await LocalAccountProvisioningCommand.RunAsync(app.Services);
+
+    await app.DisposeAsync();
+
+    return exitCode;
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
@@ -100,6 +120,8 @@ app.MapRazorPages()
     .WithStaticAssets();
 
 app.Run();
+
+return 0;
 
 // Expose the application entry point for integration testing.
 public partial class Program

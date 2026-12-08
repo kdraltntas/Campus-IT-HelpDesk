@@ -11,18 +11,30 @@ public sealed class LocalCookieEvents(
 {
     public const string SessionClaim = "cihd_session_id";
 
+    public static bool TryGetSessionIdentifiers(
+        ClaimsPrincipal? principal,
+        out Guid accountId,
+        out Guid sessionId)
+    {
+        var validAccount = Guid.TryParse(
+            principal?.FindFirstValue(ClaimTypes.NameIdentifier),
+            out accountId);
+
+        var validSession = Guid.TryParse(
+            principal?.FindFirstValue(SessionClaim),
+            out sessionId);
+
+        return validAccount && validSession;
+    }
+
     public override async Task ValidatePrincipal(
         CookieValidatePrincipalContext context)
     {
         var principal = context.Principal;
 
         if (principal is null ||
-            !Guid.TryParse(
-                principal.FindFirstValue(ClaimTypes.NameIdentifier),
-                out var accountId) ||
-            !Guid.TryParse(
-                principal.FindFirstValue(SessionClaim),
-                out var sessionId))
+            !TryGetSessionIdentifiers(
+                principal, out var accountId, out var sessionId))
         {
             await RejectAsync(context);
             return;

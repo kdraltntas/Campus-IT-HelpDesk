@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CampusITHelpDesk.Web.Pages.Account;
 
 [AllowAnonymous]
+[ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class LoginModel(
     ILocalAuthentication authentication) : PageModel
 {

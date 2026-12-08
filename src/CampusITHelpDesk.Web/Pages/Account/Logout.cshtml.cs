@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using CampusITHelpDesk.Application.Identity;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -21,12 +20,8 @@ public sealed class LogoutModel(
     public async Task<IActionResult> OnPostAsync(
         CancellationToken cancellationToken)
     {
-        if (Guid.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier),
-                out var accountId) &&
-            Guid.TryParse(
-                User.FindFirstValue(LocalCookieEvents.SessionClaim),
-                out var sessionId))
+        if (LocalCookieEvents.TryGetSessionIdentifiers(
+                User, out var accountId, out var sessionId))
         {
             await authentication.RevokeSessionAsync(
                 accountId,
