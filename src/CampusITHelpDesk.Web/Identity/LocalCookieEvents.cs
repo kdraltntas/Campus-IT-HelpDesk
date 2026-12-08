@@ -52,6 +52,15 @@ public sealed class LocalCookieEvents(
         }
     }
 
+    public override Task RedirectToAccessDenied(
+        RedirectContext<CookieAuthenticationOptions> context)
+    {
+        context.Response.StatusCode =
+            StatusCodes.Status403Forbidden;
+
+        return Task.CompletedTask;
+    }
+
     private static async Task RejectAsync(
         CookieValidatePrincipalContext context)
     {
