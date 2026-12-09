@@ -35,4 +35,24 @@ public sealed class TicketHistoryEntry
             NewValue = TicketStatus.Open.ToString()
         };
     }
+
+    internal static TicketHistoryEntry ForClassificationChange(
+        Ticket ticket,
+        Guid actorId,
+        DateTimeOffset changedAt,
+        string operationType,
+        string previousValue,
+        string newValue)
+    {
+        return new TicketHistoryEntry
+        {
+            Id = Guid.NewGuid(),
+            TicketId = ticket.Id,
+            ActorId = actorId,
+            OperationType = operationType,
+            TimestampUtc = changedAt.ToUniversalTime(),
+            PreviousValue = previousValue,
+            NewValue = newValue
+        };
+    }
 }
