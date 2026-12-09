@@ -164,6 +164,15 @@
         </div>
     </section>
 
+    @if (Model.CanClassify)
+    {
+        <a asp-page="./Classify"
+           asp-route-id="@ticket.Id"
+           class="btn btn-primary">
+            Classify ticket
+        </a>
+    }
+
     <a asp-page="./Index" class="btn btn-outline-secondary">
         Back to tickets
     </a>
