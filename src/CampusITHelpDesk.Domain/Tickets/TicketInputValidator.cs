@@ -2,6 +2,15 @@ namespace CampusITHelpDesk.Domain.Tickets;
 
 public static class TicketInputValidator
 {
+    public const int MinimumTitleLength = 5;
+    public const int MaximumTitleLength = 100;
+
+    public const int MinimumDescriptionLength = 20;
+    public const int MaximumDescriptionLength = 2000;
+
+    public const int MinimumLocationLength = 1;
+    public const int MaximumLocationLength = 200;
+
     public static IReadOnlyList<string> Validate(
         TicketCreationInput input)
     {
@@ -9,20 +18,26 @@ public static class TicketInputValidator
 
         var errors = new List<string>();
 
-        if (input.Title is null ||
-            input.Title.Trim().Length is < 5 or > 100)
+        if (!HasValidLength(
+                input.Title,
+                MinimumTitleLength,
+                MaximumTitleLength))
         {
             errors.Add(nameof(TicketCreationInput.Title));
         }
 
-        if (input.Description is null ||
-            input.Description.Trim().Length is < 20 or > 2000)
+        if (!HasValidLength(
+                input.Description,
+                MinimumDescriptionLength,
+                MaximumDescriptionLength))
         {
             errors.Add(nameof(TicketCreationInput.Description));
         }
 
-        if (input.Location is null ||
-            input.Location.Trim().Length is < 1 or > 200)
+        if (!HasValidLength(
+                input.Location,
+                MinimumLocationLength,
+                MaximumLocationLength))
         {
             errors.Add(nameof(TicketCreationInput.Location));
         }
@@ -40,5 +55,20 @@ public static class TicketInputValidator
         }
 
         return errors;
+    }
+
+    private static bool HasValidLength(
+        string? value,
+        int minimum,
+        int maximum)
+    {
+        if (value is null)
+        {
+            return false;
+        }
+
+        var length = value.Trim().Length;
+
+        return length >= minimum && length <= maximum;
     }
 }
