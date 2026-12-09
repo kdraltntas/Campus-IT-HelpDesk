@@ -55,4 +55,41 @@ public sealed class TicketHistoryEntry
             NewValue = newValue
         };
     }
+
+    internal static TicketHistoryEntry ForAssignment(
+        Ticket ticket,
+        Guid actorId,
+        DateTimeOffset assignedAt,
+        Guid technicianId)
+    {
+        return new TicketHistoryEntry
+        {
+            Id = Guid.NewGuid(),
+            TicketId = ticket.Id,
+            ActorId = actorId,
+            OperationType = "AssignTechnician",
+            TimestampUtc = assignedAt.ToUniversalTime(),
+            PreviousValue = null,
+            NewValue = technicianId.ToString()
+        };
+    }
+
+    internal static TicketHistoryEntry ForStatusChange(
+        Ticket ticket,
+        Guid actorId,
+        DateTimeOffset changedAt,
+        TicketStatus previousStatus,
+        TicketStatus newStatus)
+    {
+        return new TicketHistoryEntry
+        {
+            Id = Guid.NewGuid(),
+            TicketId = ticket.Id,
+            ActorId = actorId,
+            OperationType = "ChangeStatus",
+            TimestampUtc = changedAt.ToUniversalTime(),
+            PreviousValue = previousStatus.ToString(),
+            NewValue = newStatus.ToString()
+        };
+    }
 }
