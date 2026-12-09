@@ -7,7 +7,15 @@ public static class TicketResponseEvaluator
         DateTimeOffset? initialResponseAtUtc,
         DateTimeOffset nowUtc)
     {
-        // Minimal RED-stage implementation.
-        return TicketResponseOutcome.AwaitingResponse;
+        if (initialResponseAtUtc is { } response)
+        {
+            return response <= deadlineUtc
+                ? TicketResponseOutcome.OnTime
+                : TicketResponseOutcome.Late;
+        }
+
+        return nowUtc > deadlineUtc
+            ? TicketResponseOutcome.Overdue
+            : TicketResponseOutcome.AwaitingResponse;
     }
 }

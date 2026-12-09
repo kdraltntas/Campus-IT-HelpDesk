@@ -31,6 +31,13 @@ public sealed record TicketAccessContext(
 
 public static class TicketAuthorization
 {
+    public static bool IsOperationalActor(AuthorizationActor? actor) =>
+        actor is not null &&
+        actor.AccountId != Guid.Empty &&
+        actor.IsAuthenticated &&
+        actor.IsActive &&
+        OperationalRoles.IsSupported(actor.Role);
+
     /// <summary>
     /// Evaluates role and resource relationship permissions.
     /// Actor and ticket context must originate from trusted
@@ -43,11 +50,7 @@ public static class TicketAuthorization
         TicketOperation operation,
         TicketAccessContext? ticket = null)
     {
-        if (actor is null ||
-            actor.AccountId == Guid.Empty ||
-            !actor.IsAuthenticated ||
-            !actor.IsActive ||
-            !OperationalRoles.IsSupported(actor.Role))
+        if (actor is null || !IsOperationalActor(actor))
         {
             return false;
         }

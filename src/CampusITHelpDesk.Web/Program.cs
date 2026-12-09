@@ -89,6 +89,9 @@ builder.Services.AddAntiforgery(options =>
 builder.Services.AddScoped<ITicketCreationStore, TicketCreationStore>();
 builder.Services.AddScoped<TicketCreationService>();
 
+builder.Services.AddScoped<ITicketReadStore, TicketReadStore>();
+builder.Services.AddScoped<TicketTrackingService>();
+
 builder.Services.AddOperationalAuthorization();
 
 var app = builder.Build();
