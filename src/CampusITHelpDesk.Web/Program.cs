@@ -92,6 +92,10 @@ builder.Services.AddScoped<TicketCreationService>();
 builder.Services.AddScoped<ITicketReadStore, TicketReadStore>();
 builder.Services.AddScoped<TicketTrackingService>();
 
+builder.Services.AddScoped<
+    ITicketClassificationStore, TicketClassificationStore>();
+builder.Services.AddScoped<TicketClassificationService>();
+
 builder.Services.AddOperationalAuthorization();
 
 var app = builder.Build();

@@ -80,4 +80,76 @@ public sealed class Ticket
             Version = Guid.NewGuid()
         };
     }
+
+    public static bool CanChangeClassification(TicketStatus status) =>
+        status is TicketStatus.Open
+            or TicketStatus.Assigned
+            or TicketStatus.InProgress;
+
+    public IReadOnlyList<TicketHistoryEntry> ChangeClassification(
+        TicketCategory category,
+        TicketPriority priority,
+        Guid actorId,
+        DateTimeOffset changedAt)
+    {
+        if (!CanChangeClassification(Status))
+        {
+            throw new InvalidOperationException(
+                "The ticket status does not permit classification changes.");
+        }
+
+        if (!Enum.IsDefined(category))
+        {
+            throw new ArgumentOutOfRangeException(nameof(category));
+        }
+
+        if (!Enum.IsDefined(priority))
+        {
+            throw new ArgumentOutOfRangeException(nameof(priority));
+        }
+
+        if (actorId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "An actor identifier is required.",
+                nameof(actorId));
+        }
+
+        var entries = new List<TicketHistoryEntry>();
+
+        if (Category != category)
+        {
+            entries.Add(
+                TicketHistoryEntry.ForClassificationChange(
+                    this,
+                    actorId,
+                    changedAt,
+                    "ModifyCategory",
+                    Category.ToString(),
+                    category.ToString()));
+        }
+
+        if (Priority != priority)
+        {
+            entries.Add(
+                TicketHistoryEntry.ForClassificationChange(
+                    this,
+                    actorId,
+                    changedAt,
+                    "ModifyPriority",
+                    Priority.ToString(),
+                    priority.ToString()));
+        }
+
+        if (entries.Count == 0)
+        {
+            return entries;
+        }
+
+        Category = category;
+        Priority = priority;
+        Version = Guid.NewGuid();
+
+        return entries;
+    }
 }

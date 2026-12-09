@@ -1,4 +1,6 @@
 using CampusITHelpDesk.Application.Tickets;
+using CampusITHelpDesk.Application.Authorization;
+using CampusITHelpDesk.Domain.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +14,8 @@ public sealed class DetailsModel(
     TicketTrackingService trackingService) : PageModel
 {
     public TicketDetails? Details { get; private set; }
+
+    public bool CanClassify { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(
         [FromRoute] Guid id,
@@ -28,8 +32,22 @@ public sealed class DetailsModel(
         Details = await trackingService.GetAsync(
             actor, id, cancellationToken);
 
-        return Details is null
-            ? NotFound()
-            : Page();
+        if (Details is null)
+        {
+            return NotFound();
+        }
+
+        var ticket = Details.Ticket;
+        var context = new TicketAccessContext(
+            ticket.RequesterId, ticket.TechnicianId);
+
+        CanClassify =
+            Ticket.CanChangeClassification(ticket.Status) &&
+            TicketAuthorization.IsAllowed(
+                actor, TicketOperation.ModifyCategory, context) &&
+            TicketAuthorization.IsAllowed(
+                actor, TicketOperation.ModifyPriority, context);
+
+        return Page();
     }
 }
