@@ -1,4 +1,5 @@
 using CampusITHelpDesk.Domain.Identity;
+using CampusITHelpDesk.Domain.Tickets;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusITHelpDesk.Infrastructure.Persistence;
@@ -11,6 +12,11 @@ public sealed class HelpDeskDbContext(
 
     public DbSet<AuthenticationSession> AuthenticationSessions =>
         Set<AuthenticationSession>();
+
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+
+    public DbSet<TicketHistoryEntry> TicketHistoryEntries =>
+        Set<TicketHistoryEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,5 +54,67 @@ public sealed class HelpDeskDbContext(
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        var ticket = modelBuilder.Entity<Ticket>();
+
+        ticket.HasKey(x => x.Id);
+
+        ticket.Property(x => x.Title)
+            .HasMaxLength(TicketInputValidator.MaximumTitleLength)
+            .IsRequired();
+
+        ticket.Property(x => x.Description)
+            .HasMaxLength(TicketInputValidator.MaximumDescriptionLength)
+            .IsRequired();
+
+        ticket.Property(x => x.Location)
+            .HasMaxLength(TicketInputValidator.MaximumLocationLength)
+            .IsRequired();
+
+        ticket.Property(x => x.Category)
+            .HasConversion<string>()
+            .IsRequired();
+
+        ticket.Property(x => x.Impact)
+            .HasConversion<string>()
+            .IsRequired();
+
+        ticket.Property(x => x.Priority)
+            .HasConversion<string>()
+            .IsRequired();
+
+        ticket.Property(x => x.Status)
+            .HasConversion<string>()
+            .IsRequired();
+
+        ticket.Property(x => x.Version)
+            .IsConcurrencyToken();
+
+        ticket.HasOne<UserAccount>()
+            .WithMany()
+            .HasForeignKey(x => x.RequesterId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        ticket.HasOne<UserAccount>()
+            .WithMany()
+            .HasForeignKey(x => x.TechnicianId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        var history = modelBuilder.Entity<TicketHistoryEntry>();
+
+        history.HasKey(x => x.Id);
+
+        history.Property(x => x.OperationType)
+            .IsRequired();
+
+        history.HasOne<Ticket>()
+            .WithMany()
+            .HasForeignKey(x => x.TicketId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        history.HasOne<UserAccount>()
+            .WithMany()
+            .HasForeignKey(x => x.ActorId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
