@@ -569,7 +569,7 @@ The required status check source is restricted to GitHub Actions. Runtime enforc
 
 Changes shall receive an appropriate technical review before integration.
 
-Technical self-review, AI-assisted review, and independent peer review shall be distinguished explicitly.
+Author technical self-review, technical inspection, and independent peer review shall be distinguished explicitly.
 
 The configured approval count does not establish independent reviewer participation or remove applicable academic review obligations.
 

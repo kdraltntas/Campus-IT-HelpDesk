@@ -98,7 +98,7 @@ Describe known risks, unresolved limitations and any verification that has not b
 - Corrective actions:
 - Outstanding issues:
 
-Technical self-review and independent peer review must be distinguished. AI-assisted self-review must not be represented as independent reviewer approval.
+Author technical self-review, technical inspection, and independent peer review must be distinguished. Self-review or technical inspection without an independent reviewer must not be represented as independent peer approval.
 
 Record any applicable review limitations explicitly.
 
