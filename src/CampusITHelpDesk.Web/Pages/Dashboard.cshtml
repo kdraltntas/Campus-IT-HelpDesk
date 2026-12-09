@@ -27,6 +27,24 @@
         </div>
     </div>
 
+    @if (User.IsInRole(
+        CampusITHelpDesk.Domain.Identity.OperationalRoles.Requester))
+    {
+        @if (TempData["CreatedTicketId"] is Guid ticketId)
+        {
+            <div class="alert alert-success" role="status">
+                Ticket submitted successfully.
+                Ticket ID: <strong>@ticketId</strong>
+            </div>
+        }
+
+        <div class="mb-3">
+            <a asp-page="/Tickets/Create" class="btn btn-primary">
+                Create a support ticket
+            </a>
+        </div>
+    }
+
     <form method="post"
           asp-page="/Account/Logout"
           asp-antiforgery="true">

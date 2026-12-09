@@ -330,7 +330,15 @@ The authentication implementation uses:
 
 The default database is created in the Web project's content root. Automated integration tests use isolated temporary databases.
 
-The initial schema uses EnsureCreatedAsync. A versioned migration strategy must be established before subsequent persistent schema changes. Do not delete an existing database containing required data to apply a schema change.
+Database initialization uses versioned EF Core migrations. Fresh databases are initialized automatically, and versioned databases receive pending migrations.
+
+Unversioned legacy databases are rejected by default. Before migrating a legacy database, stop the application and back up the database. The `Database__AdoptLegacyIdentitySchema` environment variable may then be set to `true` for the controlled migration operation. Adoption requires an exact match to the initial identity schema and successful foreign key verification. Remove the setting after successful migration.
+
+Do not delete an existing database containing required data to apply a schema change. Database schema management assumes a single application instance during legacy adoption.
+
+Restore the repository-pinned EF Core CLI when working with migrations:
+
+    dotnet tool restore
 
 This command is a local setup mechanism, not a public registration or account administration feature.
 
@@ -388,8 +396,31 @@ ticket access, manipulated identifiers, unauthorized mutation
 and restricted ticket information checks must be verified
 when the respective persistent ticket operations are delivered.
 
-Versioned EF Core migrations are required before the next
-persistent schema change.
+Persistent schema changes shall be delivered using
+versioned EF Core migrations.
+
+## Ticket Creation
+
+Authenticated active requesters can create a technical support ticket
+from the Dashboard using the Create a support ticket action.
+
+The form accepts title, description, category, location, and impact.
+Validation is enforced on the server using the approved business rules.
+
+Ticket ownership is derived from the authenticated session. Status,
+priority, assignee, identifiers, timestamps, and the concurrency
+version are controlled by the application rather than form parameters.
+
+A successful creation persists the ticket and its creation history
+atomically, then redirects to the Dashboard and displays the
+generated ticket identifier.
+
+Ticket creation requires the Requester role and antiforgery validation.
+Invalid submissions and persistence failures do not create a
+successful-operation history entry.
+
+Ticket lists, detail views, subsequent lifecycle operations, and
+concurrency-controlled updates are delivered by later user stories.
 
 ## Testing
 

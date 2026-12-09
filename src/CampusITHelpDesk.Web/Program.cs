@@ -1,4 +1,5 @@
 using CampusITHelpDesk.Application.Identity;
+using CampusITHelpDesk.Application.Tickets;
 using CampusITHelpDesk.Domain.Identity;
 using CampusITHelpDesk.Infrastructure.Identity;
 using CampusITHelpDesk.Infrastructure.Persistence;
@@ -84,6 +85,9 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
+
+builder.Services.AddScoped<ITicketCreationStore, TicketCreationStore>();
+builder.Services.AddScoped<TicketCreationService>();
 
 builder.Services.AddOperationalAuthorization();
 
