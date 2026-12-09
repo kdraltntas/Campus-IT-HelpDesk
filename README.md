@@ -399,6 +399,29 @@ when the respective persistent ticket operations are delivered.
 Persistent schema changes shall be delivered using
 versioned EF Core migrations.
 
+## Ticket Creation
+
+Authenticated active requesters can create a technical support ticket
+from the Dashboard using the Create a support ticket action.
+
+The form accepts title, description, category, location, and impact.
+Validation is enforced on the server using the approved business rules.
+
+Ticket ownership is derived from the authenticated session. Status,
+priority, assignee, identifiers, timestamps, and the concurrency
+version are controlled by the application rather than form parameters.
+
+A successful creation persists the ticket and its creation history
+atomically, then redirects to the Dashboard and displays the
+generated ticket identifier.
+
+Ticket creation requires the Requester role and antiforgery validation.
+Invalid submissions and persistence failures do not create a
+successful-operation history entry.
+
+Ticket lists, detail views, subsequent lifecycle operations, and
+concurrency-controlled updates are delivered by later user stories.
+
 ## Testing
 
 The solution includes two automated test projects.

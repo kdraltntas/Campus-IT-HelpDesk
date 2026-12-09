@@ -1,0 +1,131 @@
+@page
+@model CampusITHelpDesk.Web.Pages.Tickets.CreateModel
+@{
+    ViewData["Title"] = "Create a support ticket";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Create a support ticket</h1>
+
+    <p class="text-secondary">
+        Describe your technical issue so the IT department can assist you.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" asp-antiforgery="true">
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"
+                     role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Title"
+                           class="form-label">Title</label>
+
+                    <input asp-for="Input.Title"
+                           class="form-control"
+                           aria-describedby="title-help" />
+
+                    <div id="title-help" class="form-text">
+                        5 to 100 characters after trimming.
+                    </div>
+
+                    <span asp-validation-for="Input.Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Description"
+                           class="form-label">Description</label>
+
+                    <textarea asp-for="Input.Description"
+                              class="form-control"
+                              rows="5"
+                              aria-describedby="description-help"></textarea>
+
+                    <div id="description-help" class="form-text">
+                        20 to 2000 characters after trimming.
+                    </div>
+
+                    <span asp-validation-for="Input.Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Category"
+                           class="form-label">Category</label>
+
+                    <select asp-for="Input.Category"
+                            class="form-select">
+                        <option value="">Select a category</option>
+                        <option value="NetworkAndConnectivity">
+                            Network &amp; Connectivity
+                        </option>
+                        <option value="HardwareAndPeripherals">
+                            Hardware &amp; Peripherals
+                        </option>
+                        <option value="SoftwareAndLicensing">
+                            Software &amp; Licensing
+                        </option>
+                        <option value="AccountAndAccess">
+                            Account &amp; Access
+                        </option>
+                        <option value="ClassroomAndAvSystems">
+                            Classroom / AV Systems
+                        </option>
+                        <option value="OtherAndGeneral">
+                            Other / General
+                        </option>
+                    </select>
+
+                    <span asp-validation-for="Input.Category"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Location" class="form-label">
+                        Location or remote-support context
+                    </label>
+
+                    <input asp-for="Input.Location"
+                           class="form-control"
+                           aria-describedby="location-help" />
+
+                    <div id="location-help" class="form-text">
+                        1 to 200 characters after trimming.
+                    </div>
+
+                    <span asp-validation-for="Input.Location"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Impact"
+                           class="form-label">Impact</label>
+
+                    <select asp-for="Input.Impact"
+                            class="form-select">
+                        <option value="">Select an impact level</option>
+                        <option value="Individual">Individual</option>
+                        <option value="MultipleUsers">Multiple Users</option>
+                        <option value="TeachingOrServiceDisruption">
+                            Teaching or Service Disruption
+                        </option>
+                    </select>
+
+                    <span asp-validation-for="Input.Impact"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit ticket
+                </button>
+
+                <a asp-page="/Dashboard"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
