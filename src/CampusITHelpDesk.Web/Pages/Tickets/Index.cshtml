@@ -1,0 +1,80 @@
+@page
+@model CampusITHelpDesk.Web.Pages.Tickets.IndexModel
+@using CampusITHelpDesk.Web.Pages.Tickets
+@using CampusITHelpDesk.Domain.Identity
+@{
+    ViewData["Title"] = Model.Heading;
+}
+
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-2 mb-3">
+        <h1 class="h2 mb-0">@Model.Heading</h1>
+
+        @if (User.IsInRole(OperationalRoles.Requester))
+        {
+            <a asp-page="./Create" class="btn btn-primary">
+                Create a support ticket
+            </a>
+        }
+    </div>
+
+    <p class="text-secondary">
+        Tickets available within your authorized access scope.
+    </p>
+
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="alert alert-info" role="status">
+            <h2 class="h5">No tickets available</h2>
+            <p class="mb-0">
+                There are currently no tickets within your access scope.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <caption>Authorized support tickets</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Ticket</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Technician</th>
+                        <th scope="col">Response</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <tr>
+                            <td class="text-break">
+                                <a asp-page="./Details"
+                                   asp-route-id="@ticket.Id">
+                                    @ticket.Title
+                                </a>
+                                <div class="small text-secondary">
+                                    @ticket.Id
+                                </div>
+                            </td>
+                            <td>@TicketDisplay.Category(ticket.Category)</td>
+                            <td>@TicketDisplay.Status(ticket.Status)</td>
+                            <td>@ticket.Priority</td>
+                            <td>@TicketDisplay.Technician(ticket)</td>
+                            <td>@TicketDisplay.Outcome(ticket.ResponseOutcome)</td>
+                            <td>@TicketDisplay.Timestamp(ticket.CreatedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-page="/Dashboard" class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+</div>

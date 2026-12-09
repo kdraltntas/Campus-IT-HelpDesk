@@ -30,7 +30,7 @@
     @if (User.IsInRole(
         CampusITHelpDesk.Domain.Identity.OperationalRoles.Requester))
     {
-        @if (TempData["CreatedTicketId"] is Guid ticketId)
+        @if (Model.CreatedTicketId is Guid ticketId)
         {
             <div class="alert alert-success" role="status">
                 Ticket submitted successfully.
@@ -44,6 +44,12 @@
             </a>
         </div>
     }
+
+    <div class="mb-3">
+        <a asp-page="/Tickets/Index" class="btn btn-outline-primary">
+            View tickets
+        </a>
+    </div>
 
     <form method="post"
           asp-page="/Account/Logout"

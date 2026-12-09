@@ -413,14 +413,41 @@ version are controlled by the application rather than form parameters.
 
 A successful creation persists the ticket and its creation history
 atomically, then redirects to the Dashboard and displays the
-generated ticket identifier.
+generated ticket identifier. The confirmation is bound to the
+originating authenticated session and consumed once on the Dashboard.
 
 Ticket creation requires the Requester role and antiforgery validation.
 Invalid submissions and persistence failures do not create a
 successful-operation history entry.
 
-Ticket lists, detail views, subsequent lifecycle operations, and
-concurrency-controlled updates are delivered by later user stories.
+Subsequent lifecycle operations and concurrency-controlled updates
+are delivered by later user stories.
+
+## Ticket Tracking
+
+Authenticated active users can open the ticket list from the
+Dashboard using the View tickets action.
+
+- Requesters can view only their own tickets.
+- Technicians can view only tickets assigned to them.
+- Coordinators can view all operational tickets.
+
+Ticket lists are filtered at the database level. Details and history
+are retrieved within the authorized resource scope. Missing and
+inaccessible tickets return HTTP 404 without disclosing ticket data.
+
+Ticket details display persisted ticket information, current status,
+priority, impact, technician assignment, UTC timestamps, response
+deadline, available resolution notes, and successful-operation history.
+
+Response outcomes are calculated without modifying persisted state.
+An unanswered ticket is overdue strictly after its deadline.
+A recorded response is classified as On Time or Late against
+the original response deadline.
+
+Tracking pages are read-only. Assignment, lifecycle transitions,
+resolution recording, and the operational monitoring dashboard
+remain within their respective planned user stories.
 
 ## Testing
 

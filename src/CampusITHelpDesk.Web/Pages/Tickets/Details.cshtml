@@ -1,0 +1,170 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.DetailsModel
+@using CampusITHelpDesk.Web.Pages.Tickets
+@{
+    ViewData["Title"] = "Ticket details";
+    var details = Model.Details!;
+    var ticket = details.Ticket;
+}
+
+<div class="container py-3">
+    <h1 class="h2">Ticket details</h1>
+    <p class="lead text-break">@ticket.Title</p>
+
+    <section class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h2 class="h5">Ticket information</h2>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Ticket ID</dt>
+                <dd class="col-sm-8 text-break">@ticket.Id</dd>
+
+                <dt class="col-sm-4">Requester ID</dt>
+                <dd class="col-sm-8 text-break">@ticket.RequesterId</dd>
+
+                <dt class="col-sm-4">Category</dt>
+                <dd class="col-sm-8">@TicketDisplay.Category(ticket.Category)</dd>
+
+                <dt class="col-sm-4">Impact</dt>
+                <dd class="col-sm-8">@TicketDisplay.Impact(details.Impact)</dd>
+
+                <dt class="col-sm-4">Location</dt>
+                <dd class="col-sm-8 text-break">@details.Location</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">@TicketDisplay.Status(ticket.Status)</dd>
+
+                <dt class="col-sm-4">Priority</dt>
+                <dd class="col-sm-8">@ticket.Priority</dd>
+
+                <dt class="col-sm-4">Assigned technician</dt>
+                <dd class="col-sm-8 text-break">
+                    @TicketDisplay.Technician(ticket)
+                    @if (ticket.TechnicianId is Guid technicianId)
+                    {
+                        <span class="small text-secondary">
+                            (@technicianId)
+                        </span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4">Created</dt>
+                <dd class="col-sm-8">
+                    @TicketDisplay.Timestamp(ticket.CreatedAtUtc)
+                </dd>
+            </dl>
+
+            <h3 class="h6 mt-3">Description</h3>
+
+            <p class="text-break mb-0" style="white-space: pre-wrap;">@details.Description</p>
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h2 class="h5">Response information</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Response deadline</dt>
+                <dd class="col-sm-8">
+                    @TicketDisplay.Timestamp(ticket.ResponseDeadlineUtc)
+                </dd>
+
+                <dt class="col-sm-4">Initial response</dt>
+                <dd class="col-sm-8">
+                    @TicketDisplay.Timestamp(ticket.InitialResponseAtUtc)
+                </dd>
+
+                <dt class="col-sm-4">Response outcome</dt>
+                <dd class="col-sm-8">
+                    @TicketDisplay.Outcome(ticket.ResponseOutcome)
+                </dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h2 class="h5">Resolution information</h2>
+            <dl class="row">
+                <dt class="col-sm-4">Latest resolution</dt>
+                <dd class="col-sm-8">
+                    @TicketDisplay.Timestamp(details.LatestResolvedAtUtc)
+                </dd>
+
+                <dt class="col-sm-4">Closed</dt>
+                <dd class="col-sm-8">
+                    @TicketDisplay.Timestamp(details.ClosedAtUtc)
+                </dd>
+            </dl>
+
+            <h3 class="h6">Resolution note</h3>
+            @if (string.IsNullOrWhiteSpace(details.ResolutionNote))
+            {
+                <p class="text-secondary mb-0">
+                    No resolution note recorded.
+                </p>
+            }
+            else
+            {
+                <p class="text-break mb-0" style="white-space: pre-wrap;">@details.ResolutionNote</p>
+            }
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h2 class="h5">Ticket history</h2>
+
+            @if (details.History.Count == 0)
+            {
+                <p class="text-secondary mb-0">
+                    No history entries available.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <caption>Successful ticket operations</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Timestamp</th>
+                                <th scope="col">Operation</th>
+                                <th scope="col">Actor ID</th>
+                                <th scope="col">Previous value</th>
+                                <th scope="col">New value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in details.History)
+                            {
+                                <tr>
+                                    <td>
+                                        @TicketDisplay.Timestamp(entry.TimestampUtc)
+                                    </td>
+                                    <td>
+                                        @TicketDisplay.Operation(entry.OperationType)
+                                        <div class="small text-secondary text-break">
+                                            Entry ID: @entry.Id
+                                        </div>
+                                    </td>
+                                    <td class="text-break">@entry.ActorId</td>
+                                    <td class="text-break">
+                                        @(entry.PreviousValue ?? "Not applicable")
+                                    </td>
+                                    <td class="text-break">
+                                        @(entry.NewValue ?? "Not applicable")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <a asp-page="./Index" class="btn btn-outline-secondary">
+        Back to tickets
+    </a>
+</div>

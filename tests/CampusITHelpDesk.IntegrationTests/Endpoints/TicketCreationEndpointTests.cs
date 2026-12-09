@@ -291,7 +291,7 @@ public sealed class TicketCreationEndpointTests
                 ticket.ResponseDeadlineUtc);
 
             var history = Assert.Single(
-                histories.Where(x => x.TicketId == ticket.Id));
+                histories, x => x.TicketId == ticket.Id);
 
             Assert.Equal(requesterId, history.ActorId);
             Assert.Equal("CreateTicket", history.OperationType);
