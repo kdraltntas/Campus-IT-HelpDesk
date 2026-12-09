@@ -14,8 +14,8 @@ The application provides a structured workflow for ticket creation, classificati
 |---|---|
 | Project Name | Campus IT Help Desk |
 | Course | Software Engineering |
-| Academic Term | 2026â€“2027 Fall Semester |
-| Project Topic | Topic 4 â€“ IT Help Desk and Service Request Workflow |
+| Academic Term | 2026–2027 Fall Semester |
+| Project Topic | Topic 4 – IT Help Desk and Service Request Workflow |
 | Development Methodology | Kanban |
 | Project Management | Jira |
 | Jira Project Key | CIHD |
@@ -52,7 +52,7 @@ The following capabilities are planned for the initial Minimum Viable Product:
 
 ## Ticket Lifecycle
 
-Open â†’ Assigned â†’ In Progress â†’ Resolved â†’ Closed
+Open → Assigned → In Progress → Resolved → Closed
 
 An eligible Resolved ticket may return to In Progress through an authorized reopening operation.
 
@@ -67,9 +67,9 @@ Overdue information is represented independently of ticket lifecycle status.
 | Default Priority | Medium |
 | Impact Levels | 3 |
 | Maximum Current Assignees | 1 |
-| Ticket Title Length | 5â€“100 characters |
-| Ticket Description Length | 20â€“2000 characters |
-| Ticket Location Length | 1â€“200 characters |
+| Ticket Title Length | 5–100 characters |
+| Ticket Description Length | 20–2000 characters |
+| Ticket Location Length | 1–200 characters |
 | Minimum Resolution Note Length | 20 non-whitespace characters |
 | Initial Response Deadline | 24 elapsed hours |
 | Reopening Period | 72 elapsed hours |
@@ -123,27 +123,27 @@ All application projects target .NET 10.
 
 ```text
 Campus-IT-HelpDesk/
-â”œâ”€â”€ .github/
-â”‚   â”œâ”€â”€ workflows/
-â”‚   â”‚   â””â”€â”€ ci.yml
-â”‚   â””â”€â”€ pull_request_template.md
-â”œâ”€â”€ docs/
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ CampusITHelpDesk.Domain/
-â”‚   â”œâ”€â”€ CampusITHelpDesk.Application/
-â”‚   â”œâ”€â”€ CampusITHelpDesk.Infrastructure/
-â”‚   â””â”€â”€ CampusITHelpDesk.Web/
-â”œâ”€â”€ tests/
-â”‚   â”œâ”€â”€ CampusITHelpDesk.UnitTests/
-â”‚   â””â”€â”€ CampusITHelpDesk.IntegrationTests/
-â”œâ”€â”€ CampusITHelpDesk.slnx
-â”œâ”€â”€ coverlet.runsettings
-â”œâ”€â”€ global.json
-â”œâ”€â”€ Directory.Build.props
-â”œâ”€â”€ .editorconfig
-â”œâ”€â”€ .gitattributes
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
+├── .github/
+│   ├── workflows/
+│   │   └── ci.yml
+│   └── pull_request_template.md
+├── docs/
+├── src/
+│   ├── CampusITHelpDesk.Domain/
+│   ├── CampusITHelpDesk.Application/
+│   ├── CampusITHelpDesk.Infrastructure/
+│   └── CampusITHelpDesk.Web/
+├── tests/
+│   ├── CampusITHelpDesk.UnitTests/
+│   └── CampusITHelpDesk.IntegrationTests/
+├── CampusITHelpDesk.slnx
+├── coverlet.runsettings
+├── global.json
+├── Directory.Build.props
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+└── README.md
 ```
 
 Detailed architecture and dependency rules are documented in [Solution Architecture and Project Structure](docs/solution-architecture.md).
@@ -154,7 +154,7 @@ The project follows the Kanban development methodology.
 
 ### Workflow
 
-Backlog â†’ Ready â†’ In Progress â†’ Review â†’ Done
+Backlog → Ready → In Progress → Review → Done
 
 ### Work-in-Progress Limits
 
@@ -206,7 +206,7 @@ The project adopts the following software engineering practices:
 - Requirements-driven development.
 - Incremental delivery.
 - Test-Driven Development (TDD).
-- Redâ€“Greenâ€“Refactor cycles.
+- Red–Green–Refactor cycles.
 - Unit and integration testing.
 - Acceptance testing.
 - Git-based version control.
