@@ -1,3 +1,5 @@
+using CampusITHelpDesk.Domain.Identity;
+
 namespace CampusITHelpDesk.Domain.Tickets;
 
 public sealed class Ticket
@@ -148,6 +150,68 @@ public sealed class Ticket
 
         Category = category;
         Priority = priority;
+        Version = Guid.NewGuid();
+
+        return entries;
+    }
+
+    public static bool CanAssignTechnician(
+        TicketStatus status,
+        Guid? technicianId) =>
+        status == TicketStatus.Open &&
+        technicianId is null;
+
+    public static bool IsEligibleTechnician(
+        UserAccount? technician) =>
+        technician is not null &&
+        technician.Id != Guid.Empty &&
+        technician.IsActive &&
+        technician.Role == OperationalRoles.Technician;
+
+    public IReadOnlyList<TicketHistoryEntry> AssignTechnician(
+        UserAccount? technician,
+        Guid actorId,
+        DateTimeOffset assignedAt)
+    {
+        if (actorId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "An actor identifier is required.",
+                nameof(actorId));
+        }
+
+        if (!CanAssignTechnician(Status, TechnicianId))
+        {
+            throw new InvalidOperationException(
+                "Initial assignment requires an Open ticket without an assignee.");
+        }
+
+        if (!IsEligibleTechnician(technician))
+        {
+            throw new InvalidOperationException(
+                "The selected technician is not eligible for assignment.");
+        }
+
+        var technicianId = technician!.Id;
+
+        var entries = new[]
+        {
+            TicketHistoryEntry.ForAssignment(
+                this,
+                actorId,
+                assignedAt,
+                technicianId),
+
+            TicketHistoryEntry.ForStatusChange(
+                this,
+                actorId,
+                assignedAt,
+                TicketStatus.Open,
+                TicketStatus.Assigned)
+        };
+
+        TechnicianId = technicianId;
+        Status = TicketStatus.Assigned;
         Version = Guid.NewGuid();
 
         return entries;

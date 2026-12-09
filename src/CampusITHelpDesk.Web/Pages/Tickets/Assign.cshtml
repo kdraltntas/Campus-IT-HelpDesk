@@ -1,0 +1,80 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.AssignModel
+@{
+    ViewData["Title"] = "Assign technician";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Assign technician</h1>
+
+    @if (Model.TicketTitle is not null)
+    {
+        <p class="lead text-break">@Model.TicketTitle</p>
+    }
+
+    <p class="small text-secondary text-break">
+        Ticket ID: @Model.TicketId
+    </p>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <form method="post" asp-route-id="@Model.TicketId">
+                <input type="hidden" asp-for="ExpectedVersion" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                @if (Model.CanSubmit)
+                {
+                    <div class="mb-3">
+                        <label asp-for="TechnicianId"
+                               class="form-label">
+                            Technician
+                        </label>
+
+                        <select asp-for="TechnicianId"
+                                asp-items="Model.Technicians"
+                                class="form-select" required>
+                            <option value="">
+                                Select technician
+                            </option>
+                        </select>
+                    </div>
+
+                    <p class="small text-secondary">
+                        Assignment changes the ticket status to Assigned.
+                        The original response deadline is preserved.
+                        Initial response is recorded only when technical
+                        work starts.
+                    </p>
+
+                    <button type="submit" class="btn btn-primary">
+                        Assign technician
+                    </button>
+                }
+                else
+                {
+                    @if (Model.Technicians.Count == 0 &&
+                         ViewData.ModelState.IsValid)
+                    {
+                        <p class="text-secondary">
+                            No eligible technicians are available.
+                        </p>
+                    }
+
+                    <a asp-page="./Assign"
+                       asp-route-id="@Model.TicketId"
+                       class="btn btn-outline-primary">
+                        Reload assignment
+                    </a>
+                }
+
+                <a asp-page="./Details"
+                   asp-route-id="@Model.TicketId"
+                   class="btn btn-outline-secondary">
+                    Back to ticket
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
