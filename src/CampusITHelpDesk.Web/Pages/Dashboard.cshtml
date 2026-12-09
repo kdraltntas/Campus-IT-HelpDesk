@@ -30,7 +30,7 @@
     @if (User.IsInRole(
         CampusITHelpDesk.Domain.Identity.OperationalRoles.Requester))
     {
-        @if (TempData["CreatedTicketId"] is Guid ticketId)
+        @if (Model.CreatedTicketId is Guid ticketId)
         {
             <div class="alert alert-success" role="status">
                 Ticket submitted successfully.

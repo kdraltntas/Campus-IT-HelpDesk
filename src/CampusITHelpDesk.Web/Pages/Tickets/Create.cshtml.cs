@@ -27,7 +27,10 @@ public sealed class CreateModel(
         var actor =
             OperationalAuthorizationPolicies.ReadValidatedActor(User);
 
-        if (actor is null)
+        if (actor is null ||
+            !LocalCookieEvents.TryGetSessionIdentifiers(
+                User, out _, out var sessionId) ||
+            sessionId == Guid.Empty)
         {
             return Forbid();
         }
@@ -111,6 +114,7 @@ public sealed class CreateModel(
         }
 
         TempData["CreatedTicketId"] = ticketId;
+        TempData["CreatedTicketSessionId"] = sessionId;
 
         return RedirectToPage("/Dashboard");
     }
