@@ -17,9 +17,10 @@ public static class DatabaseInitializer
         var configuration = scope.ServiceProvider
             .GetRequiredService<IConfiguration>();
 
-        // Initial MVP schema initialization.
-        // Replace with versioned migrations before persistent deployment.
-        await database.Database.EnsureCreatedAsync();
+        await DatabaseSchemaInitializer.InitializeAsync(
+            database,
+            configuration.GetValue<bool>(
+                "Database:AdoptLegacyIdentitySchema"));
 
         var configuredNames =
             new HashSet<string>(StringComparer.Ordinal);
