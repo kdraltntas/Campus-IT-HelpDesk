@@ -449,6 +449,28 @@ Tracking pages are read-only. Assignment, lifecycle transitions,
 resolution recording, and the operational monitoring dashboard
 remain within their respective planned user stories.
 
+## Ticket Classification
+
+Active Help Desk Coordinators can open an eligible ticket's Details
+page and select Classify ticket. Open, Assigned, and In Progress
+tickets support all six approved categories and Low, Medium, High,
+and Critical priorities. Resolved and Closed tickets cannot be
+classified.
+
+Save classification applies the selected category and priority without
+changing the ticket's lifecycle, ownership, assignment, impact, or
+original 24-hour response deadline. Each significant change creates
+a history entry with its previous and new values, actor, and UTC
+timestamp. Unchanged selections do not create history entries.
+
+Classification requires the Coordinator role and a valid record
+version. Invalid or unauthorized requests are rejected. If another
+operation changes the record, reload the ticket before retrying.
+Ticket changes and history entries are persisted atomically.
+
+Technician assignment and the complete AT-02 workflow remain within
+their respective planned work items.
+
 ## Testing
 
 The solution includes two automated test projects.
