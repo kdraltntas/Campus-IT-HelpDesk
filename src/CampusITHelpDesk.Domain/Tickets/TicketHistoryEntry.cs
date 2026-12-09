@@ -24,16 +24,13 @@ public sealed class TicketHistoryEntry
     {
         ArgumentNullException.ThrowIfNull(ticket);
 
-        return new TicketHistoryEntry
-        {
-            Id = Guid.NewGuid(),
-            TicketId = ticket.Id,
-            ActorId = ticket.RequesterId,
-            OperationType = "CreateTicket",
-            TimestampUtc = ticket.CreatedAtUtc,
-            PreviousValue = null,
-            NewValue = TicketStatus.Open.ToString()
-        };
+        return CreateEntry(
+            ticket.Id,
+            ticket.RequesterId,
+            "CreateTicket",
+            ticket.CreatedAtUtc,
+            null,
+            TicketStatus.Open.ToString());
     }
 
     internal static TicketHistoryEntry ForClassificationChange(
@@ -42,54 +39,57 @@ public sealed class TicketHistoryEntry
         DateTimeOffset changedAt,
         string operationType,
         string previousValue,
-        string newValue)
-    {
-        return new TicketHistoryEntry
-        {
-            Id = Guid.NewGuid(),
-            TicketId = ticket.Id,
-            ActorId = actorId,
-            OperationType = operationType,
-            TimestampUtc = changedAt.ToUniversalTime(),
-            PreviousValue = previousValue,
-            NewValue = newValue
-        };
-    }
+        string newValue) =>
+        CreateEntry(
+            ticket.Id,
+            actorId,
+            operationType,
+            changedAt.ToUniversalTime(),
+            previousValue,
+            newValue);
 
     internal static TicketHistoryEntry ForAssignment(
         Ticket ticket,
         Guid actorId,
         DateTimeOffset assignedAt,
-        Guid technicianId)
-    {
-        return new TicketHistoryEntry
-        {
-            Id = Guid.NewGuid(),
-            TicketId = ticket.Id,
-            ActorId = actorId,
-            OperationType = "AssignTechnician",
-            TimestampUtc = assignedAt.ToUniversalTime(),
-            PreviousValue = null,
-            NewValue = technicianId.ToString()
-        };
-    }
+        Guid technicianId) =>
+        CreateEntry(
+            ticket.Id,
+            actorId,
+            "AssignTechnician",
+            assignedAt.ToUniversalTime(),
+            null,
+            technicianId.ToString());
 
     internal static TicketHistoryEntry ForStatusChange(
         Ticket ticket,
         Guid actorId,
         DateTimeOffset changedAt,
         TicketStatus previousStatus,
-        TicketStatus newStatus)
-    {
-        return new TicketHistoryEntry
+        TicketStatus newStatus) =>
+        CreateEntry(
+            ticket.Id,
+            actorId,
+            "ChangeStatus",
+            changedAt.ToUniversalTime(),
+            previousStatus.ToString(),
+            newStatus.ToString());
+
+    private static TicketHistoryEntry CreateEntry(
+        Guid ticketId,
+        Guid actorId,
+        string operationType,
+        DateTimeOffset timestampUtc,
+        string? previousValue,
+        string newValue) =>
+        new()
         {
             Id = Guid.NewGuid(),
-            TicketId = ticket.Id,
+            TicketId = ticketId,
             ActorId = actorId,
-            OperationType = "ChangeStatus",
-            TimestampUtc = changedAt.ToUniversalTime(),
-            PreviousValue = previousStatus.ToString(),
-            NewValue = newStatus.ToString()
+            OperationType = operationType,
+            TimestampUtc = timestampUtc,
+            PreviousValue = previousValue,
+            NewValue = newValue
         };
-    }
 }
