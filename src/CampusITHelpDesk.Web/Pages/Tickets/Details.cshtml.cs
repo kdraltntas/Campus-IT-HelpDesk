@@ -17,6 +17,8 @@ public sealed class DetailsModel(
 
     public bool CanClassify { get; private set; }
 
+    public bool CanAssign { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
@@ -47,6 +49,12 @@ public sealed class DetailsModel(
                 actor, TicketOperation.ModifyCategory, context) &&
             TicketAuthorization.IsAllowed(
                 actor, TicketOperation.ModifyPriority, context);
+
+        CanAssign =
+            Ticket.CanAssignTechnician(
+                ticket.Status, ticket.TechnicianId) &&
+            TicketAuthorization.IsAllowed(
+                actor, TicketOperation.AssignTechnician, context);
 
         return Page();
     }

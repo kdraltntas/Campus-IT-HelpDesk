@@ -164,6 +164,15 @@
         </div>
     </section>
 
+    @if (Model.CanAssign)
+    {
+        <a asp-page="./Assign"
+           asp-route-id="@ticket.Id"
+           class="btn btn-primary">
+            Assign technician
+        </a>
+    }
+
     @if (Model.CanClassify)
     {
         <a asp-page="./Classify"
