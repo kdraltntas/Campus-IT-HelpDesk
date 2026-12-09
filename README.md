@@ -445,9 +445,10 @@ An unanswered ticket is overdue strictly after its deadline.
 A recorded response is classified as On Time or Late against
 the original response deadline.
 
-Tracking pages are read-only. Assignment, lifecycle transitions,
-resolution recording, and the operational monitoring dashboard
-remain within their respective planned user stories.
+Ticket tracking is read-only. Authorized coordinator operations
+are available through separate classification and assignment forms.
+Further lifecycle transitions, resolution recording, and the operational
+monitoring dashboard remain within their planned user stories.
 
 ## Ticket Classification
 
@@ -468,8 +469,34 @@ version. Invalid or unauthorized requests are rejected. If another
 operation changes the record, reload the ticket before retrying.
 Ticket changes and history entries are persisted atomically.
 
-Technician assignment and the complete AT-02 workflow remain within
-their respective planned work items.
+## Initial Technician Assignment
+
+Active Help Desk Coordinators can open an Open, unassigned ticket's
+Details page and select Assign technician. The selection contains
+only existing active users with the Technician role.
+
+Successful assignment changes the ticket status to Assigned,
+establishes exactly one current technician, and preserves the
+original 24-hour response deadline and existing classification.
+Initial response is not recorded by assignment.
+
+Assignment and status changes are recorded in separate history entries,
+including the responsible coordinator, UTC timestamp, and previous
+and new values. Ticket updates and history entries are committed
+atomically.
+
+The server validates coordinator authorization, technician eligibility,
+ticket status, and the expected record version. Account eligibility is
+rechecked within the write transaction. Invalid, unauthorized, or stale
+submissions are rejected without successful-operation history.
+
+After assignment, the selected technician can access the assigned ticket.
+Other technicians cannot access it. If the ticket changes, reload its
+details before attempting another operation.
+
+Reassignment and inactive-assignment recovery remain within US-07.
+The full AT-02 acceptance scenario also requires technical work and
+resolution operations.
 
 ## Testing
 
