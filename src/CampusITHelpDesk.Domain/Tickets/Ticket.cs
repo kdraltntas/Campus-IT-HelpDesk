@@ -80,4 +80,14 @@ public sealed class Ticket
             Version = Guid.NewGuid()
         };
     }
+
+    public static bool CanChangeClassification(TicketStatus status) =>
+        false;
+
+    public IReadOnlyList<TicketHistoryEntry> ChangeClassification(
+        TicketCategory category,
+        TicketPriority priority,
+        Guid actorId,
+        DateTimeOffset changedAt) =>
+        Array.Empty<TicketHistoryEntry>();
 }
