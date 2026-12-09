@@ -1,3 +1,5 @@
+using CampusITHelpDesk.Domain.Identity;
+
 namespace CampusITHelpDesk.Domain.Tickets;
 
 public sealed class Ticket
@@ -152,4 +154,17 @@ public sealed class Ticket
 
         return entries;
     }
+
+    public static bool CanAssignTechnician(
+        TicketStatus status,
+        Guid? technicianId) => false;
+
+    public static bool IsEligibleTechnician(
+        UserAccount? technician) => false;
+
+    public IReadOnlyList<TicketHistoryEntry> AssignTechnician(
+        UserAccount? technician,
+        Guid actorId,
+        DateTimeOffset assignedAt) =>
+        Array.Empty<TicketHistoryEntry>();
 }
