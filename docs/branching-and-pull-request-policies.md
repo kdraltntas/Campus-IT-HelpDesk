@@ -387,7 +387,7 @@ The review scope shall be appropriate to the change type.
 
 Technical self-review is performed by the change author.
 
-It may include AI-assisted inspection of code, configuration, documentation, and verification evidence.
+It may include technical inspection of code, configuration, documentation, and verification evidence. Technical inspection without an independent reviewer does not establish independent peer review.
 
 Technical self-review shall be recorded explicitly.
 
