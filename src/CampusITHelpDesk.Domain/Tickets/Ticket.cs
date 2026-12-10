@@ -217,6 +217,14 @@ public sealed class Ticket
         return entries;
     }
 
+    public static bool IsReassignmentStateAllowed(
+        TicketStatus status,
+        bool currentAssigneeIsActive) =>
+        status is TicketStatus.Assigned
+            or TicketStatus.InProgress ||
+        (status == TicketStatus.Resolved &&
+            !currentAssigneeIsActive);
+
     public IReadOnlyList<TicketHistoryEntry> ReassignTechnician(
         UserAccount? currentAssignee,
         UserAccount? replacement,
@@ -239,15 +247,8 @@ public sealed class Ticket
                 "A matching current assignee is required.");
         }
 
-        var standardReassignment =
-            Status is TicketStatus.Assigned
-                or TicketStatus.InProgress;
-
-        var inactiveRecovery =
-            Status == TicketStatus.Resolved &&
-            !currentAssignee.IsActive;
-
-        if (!standardReassignment && !inactiveRecovery)
+        if (!IsReassignmentStateAllowed(
+                Status, currentAssignee.IsActive))
         {
             throw new InvalidOperationException(
                 "The ticket does not permit reassignment.");
