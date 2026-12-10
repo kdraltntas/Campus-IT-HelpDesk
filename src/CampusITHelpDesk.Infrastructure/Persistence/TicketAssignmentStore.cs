@@ -42,11 +42,28 @@ public sealed class TicketAssignmentStore(
                 account.UserName))
             .ToListAsync(cancellationToken);
 
-    public async Task<TicketAssignmentOutcome> SaveAsync(
+    public Task<TicketAssignmentOutcome> SaveAsync(
         Ticket ticket,
         IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        SaveCoreAsync(
+            ticket, history, actorId, false, cancellationToken);
+
+    public Task<TicketAssignmentOutcome> SaveReassignmentAsync(
+        Ticket ticket,
+        IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId,
+        CancellationToken cancellationToken = default) =>
+        SaveCoreAsync(
+            ticket, history, actorId, true, cancellationToken);
+
+    private async Task<TicketAssignmentOutcome> SaveCoreAsync(
+        Ticket ticket,
+        IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId,
+        bool isReassignment,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ticket);
         ArgumentNullException.ThrowIfNull(history);
@@ -85,6 +102,59 @@ public sealed class TicketAssignmentStore(
             if (!technicianEligible)
             {
                 return TicketAssignmentOutcome.IneligibleTechnician;
+            }
+
+            if (isReassignment)
+            {
+                var tracked = database.Entry(ticket);
+
+                var originalVersion = tracked
+                    .Property(x => x.Version).OriginalValue;
+
+                var originalStatus = tracked
+                    .Property(x => x.Status).OriginalValue;
+
+                var previousId = tracked
+                    .Property(x => x.TechnicianId).OriginalValue;
+
+                // Validate the original persisted revision and assignment
+                // before committing changes derived from that snapshot.
+                var currentRevision = await database.Tickets
+                    .AsNoTracking()
+                    .AnyAsync(x =>
+                        x.Id == ticket.Id &&
+                        x.Version == originalVersion &&
+                        x.Status == originalStatus &&
+                        x.TechnicianId == previousId,
+                        cancellationToken);
+
+                if (!currentRevision)
+                {
+                    return TicketAssignmentOutcome.Conflict;
+                }
+
+                if (previousId is null ||
+                    previousId == Guid.Empty ||
+                    previousId == ticket.TechnicianId ||
+                    originalStatus != ticket.Status)
+                {
+                    return TicketAssignmentOutcome.InvalidStatus;
+                }
+
+                var previous = await database.UserAccounts
+                    .AsNoTracking()
+                    .SingleOrDefaultAsync(
+                        x => x.Id == previousId,
+                        cancellationToken);
+
+                // Account activity can change independently of Version.
+                // Resolved recovery requires a still-inactive assignee.
+                if (previous is null ||
+                    !Ticket.IsReassignmentStateAllowed(
+                        originalStatus, previous.IsActive))
+                {
+                    return TicketAssignmentOutcome.InvalidStatus;
+                }
             }
 
             database.TicketHistoryEntries.AddRange(history);

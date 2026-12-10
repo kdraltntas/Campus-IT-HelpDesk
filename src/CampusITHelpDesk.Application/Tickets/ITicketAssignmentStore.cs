@@ -26,4 +26,10 @@ public interface ITicketAssignmentStore
         IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId,
         CancellationToken cancellationToken = default);
+
+    Task<TicketAssignmentOutcome> SaveReassignmentAsync(
+        Ticket ticket,
+        IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId,
+        CancellationToken cancellationToken = default);
 }
