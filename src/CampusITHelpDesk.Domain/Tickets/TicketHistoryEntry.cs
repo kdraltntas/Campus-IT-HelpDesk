@@ -75,6 +75,20 @@ public sealed class TicketHistoryEntry
             previousStatus.ToString(),
             newStatus.ToString());
 
+    internal static TicketHistoryEntry ForReassignment(
+        Ticket ticket,
+        Guid actorId,
+        DateTimeOffset reassignedAt,
+        Guid previousTechnicianId,
+        Guid replacementTechnicianId) =>
+        CreateEntry(
+            ticket.Id,
+            actorId,
+            "ReassignTechnician",
+            reassignedAt.ToUniversalTime(),
+            previousTechnicianId.ToString(),
+            replacementTechnicianId.ToString());
+
     private static TicketHistoryEntry CreateEntry(
         Guid ticketId,
         Guid actorId,

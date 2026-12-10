@@ -223,6 +223,60 @@ public sealed class Ticket
         Guid actorId,
         DateTimeOffset reassignedAt)
     {
-        return Array.Empty<TicketHistoryEntry>();
+        if (actorId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "An actor identifier is required.",
+                nameof(actorId));
+        }
+
+        if (TechnicianId is null ||
+            TechnicianId == Guid.Empty ||
+            currentAssignee is null ||
+            currentAssignee.Id != TechnicianId.Value)
+        {
+            throw new InvalidOperationException(
+                "A matching current assignee is required.");
+        }
+
+        var standardReassignment =
+            Status is TicketStatus.Assigned
+                or TicketStatus.InProgress;
+
+        var inactiveRecovery =
+            Status == TicketStatus.Resolved &&
+            !currentAssignee.IsActive;
+
+        if (!standardReassignment && !inactiveRecovery)
+        {
+            throw new InvalidOperationException(
+                "The ticket does not permit reassignment.");
+        }
+
+        if (!IsEligibleTechnician(replacement))
+        {
+            throw new InvalidOperationException(
+                "The replacement technician is not eligible.");
+        }
+
+        var replacementId = replacement!.Id;
+
+        if (replacementId == TechnicianId.Value)
+        {
+            throw new InvalidOperationException(
+                "The replacement must differ from the current assignee.");
+        }
+
+        var entry = TicketHistoryEntry.ForReassignment(
+            this,
+            actorId,
+            reassignedAt,
+            TechnicianId.Value,
+            replacementId);
+
+        TechnicianId = replacementId;
+        Version = Guid.NewGuid();
+
+        return new[] { entry };
     }
 }
