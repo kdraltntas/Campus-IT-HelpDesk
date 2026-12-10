@@ -11,13 +11,16 @@ namespace CampusITHelpDesk.Web.Pages.Tickets;
 [Authorize(Policy = OperationalAuthorizationPolicies.OperationalUser)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class DetailsModel(
-    TicketTrackingService trackingService) : PageModel
+    TicketTrackingService trackingService,
+    TicketReassignmentService reassignmentService) : PageModel
 {
     public TicketDetails? Details { get; private set; }
 
     public bool CanClassify { get; private set; }
 
     public bool CanAssign { get; private set; }
+
+    public bool CanReassign { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(
         [FromRoute] Guid id,
@@ -55,6 +58,13 @@ public sealed class DetailsModel(
                 ticket.Status, ticket.TechnicianId) &&
             TicketAuthorization.IsAllowed(
                 actor, TicketOperation.AssignTechnician, context);
+
+        if (TicketAuthorization.IsAllowed(
+                actor, TicketOperation.ReassignTechnician, context))
+        {
+            CanReassign = await reassignmentService.GetAsync(
+                actor, id, cancellationToken) is not null;
+        }
 
         return Page();
     }

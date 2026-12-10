@@ -446,7 +446,7 @@ A recorded response is classified as On Time or Late against
 the original response deadline.
 
 Ticket tracking is read-only. Authorized coordinator operations
-are available through separate classification and assignment forms.
+are available through separate classification, assignment, and reassignment forms.
 Further lifecycle transitions, resolution recording, and the operational
 monitoring dashboard remain within their planned user stories.
 
@@ -494,9 +494,83 @@ After assignment, the selected technician can access the assigned ticket.
 Other technicians cannot access it. If the ticket changes, reload its
 details before attempting another operation.
 
-Reassignment and inactive-assignment recovery remain within US-07.
-The full AT-02 acceptance scenario also requires technical work and
-resolution operations.
+## Technician Reassignment and Inactive Assignment Recovery
+
+Active Help Desk Coordinators can open an eligible ticket's Details
+page and select Reassign technician. Assigned and In Progress tickets
+support replacement of an existing assignee. Resolved tickets support
+recovery only when the current assignee is inactive. Open and Closed
+tickets cannot be reassigned.
+
+The replacement selection contains only existing active users with
+the Technician role and excludes the current technician.
+
+Successful reassignment preserves the existing lifecycle status,
+requester, classification, original response deadline, initial
+response timestamp, and resolution information. It renews the ticket
+record version and writes one ReassignTechnician history entry with
+the previous and replacement technician identifiers, responsible
+coordinator, and UTC timestamp.
+
+The server validates coordinator authorization, account eligibility,
+lifecycle state, distinct technician identifiers, and the expected
+record version. The persistence transaction revalidates the coordinator
+and replacement technician and, for Resolved recovery, confirms
+that the current assignee remains inactive.
+
+Ticket changes and history are committed atomically. Invalid,
+unauthorized, stale, or failed operations do not create successful
+reassignment history. The replacement technician gains access to the
+ticket, and the previous technician loses technician-scoped access.
+
+The accepted CLR-01 limitation remains unchanged: an active,
+role-ineligible current assignee of a Resolved ticket does not qualify
+for recovery reassignment.
+
+### US-07 Implementation Traceability
+
+Work item: CIHD-29; increment: INC-02.
+
+Requirements: UR-04, UR-07; SR-09, SR-18, SR-19, SR-23;
+NFR-02, NFR-03, NFR-05; BR-04–06, BR-11, BR-12, BR-16, BR-17.
+Applicable NFR references identify verification scope rather than
+complete system-wide NFR compliance.
+
+| Acceptance criterion | Implementation verification |
+|---|---|
+| AC-US-07-01 | Coordinator authorization and Assigned/In Progress reassignment tests |
+| AC-US-07-02 | Replacement selection, eligibility rejection, and transactional account revalidation |
+| AC-US-07-03 | Same-technician rejection in domain, persistence, and HTTP tests |
+| AC-US-07-04 | Lifecycle and persisted ticket information preservation |
+| AC-US-07-05 | Previous/new technician identifiers, coordinator and UTC audit entry; atomic rollback |
+| AC-US-07-06 | Original response deadline and response timestamp preservation |
+| AC-US-07-07 | Inactive Resolved recovery and account-state revalidation |
+| AC-US-07-08 | Closed ticket rejection without mutation |
+| AC-US-07-09 | Stale form rejection, competing revisions, and classification/reassignment conflicts |
+
+Verification classes:
+
+- TicketReassignmentTests: 25 domain test cases.
+- TicketReassignmentPersistenceTests: 34 integration test cases.
+- TicketReassignmentEndpointTests: 29 HTTP integration test cases.
+
+Supplementary domain TDD cycle TDD-REASSIGN-01:
+
+- RED: 1775303ec47b76e4d10e6d1a814159769df9b3bb.
+- GREEN: 0726e55ca42e55ad44d2adfcf15268584192cd9a.
+- REFACTOR: ff572cd828c0f0c3b28f5dc5c731fb990025a2c0.
+
+Local Release verification: 393/393 tests passed, including
+141 unit and 252 integration tests.
+
+Scoped reassignment domain line coverage: 100%
+(41/41 lines). This measurement covers
+ReassignTechnician, IsReassignmentStateAllowed, and ForReassignment
+only; it does not establish system-wide coverage compliance.
+
+The full AT-02 acceptance scenario remains pending because it also
+requires technical work and resolution operations. Synthetic later-state
+test fixtures do not establish implementation of those operations.
 
 ## Testing
 
