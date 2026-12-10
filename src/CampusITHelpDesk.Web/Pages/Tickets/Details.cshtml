@@ -173,6 +173,15 @@
         </a>
     }
 
+    @if (Model.CanReassign)
+    {
+        <a asp-page="./Reassign"
+           asp-route-id="@ticket.Id"
+           class="btn btn-primary">
+            Reassign technician
+        </a>
+    }
+
     @if (Model.CanClassify)
     {
         <a asp-page="./Classify"

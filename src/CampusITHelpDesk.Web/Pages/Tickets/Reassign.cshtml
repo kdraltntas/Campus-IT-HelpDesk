@@ -1,0 +1,103 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.ReassignModel
+@{
+    ViewData["Title"] = "Reassign technician";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Reassign technician</h1>
+
+    @if (Model.TicketTitle is not null)
+    {
+        <p class="lead text-break">@Model.TicketTitle</p>
+    }
+
+    <p class="small text-secondary text-break">
+        Ticket ID: @Model.TicketId
+    </p>
+
+    @if (Model.CurrentTechnicianName is not null)
+    {
+        <section class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h5">Current assignment</h2>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Technician</dt>
+                    <dd class="col-sm-8 text-break">
+                        @Model.CurrentTechnicianName
+                        (@Model.CurrentTechnicianId)
+                        @if (!Model.CurrentTechnicianIsActive)
+                        {
+                            <span class="badge text-bg-warning">Inactive</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Ticket status</dt>
+                    <dd class="col-sm-8">@Model.CurrentStatus</dd>
+                </dl>
+            </div>
+        </section>
+    }
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <form method="post" asp-route-id="@Model.TicketId">
+                <input type="hidden" asp-for="ExpectedVersion" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                @if (Model.CanSubmit)
+                {
+                    <div class="mb-3">
+                        <label asp-for="ReplacementId"
+                               class="form-label">
+                            Replacement technician
+                        </label>
+
+                        <select asp-for="ReplacementId"
+                                asp-items="Model.Technicians"
+                                class="form-select" required>
+                            <option value="">
+                                Select replacement technician
+                            </option>
+                        </select>
+                    </div>
+
+                    <p class="small text-secondary">
+                        Reassignment preserves the existing ticket status,
+                        original response deadline, response timestamp,
+                        and resolution information.
+                    </p>
+
+                    <button type="submit" class="btn btn-primary">
+                        Reassign technician
+                    </button>
+                }
+                else
+                {
+                    @if (Model.Technicians.Count == 0 &&
+                         ViewData.ModelState.IsValid)
+                    {
+                        <p class="text-secondary">
+                            No eligible technicians are available.
+                        </p>
+                    }
+
+                    <a asp-page="./Reassign"
+                       asp-route-id="@Model.TicketId"
+                       class="btn btn-outline-primary">
+                        Reload reassignment
+                    </a>
+                }
+
+                <a asp-page="./Details"
+                   asp-route-id="@Model.TicketId"
+                   class="btn btn-outline-secondary">
+                    Back to ticket
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

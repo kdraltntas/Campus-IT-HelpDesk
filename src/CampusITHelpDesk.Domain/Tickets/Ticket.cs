@@ -216,4 +216,68 @@ public sealed class Ticket
 
         return entries;
     }
+
+    public static bool IsReassignmentStateAllowed(
+        TicketStatus status,
+        bool currentAssigneeIsActive) =>
+        status is TicketStatus.Assigned
+            or TicketStatus.InProgress ||
+        (status == TicketStatus.Resolved &&
+            !currentAssigneeIsActive);
+
+    public IReadOnlyList<TicketHistoryEntry> ReassignTechnician(
+        UserAccount? currentAssignee,
+        UserAccount? replacement,
+        Guid actorId,
+        DateTimeOffset reassignedAt)
+    {
+        if (actorId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "An actor identifier is required.",
+                nameof(actorId));
+        }
+
+        if (TechnicianId is null ||
+            TechnicianId == Guid.Empty ||
+            currentAssignee is null ||
+            currentAssignee.Id != TechnicianId.Value)
+        {
+            throw new InvalidOperationException(
+                "A matching current assignee is required.");
+        }
+
+        if (!IsReassignmentStateAllowed(
+                Status, currentAssignee.IsActive))
+        {
+            throw new InvalidOperationException(
+                "The ticket does not permit reassignment.");
+        }
+
+        if (!IsEligibleTechnician(replacement))
+        {
+            throw new InvalidOperationException(
+                "The replacement technician is not eligible.");
+        }
+
+        var replacementId = replacement!.Id;
+
+        if (replacementId == TechnicianId.Value)
+        {
+            throw new InvalidOperationException(
+                "The replacement must differ from the current assignee.");
+        }
+
+        var entry = TicketHistoryEntry.ForReassignment(
+            this,
+            actorId,
+            reassignedAt,
+            TechnicianId.Value,
+            replacementId);
+
+        TechnicianId = replacementId;
+        Version = Guid.NewGuid();
+
+        return new[] { entry };
+    }
 }
