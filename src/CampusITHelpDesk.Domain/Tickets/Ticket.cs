@@ -216,4 +216,13 @@ public sealed class Ticket
 
         return entries;
     }
+
+    public IReadOnlyList<TicketHistoryEntry> ReassignTechnician(
+        UserAccount? currentAssignee,
+        UserAccount? replacement,
+        Guid actorId,
+        DateTimeOffset reassignedAt)
+    {
+        return Array.Empty<TicketHistoryEntry>();
+    }
 }
