@@ -251,9 +251,26 @@ Additional technical documentation will be introduced as development progresses.
 The planned development environment requires:
 
 - Git.
-- .NET 10 SDK.
+- .NET 10 SDK 10.0.405 or a compatible later servicing patch permitted by `global.json`.
+- .NET and ASP.NET Core 10.0.16 or later supported .NET 10 servicing runtimes.
 - Visual Studio Code.
 - Docker Desktop or a compatible Docker runtime.
+
+### Security Servicing Baseline
+
+CIHD-46 updates Microsoft.Extensions.Identity.Core to 10.0.16
+and the SDK baseline to 10.0.405 to address the following advisories:
+
+- [CVE-2026-136581 / GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)
+- [CVE-2026-133289 / GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr)
+
+Development, CI, and deployment environments must use supported
+patched runtimes. Dependency auditing includes transitive packages.
+Application authentication behavior and database schema remain unchanged.
+
+Container and deployment runtime verification is required before
+release under CIHD-42. Package remediation alone does not establish
+deployment security or overall release readiness.
 
 ## Build and Run
 
