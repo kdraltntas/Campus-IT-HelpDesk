@@ -246,6 +246,15 @@ public sealed class Ticket
     }
 
 
+    public IReadOnlyList<TicketHistoryEntry> Resolve(
+        UserAccount? technician,
+        string? resolutionNote,
+        DateTimeOffset resolvedAt)
+    {
+        // RED scaffold: behavior is intentionally not implemented.
+        return Array.Empty<TicketHistoryEntry>();
+    }
+
     public static bool IsReassignmentStateAllowed(
         TicketStatus status,
         bool currentAssigneeIsActive) =>
