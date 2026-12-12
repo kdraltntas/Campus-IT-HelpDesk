@@ -100,6 +100,8 @@ builder.Services.AddScoped<
     ITicketAssignmentStore, TicketAssignmentStore>();
 builder.Services.AddScoped<TicketAssignmentService>();
 builder.Services.AddScoped<TicketReassignmentService>();
+builder.Services.AddScoped<ITicketLifecycleStore, TicketLifecycleStore>();
+builder.Services.AddScoped<TicketLifecycleService>();
 
 builder.Services.AddOperationalAuthorization();
 

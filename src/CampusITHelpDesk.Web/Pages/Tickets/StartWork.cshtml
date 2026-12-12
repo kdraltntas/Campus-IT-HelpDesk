@@ -1,0 +1,16 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.StartWorkModel
+@{
+    ViewData["Title"] = "Start technical work";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Start technical work</h1>
+    <p class="lead text-break">@Model.TicketTitle</p>
+    <p>Start work on this assigned ticket. Its status will become In Progress and its initial response will be recorded.</p>
+    <form method="post" asp-page="./StartWork" asp-route-id="@Model.TicketId">
+        <input asp-for="ExpectedVersion" type="hidden" />
+        <button type="submit" class="btn btn-primary">Start work</button>
+        <a asp-page="./Details" asp-route-id="@Model.TicketId" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
