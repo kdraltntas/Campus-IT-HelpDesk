@@ -1,0 +1,24 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.ResolveModel
+@{
+    ViewData["Title"] = "Resolve ticket";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Resolve ticket</h1>
+    <p class="lead text-break">@Model.TicketTitle</p>
+    <form method="post" asp-page="./Resolve" asp-route-id="@Model.TicketId">
+        <input asp-for="ExpectedVersion" type="hidden" />
+        <div class="mb-3">
+            <label for="ResolutionNote" class="form-label">Resolution note</label>
+            <textarea id="ResolutionNote" name="ResolutionNote" class="form-control" rows="5"
+                      aria-describedby="resolution-help" required></textarea>
+            <div id="resolution-help" class="form-text">
+                Describe the solution using at least 20 non-whitespace characters.
+                Spaces, tabs and line breaks do not count toward the minimum.
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Resolve ticket</button>
+        <a asp-page="./Details" asp-route-id="@Model.TicketId" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

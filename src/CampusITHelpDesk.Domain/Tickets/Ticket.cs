@@ -246,6 +246,42 @@ public sealed class Ticket
     }
 
 
+    public static bool CanResolve(
+        TicketStatus status, Guid? technicianId, Guid actorId) =>
+        status == TicketStatus.InProgress &&
+        actorId != Guid.Empty &&
+        technicianId == actorId;
+
+    public IReadOnlyList<TicketHistoryEntry> Resolve(
+        UserAccount? technician,
+        string? resolutionNote,
+        DateTimeOffset resolvedAt)
+    {
+        if (!IsEligibleTechnician(technician) ||
+            !CanResolve(Status, TechnicianId, technician!.Id))
+        {
+            throw new InvalidOperationException(
+                "Only the assigned active technician can resolve an In Progress ticket.");
+        }
+
+        if (!TicketInputValidator.IsValidResolutionNote(resolutionNote))
+        {
+            throw new ArgumentException(
+                "A resolution note must contain at least 20 non-whitespace characters.",
+                nameof(resolutionNote));
+        }
+
+        var utc = resolvedAt.ToUniversalTime();
+        var entries = TicketHistoryEntry.ForResolution(
+            this, technician!.Id, utc, resolutionNote!);
+
+        Status = TicketStatus.Resolved;
+        ResolutionNote = resolutionNote;
+        LatestResolvedAtUtc = utc;
+        Version = Guid.NewGuid();
+        return entries;
+    }
+
     public static bool IsReassignmentStateAllowed(
         TicketStatus status,
         bool currentAssigneeIsActive) =>

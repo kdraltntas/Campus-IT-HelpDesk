@@ -19,9 +19,21 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
         database.UserAccounts.AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == accountId, cancellationToken);
 
-    public async Task<TicketLifecycleOutcome> SaveStartWorkAsync(
+    public Task<TicketLifecycleOutcome> SaveStartWorkAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
-        Guid actorId, CancellationToken cancellationToken = default)
+        Guid actorId, CancellationToken cancellationToken = default) =>
+        SaveTechnicianTransitionAsync(ticket, history, actorId,
+            TicketStatus.InProgress, cancellationToken);
+
+    public Task<TicketLifecycleOutcome> SaveResolutionAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, CancellationToken cancellationToken = default) =>
+        SaveTechnicianTransitionAsync(ticket, history, actorId,
+            TicketStatus.Resolved, cancellationToken);
+
+    private async Task<TicketLifecycleOutcome> SaveTechnicianTransitionAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, TicketStatus targetStatus, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ticket);
         ArgumentNullException.ThrowIfNull(history);
@@ -48,8 +60,14 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
                 return TicketLifecycleOutcome.Conflict;
             }
 
-            if (!Ticket.CanStartWork(originalStatus, originalAssignee, actorId) ||
-                ticket.Status != TicketStatus.InProgress ||
+            var allowed = targetStatus switch
+            {
+                TicketStatus.InProgress => Ticket.CanStartWork(originalStatus, originalAssignee, actorId),
+                TicketStatus.Resolved => Ticket.CanResolve(originalStatus, originalAssignee, actorId),
+                _ => false
+            };
+
+            if (!allowed || ticket.Status != targetStatus ||
                 ticket.TechnicianId != originalAssignee ||
                 ticket.Version == originalVersion)
             {

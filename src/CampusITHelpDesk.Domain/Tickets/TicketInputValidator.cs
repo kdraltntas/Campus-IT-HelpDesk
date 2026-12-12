@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace CampusITHelpDesk.Domain.Tickets;
 
 public static class TicketInputValidator
@@ -55,6 +57,27 @@ public static class TicketInputValidator
         }
 
         return errors;
+    }
+
+    public const int MinimumResolutionNoteLength = 20;
+
+    public static bool IsValidResolutionNote(string? note)
+    {
+        if (note is null)
+        {
+            return false;
+        }
+
+        var count = 0;
+        foreach (var character in note.EnumerateRunes())
+        {
+            if (!Rune.IsWhiteSpace(character) && ++count >= MinimumResolutionNoteLength)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool HasValidLength(
