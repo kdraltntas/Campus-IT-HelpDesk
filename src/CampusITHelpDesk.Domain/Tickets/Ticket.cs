@@ -282,6 +282,33 @@ public sealed class Ticket
         return entries;
     }
 
+    public static bool IsEligibleRequester(UserAccount? requester) =>
+        requester is not null && requester.Id != Guid.Empty &&
+        requester.IsActive && requester.Role == OperationalRoles.Requester;
+
+    public static bool CanClose(TicketStatus status, Guid requesterId, Guid actorId) =>
+        status == TicketStatus.Resolved &&
+        actorId != Guid.Empty && requesterId == actorId;
+
+    public IReadOnlyList<TicketHistoryEntry> Close(
+        UserAccount? requester,
+        DateTimeOffset closedAt)
+    {
+        if (!IsEligibleRequester(requester) ||
+            !CanClose(Status, RequesterId, requester!.Id))
+        {
+            throw new InvalidOperationException(
+                "Only the active ticket owner can confirm resolution of a Resolved ticket.");
+        }
+
+        var utc = closedAt.ToUniversalTime();
+        var entry = TicketHistoryEntry.ForClosure(this, requester!.Id, utc);
+        Status = TicketStatus.Closed;
+        ClosedAtUtc = utc;
+        Version = Guid.NewGuid();
+        return new[] { entry };
+    }
+
     public static bool IsReassignmentStateAllowed(
         TicketStatus status,
         bool currentAssigneeIsActive) =>
