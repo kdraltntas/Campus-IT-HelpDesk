@@ -751,14 +751,63 @@ priority, assignment, deadline, concurrency version, or audit history.
 | Verification | Aggregate unit tests, application authorization tests, persisted HTTP dashboard tests |
 | Scenario coverage | TV-55 and the US-13 portion of TV-58 / AT-04 |
 
-The remaining operational dashboard capabilities, including unresolved
-High and Critical ticket ordering and technician workload monitoring,
-are assigned to US-14 / CIHD-36. Full AT-04 verification remains pending
-until those capabilities are integrated.
+Unresolved High and Critical ticket monitoring and technician workloads
+are integrated through US-14 / CIHD-36 in the same operational dashboard.
 
 The initial uniform 24-hour response deadline remains unchanged.
 No new lifecycle state, database migration, or package dependency is
 introduced by this work item.
+
+## Priority and Technician Workload Monitoring (US-14 / CIHD-36)
+
+The operational dashboard also displays unresolved High and Critical
+tickets and the current active workload of technicians.
+
+Unresolved tickets are limited to Open, Assigned, and In Progress.
+Critical tickets appear before High tickets, followed by oldest creation
+timestamp first and ascending ticket identifier as a stable tie-breaker.
+Low, Medium, Resolved, and Closed tickets are excluded from this list.
+
+Technician workload counts only tickets currently assigned to that
+technician in Assigned or In Progress status. Resolved and Closed
+tickets do not contribute to active workload.
+
+The read-only technician roster includes current Technician-role
+accounts, including inactive technicians and technicians with zero
+active assignments. Each row displays the account identifier, display
+name, active/inactive status, and workload count. Workloads are grouped
+by account identifier rather than display name.
+
+Inactive technician visibility does not change assignment eligibility
+or authorize otherwise prohibited recovery operations.
+
+All ticket-derived dashboard results use the same authorized ticket
+snapshot and existing response evaluation. Technician roster data is
+read through a separate authorized query projecting only the necessary
+account fields. Transaction-level consistency across these separate
+reads under concurrent account changes is not guaranteed.
+
+The dashboard does not modify tickets, account eligibility,
+assignments, deadlines, concurrency versions, or history.
+
+| Traceability | References |
+|---|---|
+| Work item | CIHD-36 / US-14 |
+| Requirements | UR-08, SR-21, SR-22 |
+| Business rules | BR-05, BR-06, BR-07, BR-20; DOC-004 Sections 12.4–12.7 |
+| Use case | UC14 |
+| Acceptance criteria | AC-US-14-01 through AC-US-14-09 |
+| Verification | Monitoring unit tests, application authorization tests, persisted dashboard HTTP tests |
+| Scenario coverage | TV-55–58 and AT-04 |
+
+`AT04_OperationalDashboardWorkflow` verifies the combined dashboard
+capabilities using persisted tickets, controlled time, authorized HTTP
+requests, actual reassignment, and before/after persistence snapshots.
+
+The initial uniform 24-hour response deadline is unchanged.
+Priority-dependent SLA remains deferred to controlled requirements
+change management. No database migration or package dependency is
+introduced.
 
 ## Testing
 

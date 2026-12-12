@@ -11,7 +11,7 @@
     <h1 class="h2">Operational Dashboard</h1>
 
     <p class="text-secondary">
-        Monitor ticket distributions and outstanding initial responses.
+        Monitor ticket distributions, urgent requests, outstanding responses, and technician workloads.
     </p>
 
     <div class="row g-3 mb-4">
@@ -70,6 +70,67 @@
 
     <section class="card shadow-sm mb-4">
         <div class="card-body">
+            <h2 class="h5">Unresolved High and Critical tickets</h2>
+
+            <p class="text-secondary">
+                Critical tickets first, followed by High tickets.
+                Older requests appear first within each priority.
+            </p>
+
+            @if (statistics.UrgentTickets.Count == 0)
+            {
+                <p class="mb-0">No unresolved High or Critical tickets.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ticket</th>
+                                <th scope="col">Priority</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Technician</th>
+                                <th scope="col">Created (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in statistics.UrgentTickets)
+                            {
+                                <tr data-urgent-ticket-id="@ticket.Id">
+                                    <td class="text-break">
+                                        <a asp-page="/Tickets/Details"
+                                           asp-route-id="@ticket.Id">
+                                            @ticket.Title
+                                        </a>
+                                        <div class="small text-secondary">
+                                            @ticket.Id
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (ticket.Priority == TicketPriority.Critical)
+                                        {
+                                            <span class="badge text-bg-danger">Critical</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-warning">High</span>
+                                        }
+                                    </td>
+                                    <td>@TicketDisplay.Status(ticket.Status)</td>
+                                    <td>@(ticket.TechnicianName ?? "Unassigned")</td>
+                                    <td>@TicketDisplay.Timestamp(ticket.CreatedAtUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
             <h2 class="h5">
                 Currently overdue tickets
                 <span id="overdue-count" class="badge bg-danger">@statistics.OverdueCount</span>
@@ -112,6 +173,54 @@
                                     <td>@TicketDisplay.Status(ticket.Status)</td>
                                     <td>@ticket.Priority</td>
                                     <td>@TicketDisplay.Timestamp(ticket.ResponseDeadlineUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5">Technician workloads</h2>
+
+            <p class="text-secondary">
+                Active workload counts Assigned and In Progress tickets only.
+                Inactive technicians remain visible for reassignment decisions.
+            </p>
+
+            @if (statistics.TechnicianWorkloads.Count == 0)
+            {
+                <p class="mb-0">No technicians are available.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Technician</th>
+                                <th scope="col">Account status</th>
+                                <th scope="col" class="text-end">Active workload</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var workload in statistics.TechnicianWorkloads)
+                            {
+                                <tr data-technician-id="@workload.TechnicianId">
+                                    <th scope="row" class="text-break">
+                                        @workload.DisplayName
+                                        <div class="small fw-normal text-secondary">
+                                            @workload.TechnicianId
+                                        </div>
+                                    </th>
+                                    <td id="technician-state-@(workload.TechnicianId)">
+                                        @(workload.IsActive ? "Active" : "Inactive")
+                                    </td>
+                                    <td id="workload-@(workload.TechnicianId)"
+                                        class="text-end">@workload.ActiveTicketCount</td>
                                 </tr>
                             }
                         </tbody>

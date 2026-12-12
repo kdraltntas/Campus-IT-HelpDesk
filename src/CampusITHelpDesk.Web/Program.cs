@@ -91,6 +91,8 @@ builder.Services.AddScoped<TicketCreationService>();
 
 builder.Services.AddScoped<ITicketReadStore, TicketReadStore>();
 builder.Services.AddScoped<TicketTrackingService>();
+builder.Services.AddScoped<
+    IDashboardTechnicianReadStore, DashboardTechnicianReadStore>();
 builder.Services.AddScoped<OperationalDashboardService>();
 
 builder.Services.AddScoped<
