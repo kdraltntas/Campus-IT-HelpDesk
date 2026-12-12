@@ -1,0 +1,84 @@
+using CampusITHelpDesk.Application.Authorization;
+using CampusITHelpDesk.Domain.Identity;
+using CampusITHelpDesk.Domain.Tickets;
+
+namespace CampusITHelpDesk.Application.Tickets;
+
+public sealed record TicketStartWorkDetails(
+    Guid Id, string Title, Guid Version);
+
+public sealed class TicketLifecycleService(
+    ITicketLifecycleStore store, TimeProvider timeProvider)
+{
+    private static bool IsTechnician(AuthorizationActor? actor) =>
+        TicketAuthorization.IsOperationalActor(actor) &&
+        actor!.Role == OperationalRoles.Technician;
+
+    private static bool IsAssigned(AuthorizationActor actor, Ticket ticket) =>
+        TicketAuthorization.IsAllowed(actor, TicketOperation.StartWork,
+            new TicketAccessContext(ticket.RequesterId, ticket.TechnicianId));
+
+    public async Task<TicketStartWorkDetails?> GetStartWorkAsync(
+        AuthorizationActor? actor, Guid ticketId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsTechnician(actor) || ticketId == Guid.Empty)
+        {
+            return null;
+        }
+
+        var ticket = await store.LoadAsync(ticketId, cancellationToken);
+        if (ticket is null || !IsAssigned(actor!, ticket) ||
+            !Ticket.CanStartWork(ticket.Status, ticket.TechnicianId, actor!.AccountId))
+        {
+            return null;
+        }
+
+        var account = await store.LoadAccountAsync(actor!.AccountId, cancellationToken);
+        return Ticket.IsEligibleTechnician(account) && account!.Id == actor!.AccountId
+            ? new TicketStartWorkDetails(ticket.Id, ticket.Title, ticket.Version)
+            : null;
+    }
+
+    public async Task<TicketLifecycleOutcome> StartWorkAsync(
+        AuthorizationActor? actor, Guid ticketId, Guid expectedVersion,
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsTechnician(actor))
+        {
+            return TicketLifecycleOutcome.Forbidden;
+        }
+
+        if (ticketId == Guid.Empty || expectedVersion == Guid.Empty)
+        {
+            return TicketLifecycleOutcome.InvalidInput;
+        }
+
+        var ticket = await store.LoadAsync(ticketId, cancellationToken);
+        if (ticket is null || !IsAssigned(actor!, ticket))
+        {
+            // Do not reveal the existence of another technician's ticket.
+            return TicketLifecycleOutcome.NotFound;
+        }
+
+        var account = await store.LoadAccountAsync(actor!.AccountId, cancellationToken);
+        if (!Ticket.IsEligibleTechnician(account) || account!.Id != actor!.AccountId)
+        {
+            return TicketLifecycleOutcome.Forbidden;
+        }
+
+        if (ticket.Version != expectedVersion)
+        {
+            return TicketLifecycleOutcome.Conflict;
+        }
+
+        if (!Ticket.CanStartWork(ticket.Status, ticket.TechnicianId, actor!.AccountId))
+        {
+            return TicketLifecycleOutcome.InvalidStatus;
+        }
+
+        var history = ticket.StartWork(account, timeProvider.GetUtcNow());
+        return await store.SaveStartWorkAsync(
+            ticket, history, actor!.AccountId, cancellationToken);
+    }
+}

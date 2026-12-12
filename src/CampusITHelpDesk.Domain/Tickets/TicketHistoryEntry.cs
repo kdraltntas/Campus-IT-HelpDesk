@@ -89,6 +89,16 @@ public sealed class TicketHistoryEntry
             previousTechnicianId.ToString(),
             replacementTechnicianId.ToString());
 
+    internal static TicketHistoryEntry ForStartWork(
+        Ticket ticket, Guid actorId, DateTimeOffset startedAt) =>
+        CreateEntry(
+            ticket.Id,
+            actorId,
+            "StartWork",
+            startedAt.ToUniversalTime(),
+            TicketStatus.Assigned.ToString(),
+            TicketStatus.InProgress.ToString());
+
     private static TicketHistoryEntry CreateEntry(
         Guid ticketId,
         Guid actorId,

@@ -1,0 +1,99 @@
+using System.Data;
+using CampusITHelpDesk.Application.Tickets;
+using CampusITHelpDesk.Domain.Identity;
+using CampusITHelpDesk.Domain.Tickets;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace CampusITHelpDesk.Infrastructure.Persistence;
+
+public sealed class TicketLifecycleStore(HelpDeskDbContext database)
+    : ITicketLifecycleStore
+{
+    public Task<Ticket?> LoadAsync(
+        Guid ticketId, CancellationToken cancellationToken = default) =>
+        database.Tickets.SingleOrDefaultAsync(x => x.Id == ticketId, cancellationToken);
+
+    public Task<UserAccount?> LoadAccountAsync(
+        Guid accountId, CancellationToken cancellationToken = default) =>
+        database.UserAccounts.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == accountId, cancellationToken);
+
+    public async Task<TicketLifecycleOutcome> SaveStartWorkAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ticket);
+        ArgumentNullException.ThrowIfNull(history);
+        var committed = false;
+
+        try
+        {
+            await using var transaction = await database.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable, cancellationToken);
+
+            var tracked = database.Entry(ticket);
+            var originalVersion = tracked.Property(x => x.Version).OriginalValue;
+            var originalStatus = tracked.Property(x => x.Status).OriginalValue;
+            var originalAssignee = tracked.Property(x => x.TechnicianId).OriginalValue;
+
+            // Confirm the exact persisted revision and assignment before writing.
+            var currentRevision = await database.Tickets.AsNoTracking().AnyAsync(x =>
+                x.Id == ticket.Id && x.Version == originalVersion &&
+                x.Status == originalStatus && x.TechnicianId == originalAssignee,
+                cancellationToken);
+
+            if (!currentRevision)
+            {
+                return TicketLifecycleOutcome.Conflict;
+            }
+
+            if (!Ticket.CanStartWork(originalStatus, originalAssignee, actorId) ||
+                ticket.Status != TicketStatus.InProgress ||
+                ticket.TechnicianId != originalAssignee ||
+                ticket.Version == originalVersion)
+            {
+                return TicketLifecycleOutcome.InvalidStatus;
+            }
+
+            // Account eligibility can change without changing the ticket version.
+            var eligible = await database.UserAccounts.AnyAsync(x =>
+                x.Id == actorId && x.IsActive && x.Role == OperationalRoles.Technician,
+                cancellationToken);
+
+            if (!eligible)
+            {
+                return TicketLifecycleOutcome.Forbidden;
+            }
+
+            database.TicketHistoryEntries.AddRange(history);
+            await database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            committed = true;
+            return TicketLifecycleOutcome.Success;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TicketLifecycleOutcome.Conflict;
+        }
+        catch (DbUpdateException)
+        {
+            return TicketLifecycleOutcome.PersistenceFailure;
+        }
+        catch (SqliteException)
+        {
+            return TicketLifecycleOutcome.PersistenceFailure;
+        }
+        finally
+        {
+            if (!committed)
+            {
+                database.Entry(ticket).State = EntityState.Detached;
+                foreach (var entry in history)
+                {
+                    database.Entry(entry).State = EntityState.Detached;
+                }
+            }
+        }
+    }
+}

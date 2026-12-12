@@ -589,6 +589,22 @@ The full AT-02 acceptance scenario remains pending because it also
 requires technical work and resolution operations. Synthetic later-state
 test fixtures do not establish implementation of those operations.
 
+## Start Technical Work (US-08 / CIHD-30)
+
+An active assigned technician can open Start technical work from ticket details
+and submit the versioned, antiforgery-protected confirmation. The operation
+transitions Assigned to In Progress, records the first UTC response timestamp,
+renews the record version and atomically persists the StartWork audit entry.
+The original 24-hour response deadline and unrelated ticket data are preserved.
+The existing response evaluator reports On Time at or before the deadline and
+Late after it. Repeated, unauthorized, stale or invalid operations are rejected;
+account eligibility and the original assignment are checked again at commit.
+No database migration or dependency change is required for this story.
+
+Traceability: UR-06; SR-10/11/17/18/19/23; BR-07/11/12/18;
+AC-US-08-01 through AC-US-08-07; UC08 / TR-03; TDD-03.
+AT-02 also requires the subsequent resolution workflow (US-09).
+
 ## Testing
 
 The solution includes two automated test projects.
