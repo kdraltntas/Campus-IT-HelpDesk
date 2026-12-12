@@ -99,6 +99,16 @@ public sealed class TicketHistoryEntry
             TicketStatus.Assigned.ToString(),
             TicketStatus.InProgress.ToString());
 
+    internal static IReadOnlyList<TicketHistoryEntry> ForResolution(
+        Ticket ticket, Guid actorId, DateTimeOffset resolvedAt, string note) =>
+        new[]
+        {
+            CreateEntry(ticket.Id, actorId, "ResolveTicket", resolvedAt.ToUniversalTime(),
+                TicketStatus.InProgress.ToString(), TicketStatus.Resolved.ToString()),
+            CreateEntry(ticket.Id, actorId, "ResolutionNote", resolvedAt.ToUniversalTime(),
+                ticket.ResolutionNote, note)
+        };
+
     private static TicketHistoryEntry CreateEntry(
         Guid ticketId,
         Guid actorId,
