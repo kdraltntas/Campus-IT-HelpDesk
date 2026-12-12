@@ -743,6 +743,381 @@ public sealed class TicketReopeningEndpointTests
         Assert.Equal(before, await SnapshotAsync());
     }
 
+    // CIHD-35: reuse the controlled clock, authenticated HTTP clients,
+    // isolated SQLite database, and complete persistence snapshots.
+    private const string OperationalDashboardRoute =
+        "/Operations/Dashboard";
+
+    private static void AssertDashboardCount(
+        string html, string elementId, int expected)
+    {
+        Assert.Matches(
+            $@"id=""{Regex.Escape(elementId)}""[^>]*>\s*{expected}\s*<",
+            html);
+    }
+
+    private static void AssertDashboardTicket(
+        string html, Guid ticketId, bool expected)
+    {
+        var marker = $"data-ticket-id=\"{ticketId}\"";
+
+        if (expected)
+            Assert.Contains(marker, html);
+        else
+            Assert.DoesNotContain(marker, html);
+    }
+
+    private async Task<Guid[]> SeedOperationalDashboardAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<HelpDeskDbContext>();
+
+        var accounts = await db.UserAccounts.ToDictionaryAsync(
+            account => account.UserName);
+
+        var owner = accounts["requester"];
+        var secondOwner = accounts["requester-two"];
+        var technician = accounts["technician"];
+        var coordinator = accounts["coordinator"];
+
+        async Task<Guid> CreateAsync(
+            string title,
+            TicketStatus status,
+            TicketPriority priority,
+            DateTimeOffset deadline,
+            bool lateResponse,
+            UserAccount requester)
+        {
+            var createdAt = deadline.AddHours(-24);
+
+            var ticket = Ticket.Create(
+                new TicketCreationInput(
+                    title,
+                    "Synthetic operational dashboard support request.",
+                    "Engineering laboratory",
+                    TicketCategory.NetworkAndConnectivity,
+                    TicketImpact.MultipleUsers),
+                requester.Id,
+                createdAt);
+
+            await new TicketCreationStore(db).SaveCreatedAsync(ticket);
+
+            db.TicketHistoryEntries.AddRange(
+                ticket.ChangeClassification(
+                    ticket.Category,
+                    priority,
+                    coordinator.Id,
+                    createdAt.AddMinutes(5)));
+
+            if (status != TicketStatus.Open)
+            {
+                db.TicketHistoryEntries.AddRange(
+                    ticket.AssignTechnician(
+                        technician,
+                        coordinator.Id,
+                        createdAt.AddMinutes(10)));
+            }
+
+            if (status is TicketStatus.InProgress
+                or TicketStatus.Resolved
+                or TicketStatus.Closed)
+            {
+                var startedAt = lateResponse
+                    ? deadline.AddHours(1)
+                    : createdAt.AddMinutes(30);
+
+                db.TicketHistoryEntries.AddRange(
+                    ticket.StartWork(technician, startedAt));
+
+                if (status is TicketStatus.Resolved or TicketStatus.Closed)
+                {
+                    db.TicketHistoryEntries.AddRange(
+                        ticket.Resolve(
+                            technician,
+                            ValidNote,
+                            startedAt.AddMinutes(30)));
+                }
+
+                if (status == TicketStatus.Closed)
+                {
+                    db.TicketHistoryEntries.AddRange(
+                        ticket.Close(
+                            requester,
+                            startedAt.AddHours(1)));
+                }
+            }
+
+            await db.SaveChangesAsync();
+
+            return ticket.Id;
+        }
+
+        return
+        [
+            await CreateAsync(
+                "Dashboard overdue open",
+                TicketStatus.Open,
+                TicketPriority.Low,
+                now.AddHours(-1),
+                false,
+                owner),
+
+            await CreateAsync(
+                "Dashboard overdue assigned",
+                TicketStatus.Assigned,
+                TicketPriority.High,
+                now.AddHours(-2),
+                false,
+                secondOwner),
+
+            await CreateAsync(
+                "Dashboard exact deadline",
+                TicketStatus.Open,
+                TicketPriority.Medium,
+                now,
+                false,
+                owner),
+
+            await CreateAsync(
+                "Dashboard before deadline",
+                TicketStatus.Assigned,
+                TicketPriority.Medium,
+                now.AddHours(1),
+                false,
+                secondOwner),
+
+            await CreateAsync(
+                "Dashboard late response",
+                TicketStatus.InProgress,
+                TicketPriority.Critical,
+                now.AddHours(-2),
+                true,
+                owner),
+
+            await CreateAsync(
+                "Dashboard resolved",
+                TicketStatus.Resolved,
+                TicketPriority.High,
+                now.AddHours(-24),
+                false,
+                secondOwner),
+
+            await CreateAsync(
+                "Dashboard closed",
+                TicketStatus.Closed,
+                TicketPriority.Medium,
+                now.AddHours(-24),
+                false,
+                owner)
+        ];
+    }
+
+    [Fact]
+    public async Task OperationalDashboard_MixedTickets_AccurateReadOnlyStatistics()
+    {
+        var ids = await SeedOperationalDashboardAsync();
+
+        using var client = CreateClient();
+
+        await SignInAsync(client, "coordinator");
+
+        var landing = await GetPageAsync(client, "/Dashboard");
+
+        Assert.Contains(OperationalDashboardRoute, landing);
+
+        var before = await SnapshotAsync();
+
+        using var response = await client.GetAsync(OperationalDashboardRoute);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore == true);
+
+        var html = await response.Content.ReadAsStringAsync();
+
+        AssertDashboardCount(html, "status-Open", 2);
+        AssertDashboardCount(html, "status-Assigned", 2);
+        AssertDashboardCount(html, "status-InProgress", 1);
+        AssertDashboardCount(html, "status-Resolved", 1);
+        AssertDashboardCount(html, "status-Closed", 1);
+
+        AssertDashboardCount(html, "priority-Low", 1);
+        AssertDashboardCount(html, "priority-Medium", 3);
+        AssertDashboardCount(html, "priority-High", 2);
+        AssertDashboardCount(html, "priority-Critical", 1);
+
+        AssertDashboardCount(html, "overdue-count", 2);
+
+        for (var i = 0; i < ids.Length; i++)
+        {
+            AssertDashboardTicket(html, ids[i], i < 2);
+        }
+
+        Assert.Equal(before, await SnapshotAsync());
+
+        // Exact-deadline ticket becomes overdue immediately afterward.
+        now = now.AddTicks(1);
+
+        var refreshed = await GetPageAsync(
+            client, OperationalDashboardRoute);
+
+        AssertDashboardCount(refreshed, "overdue-count", 3);
+
+        for (var i = 0; i < ids.Length; i++)
+        {
+            AssertDashboardTicket(refreshed, ids[i], i < 3);
+        }
+
+        AssertDashboardCount(refreshed, "status-Open", 2);
+        AssertDashboardCount(refreshed, "status-Assigned", 2);
+        AssertDashboardCount(refreshed, "status-InProgress", 1);
+        AssertDashboardCount(refreshed, "status-Resolved", 1);
+        AssertDashboardCount(refreshed, "status-Closed", 1);
+
+        AssertDashboardCount(refreshed, "priority-Low", 1);
+        AssertDashboardCount(refreshed, "priority-Medium", 3);
+        AssertDashboardCount(refreshed, "priority-High", 2);
+        AssertDashboardCount(refreshed, "priority-Critical", 1);
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task OperationalDashboard_EmptyDatabase_ShowsAllZeroCounts()
+    {
+        using var client = CreateClient();
+
+        await SignInAsync(client, "coordinator");
+
+        var before = await SnapshotAsync();
+
+        var html = await GetPageAsync(
+            client, OperationalDashboardRoute);
+
+        foreach (var status in Enum.GetValues<TicketStatus>())
+        {
+            AssertDashboardCount(html, $"status-{status}", 0);
+        }
+
+        foreach (var priority in Enum.GetValues<TicketPriority>())
+        {
+            AssertDashboardCount(html, $"priority-{priority}", 0);
+        }
+
+        AssertDashboardCount(html, "overdue-count", 0);
+
+        Assert.Contains("No currently overdue tickets.", html);
+        Assert.DoesNotContain("data-ticket-id=", html);
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Theory]
+    [InlineData("requester")]
+    [InlineData("technician")]
+    public async Task OperationalDashboard_NonCoordinator_DeniedWithoutDisclosure(
+        string userName)
+    {
+        var ids = await SeedOperationalDashboardAsync();
+
+        using var client = CreateClient();
+
+        await SignInAsync(client, userName);
+
+        var landing = await GetPageAsync(client, "/Dashboard");
+
+        Assert.DoesNotContain(OperationalDashboardRoute, landing);
+        Assert.DoesNotContain("id=\"overdue-count\"", landing);
+
+        var before = await SnapshotAsync();
+
+        using var response = await client.GetAsync(
+            OperationalDashboardRoute + "?role=Coordinator");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("id=\"overdue-count\"", body);
+
+        foreach (var id in ids)
+        {
+            Assert.DoesNotContain(id.ToString(), body);
+        }
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task OperationalDashboard_AnonymousUser_RequiresAuthentication()
+    {
+        var ids = await SeedOperationalDashboardAsync();
+
+        using var client = CreateClient();
+
+        var before = await SnapshotAsync();
+
+        using var response = await client.GetAsync(
+            OperationalDashboardRoute);
+
+        AssertLoginRedirect(response);
+
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("id=\"overdue-count\"", body);
+
+        foreach (var id in ids)
+        {
+            Assert.DoesNotContain(id.ToString(), body);
+        }
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OperationalDashboard_InvalidatedCoordinatorSession_Denied(
+        bool roleChange)
+    {
+        var ids = await SeedOperationalDashboardAsync();
+
+        using var client = CreateClient();
+
+        await SignInAsync(client, "coordinator");
+
+        await GetPageAsync(client, OperationalDashboardRoute);
+
+        if (roleChange)
+        {
+            await SetAccountStateAsync(
+                "coordinator", true, OperationalRoles.Technician);
+        }
+        else
+        {
+            await DeactivateAsync("coordinator");
+        }
+
+        var before = await SnapshotAsync();
+
+        using var response = await client.GetAsync(
+            OperationalDashboardRoute);
+
+        AssertLoginRedirect(response);
+
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("id=\"overdue-count\"", body);
+
+        foreach (var id in ids)
+        {
+            Assert.DoesNotContain(id.ToString(), body);
+        }
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
     public void Dispose()
     {
         factory.Dispose();

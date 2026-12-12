@@ -1,0 +1,131 @@
+@page
+@model CampusITHelpDesk.Web.Pages.Operations.DashboardModel
+@using CampusITHelpDesk.Domain.Tickets
+@using CampusITHelpDesk.Web.Pages.Tickets
+@{
+    ViewData["Title"] = "Operational Dashboard";
+    var statistics = Model.Statistics;
+}
+
+<div class="container py-3">
+    <h1 class="h2">Operational Dashboard</h1>
+
+    <p class="text-secondary">
+        Monitor ticket distributions and outstanding initial responses.
+    </p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <section class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5">Tickets by status</h2>
+
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end">Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var status in Enum.GetValues<TicketStatus>())
+                            {
+                                <tr>
+                                    <th scope="row">@TicketDisplay.Status(status)</th>
+                                    <td id="status-@(status)" class="text-end">@statistics.StatusCounts[status]</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-md-6">
+            <section class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5">Tickets by priority</h2>
+
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Priority</th>
+                                <th scope="col" class="text-end">Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var priority in Enum.GetValues<TicketPriority>())
+                            {
+                                <tr>
+                                    <th scope="row">@priority</th>
+                                    <td id="priority-@(priority)" class="text-end">@statistics.PriorityCounts[priority]</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5">
+                Currently overdue tickets
+                <span id="overdue-count" class="badge bg-danger">@statistics.OverdueCount</span>
+            </h2>
+
+            <p class="text-secondary">
+                Tickets without an initial response after their response deadline.
+                Overdue is independent of lifecycle status.
+            </p>
+
+            @if (statistics.OverdueCount == 0)
+            {
+                <p class="mb-0">No currently overdue tickets.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ticket</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Priority</th>
+                                <th scope="col">Response deadline</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in statistics.OverdueTickets)
+                            {
+                                <tr data-ticket-id="@ticket.Id">
+                                    <td class="text-break">
+                                        <a asp-page="/Tickets/Details"
+                                           asp-route-id="@ticket.Id">
+                                            @ticket.Title
+                                        </a>
+                                        <div class="small text-secondary">
+                                            @ticket.Id
+                                        </div>
+                                    </td>
+                                    <td>@TicketDisplay.Status(ticket.Status)</td>
+                                    <td>@ticket.Priority</td>
+                                    <td>@TicketDisplay.Timestamp(ticket.ResponseDeadlineUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <a asp-page="/Tickets/Index" class="btn btn-outline-primary">
+        View all tickets
+    </a>
+
+    <a asp-page="/Dashboard" class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+</div>
