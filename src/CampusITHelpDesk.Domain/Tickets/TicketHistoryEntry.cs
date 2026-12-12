@@ -109,6 +109,11 @@ public sealed class TicketHistoryEntry
                 ticket.ResolutionNote, note)
         };
 
+    internal static TicketHistoryEntry ForClosure(
+        Ticket ticket, Guid actorId, DateTimeOffset closedAt) =>
+        CreateEntry(ticket.Id, actorId, "CloseTicket", closedAt.ToUniversalTime(),
+            TicketStatus.Resolved.ToString(), TicketStatus.Closed.ToString());
+
     private static TicketHistoryEntry CreateEntry(
         Guid ticketId,
         Guid actorId,
