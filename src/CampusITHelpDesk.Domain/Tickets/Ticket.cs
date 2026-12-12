@@ -309,6 +309,15 @@ public sealed class Ticket
         return new[] { entry };
     }
 
+    public IReadOnlyList<TicketHistoryEntry> Reopen(
+        UserAccount? requester,
+        UserAccount? currentAssignee,
+        DateTimeOffset reopenedAt)
+    {
+        // RED scaffold: reopening behavior is intentionally not implemented.
+        return Array.Empty<TicketHistoryEntry>();
+    }
+
     public static bool IsReassignmentStateAllowed(
         TicketStatus status,
         bool currentAssigneeIsActive) =>
