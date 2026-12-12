@@ -675,6 +675,45 @@ AC-US-11-01 through AC-US-11-10; FS-02; DT-01--07; UC07 / UML-04 / TR-06;
 TDD-05; TV-08/09/11/32/37/38/39/45/54. AT-03 exercises actual HTTP reopen,
 subsequent resolution and owner closure, followed by terminal rejection.
 
+## Response Deadlines and Overdue Information (US-12 / CIHD-34)
+
+The approved initial SLA is a uniform 24 elapsed hours from UTC ticket creation.
+All four priorities use the same duration. Category or priority changes,
+assignment, reassignment and reopening preserve the original deadline.
+The first authorized Start Work records the initial response timestamp once.
+Subsequent lifecycle operations preserve it.
+
+`TicketResponseEvaluator.Evaluate` classifies the response independently of
+lifecycle status and without updating the ticket, version, assignment or history.
+The tracking service evaluates authorized lists and details with a trusted
+`TimeProvider` clock; no background job or persisted overdue state is required.
+
+| Initial response | Time condition | Response outcome | Currently overdue |
+|---|---|---|---|
+| Not recorded | Current time at or before deadline | Awaiting Response | No |
+| Not recorded | Current time strictly after deadline | Overdue | Yes |
+| Recorded | Response at or before deadline | On Time | No |
+| Recorded | Response strictly after deadline | Late | No |
+
+The historical Late outcome remains visible after the current overdue condition
+clears. Reuse the genuine response-evaluator RED/GREEN revisions from CIHD-26
+(TDD-06 response-classification subset), and the creation and first-response
+implementation evidence from CIHD-25 and CIHD-30. CIHD-34 adds supplemental
+regression cases across all priorities and lifecycle transitions, real HTTP
+start-work boundary checks, and read-only monitoring before, at and after the
+deadline. These new regression cases are not new TDD RED/GREEN cycles.
+
+A controlled boundary fault-injection exercise changes only `>` to `>=` in an
+isolated detached worktree, verifies that the existing exact-deadline test
+fails, restores the original implementation, and verifies passing results.
+The injected fault is not committed or pushed. Execution evidence is linked
+from CIHD-34; this is distinct from TDD and a failed CI pipeline.
+
+Traceability: UR-03/08, SR-15/16/17, BR-10/17/18/21, AC-US-12-01–09,
+TV-06/07/20/22/35/36/37/46/52/53. The operational dashboard, TV-58 and full
+AT-04 remain in CIHD-35/36. Priority-dependent SLA remains deferred pending
+controlled requirements change approval; no normative change is introduced here.
+
 ## Testing
 
 The solution includes two automated test projects.

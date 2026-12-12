@@ -311,6 +311,91 @@ public sealed class TicketReopeningEndpointTests
 
     private const string ValidNote = "Campus network configuration restored. <script>alert(1)</script>";
 
+    // CIHD-34: reuse this lifecycle fixture's real SQLite store and controlled clock.
+    [Theory]
+    [InlineData(-1, "Awaiting Response", "On Time")]
+    [InlineData(0, "Awaiting Response", "On Time")]
+    [InlineData(1, "Overdue", "Late")]
+    public async Task ResponseBoundary_RealStartWork_ShouldClassifyAndPreserveOutcome(
+        int offsetTicks, string pendingOutcome, string recordedOutcome)
+    {
+        var seed = await SeedAsync(TicketStatus.Assigned);
+        now = seed.Deadline.AddTicks(offsetTicks);
+        using var coordinator = CreateClient();
+        using var technician = CreateClient();
+        await SignInAsync(coordinator, "coordinator");
+        await SignInAsync(technician, "technician");
+        var detailsRoute = DetailsRoute(seed.TicketId);
+        var before = await SnapshotAsync();
+        var list = await GetPageAsync(coordinator, "/Tickets");
+        Assert.Contains(seed.TicketId.ToString(), list);
+        Assert.Contains(">Assigned</td>", list);
+        Assert.Contains($">{pendingOutcome}</td>", list);
+        var details = await GetPageAsync(coordinator, detailsRoute);
+        Assert.Contains(">Assigned</dd>", details);
+        Assert.Matches(@"<dd\b[^>]*>\s*" + Regex.Escape(pendingOutcome) + @"\s*</dd>", details);
+        Assert.Equal(before, await SnapshotAsync());
+        var startRoute = $"/Tickets/StartWork/{seed.TicketId}";
+        var formHtml = await GetPageAsync(technician, startRoute);
+        Assert.Equal(seed.Version, Guid.Parse(InputValue(formHtml, "ExpectedVersion")));
+        using (var form = new FormUrlEncodedContent(Fields(Token(formHtml), seed.Version)))
+        using (var response = await technician.PostAsync(startRoute, form))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Contains(detailsRoute, response.Headers.Location!.OriginalString);
+        }
+        var saved = await ReadTicketAsync(seed.TicketId);
+        Assert.Equal(TicketStatus.InProgress, saved.Status);
+        Assert.Equal<DateTimeOffset?>(seed.Deadline.AddTicks(offsetTicks), saved.InitialResponseAtUtc);
+        Assert.Equal(seed.Deadline, saved.ResponseDeadlineUtc);
+        Assert.NotEqual(seed.Version, saved.Version);
+        var after = await SnapshotAsync();
+        for (var i = 0; i < 2; i++)
+        {
+            now = now.AddMinutes(30);
+            var updatedList = await GetPageAsync(coordinator, "/Tickets");
+            Assert.Contains(">In Progress</td>", updatedList);
+            Assert.Contains($">{recordedOutcome}</td>", updatedList);
+            Assert.DoesNotContain(">Overdue</td>", updatedList);
+            var updated = await GetPageAsync(coordinator, detailsRoute);
+            Assert.Contains(">In Progress</dd>", updated);
+            Assert.Matches(@"<dd\b[^>]*>\s*" + Regex.Escape(recordedOutcome) + @"\s*</dd>", updated);
+            Assert.DoesNotMatch(@"<dd\b[^>]*>\s*Overdue\s*</dd>", updated);
+            Assert.Equal(after, await SnapshotAsync());
+        }
+    }
+
+    [Fact]
+    public async Task ResponseBoundary_OpenTicketOverdue_ShouldRemainReadOnly()
+    {
+        var seed = await SeedAsync(TicketStatus.Open);
+        now = seed.Deadline;
+        using var coordinator = CreateClient();
+        await SignInAsync(coordinator, "coordinator");
+        var before = await SnapshotAsync();
+        var exactList = await GetPageAsync(coordinator, "/Tickets");
+        Assert.Contains(">Open</td>", exactList);
+        Assert.Contains(">Awaiting Response</td>", exactList);
+        var exactDetails = await GetPageAsync(coordinator, DetailsRoute(seed.TicketId));
+        Assert.Matches(@"<dd\b[^>]*>\s*Awaiting Response\s*</dd>", exactDetails);
+        Assert.Equal(before, await SnapshotAsync());
+        now = seed.Deadline.AddTicks(1);
+        var overdueList = await GetPageAsync(coordinator, "/Tickets");
+        Assert.Contains(seed.TicketId.ToString(), overdueList);
+        Assert.Contains(">Open</td>", overdueList);
+        Assert.Contains(">Overdue</td>", overdueList);
+        var overdueDetails = await GetPageAsync(coordinator, DetailsRoute(seed.TicketId));
+        Assert.Contains(">Open</dd>", overdueDetails);
+        Assert.Matches(@"<dd\b[^>]*>\s*Overdue\s*</dd>", overdueDetails);
+        Assert.Equal(before, await SnapshotAsync());
+        var saved = await ReadTicketAsync(seed.TicketId);
+        Assert.Equal(TicketStatus.Open, saved.Status);
+        Assert.Null(saved.InitialResponseAtUtc);
+        Assert.Null(saved.TechnicianId);
+        Assert.Equal(seed.Version, saved.Version);
+        Assert.Equal(seed.Deadline, saved.ResponseDeadlineUtc);
+    }
+
     [Fact]
     public async Task AT03_RequesterClosureAndReopeningWorkflow()
     {
