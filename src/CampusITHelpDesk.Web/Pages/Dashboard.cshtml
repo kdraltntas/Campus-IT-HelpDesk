@@ -45,6 +45,16 @@
         </div>
     }
 
+    @if (User.IsInRole(
+        CampusITHelpDesk.Domain.Identity.OperationalRoles.Coordinator))
+    {
+        <div class="mb-3">
+            <a asp-page="/Operations/Dashboard" class="btn btn-primary">
+                View operational dashboard
+            </a>
+        </div>
+    }
+
     <div class="mb-3">
         <a asp-page="/Tickets/Index" class="btn btn-outline-primary">
             View tickets

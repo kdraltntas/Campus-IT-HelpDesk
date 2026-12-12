@@ -714,6 +714,52 @@ TV-06/07/20/22/35/36/37/46/52/53. The operational dashboard, TV-58 and full
 AT-04 remain in CIHD-35/36. Priority-dependent SLA remains deferred pending
 controlled requirements change approval; no normative change is introduced here.
 
+## Operational Ticket Statistics (US-13 / CIHD-35)
+
+An authenticated active Help Desk Coordinator can open the operational
+dashboard from the existing authenticated landing page.
+
+The coordinator-specific route is `/Operations/Dashboard`.
+Requesters and technicians retain their existing landing page and
+ticket access scope without receiving operational statistics.
+
+The dashboard displays:
+
+- Ticket counts for all five lifecycle states.
+- Ticket counts for all four priority levels.
+- Currently overdue ticket count and associated ticket list.
+- Zero counts when no tickets match a category or the database is empty.
+
+Statistics and overdue tickets are calculated from the same authorized
+ticket snapshot. The existing ticket tracking service, read-only
+persistence queries, response evaluator, and controlled clock are reused.
+
+A ticket is currently overdue only when its initial response timestamp
+is absent and the current UTC time is strictly later than its response
+deadline. Recorded late responses are not currently overdue.
+
+Opening or refreshing the dashboard does not modify ticket status,
+priority, assignment, deadline, concurrency version, or audit history.
+
+| Traceability | References |
+|---|---|
+| Work item | CIHD-35 / US-13 |
+| Requirements | UR-08, SR-16, SR-20 |
+| Business rules | BR-10, BR-12, BR-20, BR-21 |
+| Use case | UC14 |
+| Acceptance criteria | AC-US-13-01 through AC-US-13-07 |
+| Verification | Aggregate unit tests, application authorization tests, persisted HTTP dashboard tests |
+| Scenario coverage | TV-55 and the US-13 portion of TV-58 / AT-04 |
+
+The remaining operational dashboard capabilities, including unresolved
+High and Critical ticket ordering and technician workload monitoring,
+are assigned to US-14 / CIHD-36. Full AT-04 verification remains pending
+until those capabilities are integrated.
+
+The initial uniform 24-hour response deadline remains unchanged.
+No new lifecycle state, database migration, or package dependency is
+introduced by this work item.
+
 ## Testing
 
 The solution includes two automated test projects.
