@@ -151,7 +151,10 @@ public sealed class TicketClosureEndpointTests
         DateTimeOffset Deadline);
 
     private async Task<Seed> SeedAsync(
-        TicketStatus status = TicketStatus.Resolved)
+        TicketStatus status = TicketStatus.Resolved,
+        string ownerName = "requester",
+        string title = "Closure workflow test ticket",
+        string resolutionNote = ValidNote)
     {
         using var scope = factory.Services.CreateScope();
 
@@ -164,12 +167,12 @@ public sealed class TicketClosureEndpointTests
 
         var ticket = Ticket.Create(
             new TicketCreationInput(
-                "Closure workflow test ticket",
+                title,
                 "Synthetic campus connectivity request.",
                 "Engineering laboratory",
                 TicketCategory.NetworkAndConnectivity,
                 TicketImpact.MultipleUsers),
-            accounts["requester"],
+            accounts[ownerName],
             now.AddHours(-2));
 
         await new TicketCreationStore(db).SaveCreatedAsync(ticket);
@@ -193,7 +196,7 @@ public sealed class TicketClosureEndpointTests
 
             if (status is TicketStatus.Resolved or TicketStatus.Closed)
             {
-                db.TicketHistoryEntries.AddRange(ticket.Resolve(current, ValidNote, ticket.CreatedAtUtc.AddHours(1)));
+                db.TicketHistoryEntries.AddRange(ticket.Resolve(current, resolutionNote, ticket.CreatedAtUtc.AddHours(1)));
             }
 
             if (status == TicketStatus.Closed)
@@ -539,6 +542,173 @@ public sealed class TicketClosureEndpointTests
         Assert.Equal(HttpStatusCode.ServiceUnavailable, post.StatusCode);
         Assert.Equal(before, await SnapshotAsync());
     }
+    // CIHD-24 / US-02 / AT-05:
+    // Verify actual resource authorization with valid session,
+    // antiforgery token, lifecycle state, and concurrency version.
+    [Fact]
+    public async Task AT05_UnauthorizedOperationRejection()
+    {
+        const string ownTitle =
+            "AT-05 own support request";
+
+        const string targetTitle =
+            "AT-05 restricted support request";
+
+        const string targetNote =
+            "AT05-RESTRICTED: private resolution information.";
+
+        var own = await SeedAsync(
+            ownerName: "requester",
+            title: ownTitle);
+
+        var target = await SeedAsync(
+            ownerName: "requester-two",
+            title: targetTitle,
+            resolutionNote: targetNote);
+
+        Assert.NotEqual(own.TicketId, target.TicketId);
+        Assert.NotEqual(own.RequesterId, target.RequesterId);
+
+        using var requester = CreateClient();
+        using var targetOwner = CreateClient();
+
+        await SignInAsync(requester, "requester");
+        await SignInAsync(targetOwner, "requester-two");
+
+        var before = await SnapshotAsync();
+
+        var targetBefore = await ReadTicketAsync(target.TicketId);
+
+        Assert.Equal(TicketStatus.Resolved, targetBefore.Status);
+        Assert.Equal(target.Version, targetBefore.Version);
+
+        // Establish positive controls: each requester can
+        // access their own ticket and its eligible owner forms.
+        var ownDetails = await GetPageAsync(
+            requester, DetailsRoute(own.TicketId));
+
+        Assert.Contains(ownTitle, ownDetails);
+        Assert.DoesNotContain(targetTitle, ownDetails);
+        Assert.DoesNotContain(targetNote, ownDetails);
+
+        var targetDetails = await GetPageAsync(
+            targetOwner, DetailsRoute(target.TicketId));
+
+        Assert.Contains(targetTitle, targetDetails);
+        Assert.Contains(targetNote, targetDetails);
+        Assert.DoesNotContain(ownTitle, targetDetails);
+
+        var ownForm = await GetPageAsync(
+            requester, CloseRoute(own.TicketId));
+
+        Assert.Equal(
+            own.Version,
+            Guid.Parse(InputValue(ownForm, "ExpectedVersion")));
+
+        var targetForm = await GetPageAsync(
+            targetOwner, CloseRoute(target.TicketId));
+
+        Assert.Equal(
+            target.Version,
+            Guid.Parse(InputValue(targetForm, "ExpectedVersion")));
+
+        await GetPageAsync(
+            targetOwner,
+            $"/Tickets/Reopen/{target.TicketId}");
+
+        var token = Token(ownForm);
+
+        async Task AssertDeniedAsync(HttpResponseMessage response)
+        {
+            Assert.Equal(
+                HttpStatusCode.NotFound, response.StatusCode);
+
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.DoesNotContain(targetTitle, body);
+            Assert.DoesNotContain(targetNote, body);
+            Assert.DoesNotContain(
+                target.Version.ToString(), body);
+
+            Assert.Equal(before, await SnapshotAsync());
+        }
+
+        // Manipulated query parameters cannot expand list scope.
+        var spoofedIdentity =
+            $"?Role=Coordinator&RequesterId={target.RequesterId}" +
+            $"&ActorId={target.RequesterId}" +
+            $"&id={own.TicketId}";
+
+        var list = await GetPageAsync(
+            requester, "/Tickets" + spoofedIdentity);
+
+        Assert.Contains(ownTitle, list);
+        Assert.DoesNotContain(targetTitle, list);
+        Assert.DoesNotContain(targetNote, list);
+
+        // A direct resource identifier remains authoritative;
+        // conflicting query identifiers cannot change authorization.
+        using (var response = await requester.GetAsync(
+            DetailsRoute(target.TicketId) + spoofedIdentity))
+        {
+            await AssertDeniedAsync(response);
+        }
+
+        foreach (var operation in new[] { "Close", "Reopen" })
+        {
+            var route =
+                $"/Tickets/{operation}/{target.TicketId}";
+
+            using (var response = await requester.GetAsync(
+                route + spoofedIdentity))
+            {
+                await AssertDeniedAsync(response);
+            }
+
+            // Use the target's current version, but the actual
+            // requester's valid antiforgery token. Submitted
+            // ownership and role values must not grant access.
+            var fields = Fields(token, target.Version);
+
+            fields["Id"] = own.TicketId.ToString();
+            fields["TicketId"] = own.TicketId.ToString();
+            fields["RequesterId"] = target.RequesterId.ToString();
+            fields["ActorId"] = target.RequesterId.ToString();
+            fields["Role"] = "Coordinator";
+            fields["Status"] = "Closed";
+
+            using var form = new FormUrlEncodedContent(fields);
+
+            using var post = await requester.PostAsync(
+                route + spoofedIdentity, form);
+
+            await AssertDeniedAsync(post);
+        }
+
+        var targetAfter = await ReadTicketAsync(target.TicketId);
+
+        Assert.Equal(targetBefore.Status, targetAfter.Status);
+        Assert.Equal(targetBefore.Version, targetAfter.Version);
+        Assert.Equal(targetBefore.RequesterId, targetAfter.RequesterId);
+        Assert.Equal(targetBefore.TechnicianId, targetAfter.TechnicianId);
+        Assert.Equal(targetBefore.ResolutionNote, targetAfter.ResolutionNote);
+        Assert.Equal(targetBefore.ClosedAtUtc, targetAfter.ClosedAtUtc);
+        Assert.Equal(
+            targetBefore.ResponseDeadlineUtc,
+            targetAfter.ResponseDeadlineUtc);
+
+        Assert.Equal(before, await SnapshotAsync());
+
+        // The legitimate owner retains access after rejection.
+        var finalDetails = await GetPageAsync(
+            targetOwner, DetailsRoute(target.TicketId));
+
+        Assert.Contains(targetTitle, finalDetails);
+        Assert.Contains(targetNote, finalDetails);
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
     public void Dispose()
     {
         factory.Dispose();

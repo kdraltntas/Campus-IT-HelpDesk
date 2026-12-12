@@ -809,6 +809,63 @@ Priority-dependent SLA remains deferred to controlled requirements
 change management. No database migration or package dependency is
 introduced.
 
+## Cross-Cutting Authorization Verification (US-02 / CIHD-24)
+
+Authorization is enforced on the server for every protected operation.
+The initial authorization foundation was implemented through US-02A /
+CIHD-43 and extended with resource-specific checks throughout the
+product increments.
+
+The authorization matrix is defined in
+[Business Rules, Section 7.2](docs/business-rules.md).
+Role permissions do not bypass active account, lifecycle, validation,
+timing, technician eligibility, or concurrency conditions.
+
+| Acceptance criterion | Executable verification |
+|---|---|
+| AC-US-02-01 | TicketTrackingEndpointTests: requester-scoped listing and details |
+| AC-US-02-02 | TicketTrackingEndpointTests and assignment/reassignment access-transfer tests |
+| AC-US-02-03 | TicketTrackingEndpointTests: coordinator visibility across tickets |
+| AC-US-02-04 | TicketAuthorizationTests.Matrix_EnforcesRoleAndRelationship and operation-specific HTTP authorization tests |
+| AC-US-02-05 | TicketTrackingSecurityTests.TamperedQueryParameters_ShouldNotExpandAccess, overposting regressions, and AT-05 |
+| AC-US-02-06 | Operation-specific rejected-command persistence snapshots and AT-05 |
+| AC-US-02-07 | InaccessibleDetails_ShouldNotDiscloseOrMutate, cross-session confirmation regression, dashboard denial tests, and AT-05 |
+
+The protected operations are covered by the creation, tracking,
+classification, assignment, reassignment, start-work, resolution,
+closure, reopening, and operational dashboard endpoint tests.
+
+The consolidated acceptance scenario
+`TicketClosureEndpointTests.AT05_UnauthorizedOperationRejection`
+uses two distinct requester-owned persisted tickets, legitimate owner
+forms, a valid authenticated session, a valid antiforgery token, and
+the target ticket's current concurrency version.
+
+The scenario verifies role and identifier manipulation, rejection of
+unauthorized detail access, closure and reopening, absence of restricted
+ticket information in responses, and unchanged ticket and successful
+operation history snapshots. Legitimate owner access is retained.
+
+| Traceability | References |
+|---|---|
+| Work item | CIHD-24 / US-02; CIHD-43 / US-02A |
+| User requirements | UR-01, UR-03, UR-06 |
+| System requirements | SR-02, SR-23; SR-19 for AT-05 integrity |
+| Business rules | BR-01, BR-04, BR-05, BR-08, BR-09, BR-12 |
+| Verification | TV-02, TV-12, TV-19, TV-30, TV-31, TV-34, TV-43, TV-55 |
+| Acceptance scenario | AT-05 |
+| Existing TDD evidence | TDD-AUTHZ-01, PR #10 |
+
+No new authorization rule, production logic, schema, migration, or
+package dependency is introduced by this verification work.
+
+The existing authorization TDD history is retained. AT-05 is an
+acceptance regression, not a new claimed Red-Green cycle.
+
+Complete security and reliability assessments remain tracked under
+CIHD-38 and CIHD-39. Functional authorization verification does not
+establish full NFR-02 or NFR-03 compliance.
+
 ## Testing
 
 The solution includes two automated test projects.
