@@ -630,6 +630,27 @@ classification, assignment, start work and resolution through actual endpoints.
 Synthetic reopened-state tests verify re-resolution only; actual reopening,
 closure and the full TV-54 reopening-window scenario are outside US-09.
 
+## Confirm Resolution and Close Tickets (US-10 / CIHD-32)
+
+An active requester can confirm the resolution of their own Resolved ticket
+from its details page. The confirmation page displays the recorded solution.
+Successful confirmation changes the status to Closed, records the UTC closure
+timestamp and renews the record version. Resolution information, original
+response deadline, initial response and assignment are preserved. Closure
+has no 72-hour limit or active-assignee prerequisite; those restrictions are
+not closure rules. Automatic closure is outside the approved baseline.
+
+The CloseTicket history entry records the requester, UTC time and Resolved to
+Closed transition atomically with the ticket. Invalid, unauthorized or stale
+commands leave ticket and history unchanged. The existing transaction path
+revalidates the persisted owner, version, state and active requester role.
+Closed is terminal; actual reopening rejection and competing close/reopen
+verification remain pending US-11 and are not assumed from closure-only tests.
+
+Traceability: UR-07; SR-10/13/18/19/23; BR-07/09/11/12;
+AC-US-10-01 through AC-US-10-07; UC06 / TR-05; supplemental closure TDD.
+AT-03 remains pending actual reopening (CIHD-33).
+
 ## Testing
 
 The solution includes two automated test projects.

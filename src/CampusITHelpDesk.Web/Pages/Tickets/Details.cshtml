@@ -200,6 +200,15 @@
         </a>
     }
 
+    @if (Model.CanClose)
+    {
+        <a asp-page="./Close"
+           asp-route-id="@ticket.Id"
+           class="btn btn-primary">
+            Confirm resolution
+        </a>
+    }
+
     @if (Model.CanClassify)
     {
         <a asp-page="./Classify"

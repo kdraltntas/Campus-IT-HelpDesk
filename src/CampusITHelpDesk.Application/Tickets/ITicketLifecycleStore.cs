@@ -29,4 +29,8 @@ public interface ITicketLifecycleStore
     Task<TicketLifecycleOutcome> SaveResolutionAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default);
+
+    Task<TicketLifecycleOutcome> SaveClosureAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, CancellationToken cancellationToken = default);
 }

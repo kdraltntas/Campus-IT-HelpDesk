@@ -22,16 +22,22 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
     public Task<TicketLifecycleOutcome> SaveStartWorkAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default) =>
-        SaveTechnicianTransitionAsync(ticket, history, actorId,
+        SaveTransitionAsync(ticket, history, actorId,
             TicketStatus.InProgress, cancellationToken);
 
     public Task<TicketLifecycleOutcome> SaveResolutionAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default) =>
-        SaveTechnicianTransitionAsync(ticket, history, actorId,
+        SaveTransitionAsync(ticket, history, actorId,
             TicketStatus.Resolved, cancellationToken);
 
-    private async Task<TicketLifecycleOutcome> SaveTechnicianTransitionAsync(
+    public Task<TicketLifecycleOutcome> SaveClosureAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, CancellationToken cancellationToken = default) =>
+        SaveTransitionAsync(ticket, history, actorId,
+            TicketStatus.Closed, cancellationToken);
+
+    private async Task<TicketLifecycleOutcome> SaveTransitionAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, TicketStatus targetStatus, CancellationToken cancellationToken)
     {
@@ -48,11 +54,13 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
             var originalVersion = tracked.Property(x => x.Version).OriginalValue;
             var originalStatus = tracked.Property(x => x.Status).OriginalValue;
             var originalAssignee = tracked.Property(x => x.TechnicianId).OriginalValue;
+            var originalOwner = tracked.Property(x => x.RequesterId).OriginalValue;
 
-            // Confirm the exact persisted revision and assignment before writing.
+            // Confirm the exact persisted revision, owner and assignment before writing.
             var currentRevision = await database.Tickets.AsNoTracking().AnyAsync(x =>
                 x.Id == ticket.Id && x.Version == originalVersion &&
-                x.Status == originalStatus && x.TechnicianId == originalAssignee,
+                x.Status == originalStatus && x.TechnicianId == originalAssignee &&
+                x.RequesterId == originalOwner,
                 cancellationToken);
 
             if (!currentRevision)
@@ -64,19 +72,23 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
             {
                 TicketStatus.InProgress => Ticket.CanStartWork(originalStatus, originalAssignee, actorId),
                 TicketStatus.Resolved => Ticket.CanResolve(originalStatus, originalAssignee, actorId),
+                TicketStatus.Closed => Ticket.CanClose(originalStatus, originalOwner, actorId),
                 _ => false
             };
 
             if (!allowed || ticket.Status != targetStatus ||
                 ticket.TechnicianId != originalAssignee ||
+                ticket.RequesterId != originalOwner ||
                 ticket.Version == originalVersion)
             {
                 return TicketLifecycleOutcome.InvalidStatus;
             }
 
             // Account eligibility can change without changing the ticket version.
+            var requiredRole = targetStatus == TicketStatus.Closed
+                ? OperationalRoles.Requester : OperationalRoles.Technician;
             var eligible = await database.UserAccounts.AnyAsync(x =>
-                x.Id == actorId && x.IsActive && x.Role == OperationalRoles.Technician,
+                x.Id == actorId && x.IsActive && x.Role == requiredRole,
                 cancellationToken);
 
             if (!eligible)
