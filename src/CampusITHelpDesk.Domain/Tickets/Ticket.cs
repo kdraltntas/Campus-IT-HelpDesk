@@ -309,13 +309,36 @@ public sealed class Ticket
         return new[] { entry };
     }
 
+    public static bool CanReopen(TicketStatus status, Guid requesterId, Guid actorId) =>
+        status == TicketStatus.Resolved && actorId != Guid.Empty && requesterId == actorId;
+
+    public static bool IsReopeningPeriodValid(DateTimeOffset? latestResolvedAt, DateTimeOffset now)
+    {
+        if (latestResolvedAt is null)
+            return false;
+        var elapsed = now - latestResolvedAt.Value;
+        return elapsed >= TimeSpan.Zero && elapsed <= TimeSpan.FromHours(72);
+    }
+
+    public static bool IsCurrentAssigneeEligible(Guid? assignedId, UserAccount? assignee) =>
+        IsEligibleTechnician(assignee) && assignedId == assignee!.Id;
+
     public IReadOnlyList<TicketHistoryEntry> Reopen(
         UserAccount? requester,
         UserAccount? currentAssignee,
         DateTimeOffset reopenedAt)
     {
-        // RED scaffold: reopening behavior is intentionally not implemented.
-        return Array.Empty<TicketHistoryEntry>();
+        if (!IsEligibleRequester(requester) || !CanReopen(Status, RequesterId, requester!.Id))
+            throw new InvalidOperationException("Only the active owner can reopen a Resolved ticket.");
+        if (!IsReopeningPeriodValid(LatestResolvedAtUtc, reopenedAt))
+            throw new InvalidOperationException("The reopening period is invalid or expired.");
+        if (!IsCurrentAssigneeEligible(TechnicianId, currentAssignee))
+            throw new InvalidOperationException("The current technician is not eligible for reopening.");
+
+        var entry = TicketHistoryEntry.ForReopening(this, requester!.Id, reopenedAt);
+        Status = TicketStatus.InProgress;
+        Version = Guid.NewGuid();
+        return new[] { entry };
     }
 
     public static bool IsReassignmentStateAllowed(
