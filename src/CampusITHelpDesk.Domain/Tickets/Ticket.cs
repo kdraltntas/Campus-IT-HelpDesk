@@ -217,12 +217,32 @@ public sealed class Ticket
         return entries;
     }
 
+    public static bool CanStartWork(
+        TicketStatus status, Guid? technicianId, Guid actorId) =>
+        status == TicketStatus.Assigned &&
+        actorId != Guid.Empty &&
+        technicianId == actorId;
+
     public IReadOnlyList<TicketHistoryEntry> StartWork(
         UserAccount? technician,
         DateTimeOffset startedAt)
     {
-        // RED scaffold: behavior is intentionally not implemented.
-        return Array.Empty<TicketHistoryEntry>();
+        if (!IsEligibleTechnician(technician) ||
+            !CanStartWork(Status, TechnicianId, technician!.Id))
+        {
+            throw new InvalidOperationException(
+                "Only the assigned active technician can start an Assigned ticket.");
+        }
+
+        var utc = startedAt.ToUniversalTime();
+        var entry = TicketHistoryEntry.ForStartWork(
+            this, technician!.Id, utc);
+
+        Status = TicketStatus.InProgress;
+        InitialResponseAtUtc ??= utc;
+        Version = Guid.NewGuid();
+
+        return new[] { entry };
     }
 
 
