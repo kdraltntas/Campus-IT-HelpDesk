@@ -13,6 +13,9 @@ public sealed record TicketResolutionDetails(
 public sealed record TicketClosureDetails(
     Guid Id, string Title, Guid Version, string? ResolutionNote);
 
+public sealed record TicketReopeningDetails(
+    Guid Id, string Title, Guid Version, string? ResolutionNote, DateTimeOffset LatestResolvedAtUtc);
+
 public sealed class TicketLifecycleService(
     ITicketLifecycleStore store, TimeProvider timeProvider)
 {
@@ -68,6 +71,66 @@ public sealed class TicketLifecycleService(
 
         var history = ticket.Close(account, timeProvider.GetUtcNow());
         return await store.SaveClosureAsync(ticket, history, actor!.AccountId, cancellationToken);
+    }
+
+    private static bool CanAccessForReopening(AuthorizationActor actor, Ticket ticket) =>
+        TicketAuthorization.IsAllowed(actor, TicketOperation.ReopenTicket,
+            new TicketAccessContext(ticket.RequesterId, null));
+
+    public async Task<TicketReopeningDetails?> GetReopeningAsync(
+        AuthorizationActor? actor, Guid ticketId, CancellationToken cancellationToken = default)
+    {
+        if (!IsRequester(actor) || ticketId == Guid.Empty)
+            return null;
+        var account = await store.LoadAccountAsync(actor!.AccountId, cancellationToken);
+        if (!Ticket.IsEligibleRequester(account) || account!.Id != actor!.AccountId)
+            return null;
+        var ticket = await store.LoadAsync(ticketId, cancellationToken);
+        if (ticket is null || !CanAccessForReopening(actor!, ticket) ||
+            !Ticket.CanReopen(ticket.Status, ticket.RequesterId, actor!.AccountId) ||
+            !Ticket.IsReopeningPeriodValid(ticket.LatestResolvedAtUtc, timeProvider.GetUtcNow()))
+            return null;
+        var assignee = ticket.TechnicianId is Guid id && id != Guid.Empty
+            ? await store.LoadAccountAsync(id, cancellationToken) : null;
+        return Ticket.IsCurrentAssigneeEligible(ticket.TechnicianId, assignee)
+            ? new TicketReopeningDetails(ticket.Id, ticket.Title, ticket.Version,
+                ticket.ResolutionNote, ticket.LatestResolvedAtUtc!.Value)
+            : null;
+    }
+
+    public async Task<TicketLifecycleOutcome> ReopenAsync(
+        AuthorizationActor? actor, Guid ticketId, Guid expectedVersion,
+        CancellationToken cancellationToken = default)
+    {
+        // C1: authenticate and revalidate the acting account before resource access.
+        if (!IsRequester(actor))
+            return TicketLifecycleOutcome.Forbidden;
+        var account = await store.LoadAccountAsync(actor!.AccountId, cancellationToken);
+        if (!Ticket.IsEligibleRequester(account) || account!.Id != actor!.AccountId)
+            return TicketLifecycleOutcome.Forbidden;
+        if (ticketId == Guid.Empty || expectedVersion == Guid.Empty)
+            return TicketLifecycleOutcome.InvalidInput;
+
+        // C2: ownership before exposing state, timing or assignment information.
+        var ticket = await store.LoadAsync(ticketId, cancellationToken);
+        if (ticket is null || !CanAccessForReopening(actor!, ticket))
+            return TicketLifecycleOutcome.NotFound;
+        // C3-C6: approved first-failure order.
+        if (!Ticket.CanReopen(ticket.Status, ticket.RequesterId, actor!.AccountId))
+            return TicketLifecycleOutcome.InvalidStatus;
+        // Evaluate one trusted command-time snapshot consistently through persistence.
+        var now = timeProvider.GetUtcNow();
+        if (!Ticket.IsReopeningPeriodValid(ticket.LatestResolvedAtUtc, now))
+            return TicketLifecycleOutcome.InvalidReopeningPeriod;
+        var assignee = ticket.TechnicianId is Guid id && id != Guid.Empty
+            ? await store.LoadAccountAsync(id, cancellationToken) : null;
+        if (!Ticket.IsCurrentAssigneeEligible(ticket.TechnicianId, assignee))
+            return TicketLifecycleOutcome.IneligibleAssignee;
+        if (ticket.Version != expectedVersion)
+            return TicketLifecycleOutcome.Conflict;
+
+        var history = ticket.Reopen(account, assignee, now);
+        return await store.SaveReopeningAsync(ticket, history, actor!.AccountId, now, cancellationToken);
     }
 
     private static bool IsTechnician(AuthorizationActor? actor) =>

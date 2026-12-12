@@ -114,6 +114,11 @@ public sealed class TicketHistoryEntry
         CreateEntry(ticket.Id, actorId, "CloseTicket", closedAt.ToUniversalTime(),
             TicketStatus.Resolved.ToString(), TicketStatus.Closed.ToString());
 
+    internal static TicketHistoryEntry ForReopening(
+        Ticket ticket, Guid actorId, DateTimeOffset reopenedAt) =>
+        CreateEntry(ticket.Id, actorId, "ReopenTicket", reopenedAt.ToUniversalTime(),
+            TicketStatus.Resolved.ToString(), TicketStatus.InProgress.ToString());
+
     private static TicketHistoryEntry CreateEntry(
         Guid ticketId,
         Guid actorId,

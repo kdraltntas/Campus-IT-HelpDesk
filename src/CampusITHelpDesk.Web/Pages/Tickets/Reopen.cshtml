@@ -1,0 +1,18 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.ReopenModel
+@{
+    ViewData["Title"] = "Reopen ticket";
+}
+
+<div class="container py-3">
+    <h1 class="h2">Reopen ticket</h1>
+    <p class="lead text-break">@Model.TicketTitle</p>
+    <h2 class="h5">Latest resolution note</h2>
+    <p class="text-break" style="white-space: pre-wrap;">@Model.ResolutionNote</p>
+    <p>Reopen only if the original issue persists. Reopening is permitted within 72 elapsed hours of the latest resolution when the assigned technician is eligible. Your original response information is preserved.</p>
+    <form method="post" asp-page="./Reopen" asp-route-id="@Model.TicketId">
+        <input asp-for="ExpectedVersion" type="hidden" />
+        <button type="submit" class="btn btn-primary">Confirm reopening</button>
+        <a asp-page="./Details" asp-route-id="@Model.TicketId" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
