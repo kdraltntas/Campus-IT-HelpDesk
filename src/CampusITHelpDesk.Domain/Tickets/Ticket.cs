@@ -282,6 +282,14 @@ public sealed class Ticket
         return entries;
     }
 
+    public IReadOnlyList<TicketHistoryEntry> Close(
+        UserAccount? requester,
+        DateTimeOffset closedAt)
+    {
+        // RED scaffold: closure behavior is intentionally not implemented.
+        return Array.Empty<TicketHistoryEntry>();
+    }
+
     public static bool IsReassignmentStateAllowed(
         TicketStatus status,
         bool currentAssigneeIsActive) =>
