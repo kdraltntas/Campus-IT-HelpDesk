@@ -12,12 +12,28 @@ public sealed record OperationalTicketStatistics(
     public static OperationalTicketStatistics Calculate(
         IReadOnlyList<TicketListItem> tickets)
     {
-        // RED scaffold: aggregation behavior is not implemented.
+        var statusCounts = Enum.GetValues<TicketStatus>()
+            .ToDictionary(status => status, _ => 0);
+
+        var priorityCounts = Enum.GetValues<TicketPriority>()
+            .ToDictionary(priority => priority, _ => 0);
+
+        var overdueTickets = new List<TicketListItem>();
+
+        foreach (var ticket in tickets)
+        {
+            statusCounts[ticket.Status]++;
+            priorityCounts[ticket.Priority]++;
+
+            if (ticket.ResponseOutcome == TicketResponseOutcome.Overdue)
+            {
+                overdueTickets.Add(ticket);
+            }
+        }
+
         return new OperationalTicketStatistics(
-            Enum.GetValues<TicketStatus>()
-                .ToDictionary(status => status, _ => 0),
-            Enum.GetValues<TicketPriority>()
-                .ToDictionary(priority => priority, _ => 0),
-            []);
+            statusCounts,
+            priorityCounts,
+            overdueTickets.ToArray());
     }
 }
