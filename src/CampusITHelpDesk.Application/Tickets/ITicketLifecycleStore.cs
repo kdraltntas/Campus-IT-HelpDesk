@@ -11,7 +11,9 @@ public enum TicketLifecycleOutcome
     InvalidInput,
     InvalidStatus,
     Conflict,
-    PersistenceFailure
+    PersistenceFailure,
+    InvalidReopeningPeriod,
+    IneligibleAssignee
 }
 
 public interface ITicketLifecycleStore
@@ -33,4 +35,8 @@ public interface ITicketLifecycleStore
     Task<TicketLifecycleOutcome> SaveClosureAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default);
+
+    Task<TicketLifecycleOutcome> SaveReopeningAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, DateTimeOffset reopenedAt, CancellationToken cancellationToken = default);
 }

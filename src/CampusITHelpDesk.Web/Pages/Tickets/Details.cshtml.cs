@@ -12,7 +12,8 @@ namespace CampusITHelpDesk.Web.Pages.Tickets;
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class DetailsModel(
     TicketTrackingService trackingService,
-    TicketReassignmentService reassignmentService) : PageModel
+    TicketReassignmentService reassignmentService,
+    TicketLifecycleService lifecycleService) : PageModel
 {
     public TicketDetails? Details { get; private set; }
 
@@ -27,6 +28,7 @@ public sealed class DetailsModel(
     public bool CanResolve { get; private set; }
 
     public bool CanClose { get; private set; }
+    public bool CanReopen { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(
         [FromRoute] Guid id,
@@ -63,6 +65,12 @@ public sealed class DetailsModel(
         CanClose =
             Ticket.CanClose(ticket.Status, ticket.RequesterId, actor.AccountId) &&
             TicketAuthorization.IsAllowed(actor, TicketOperation.CloseTicket, context);
+
+        if (Ticket.CanReopen(ticket.Status, ticket.RequesterId, actor!.AccountId) &&
+            TicketAuthorization.IsAllowed(actor, TicketOperation.ReopenTicket, context))
+        {
+            CanReopen = await lifecycleService.GetReopeningAsync(actor, id, cancellationToken) is not null;
+        }
 
         CanClassify =
             Ticket.CanChangeClassification(ticket.Status) &&

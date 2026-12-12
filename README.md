@@ -644,12 +644,36 @@ The CloseTicket history entry records the requester, UTC time and Resolved to
 Closed transition atomically with the ticket. Invalid, unauthorized or stale
 commands leave ticket and history unchanged. The existing transaction path
 revalidates the persisted owner, version, state and active requester role.
-Closed is terminal; actual reopening rejection and competing close/reopen
-verification remain pending US-11 and are not assumed from closure-only tests.
+Closed is terminal. The reopening workflow below includes terminal-state
+and competing close/reopen verification.
 
 Traceability: UR-07; SR-10/13/18/19/23; BR-07/09/11/12;
 AC-US-10-01 through AC-US-10-07; UC06 / TR-05; supplemental closure TDD.
-AT-03 remains pending actual reopening (CIHD-33).
+AT-03 is exercised by the US-11 automated HTTP acceptance test.
+
+## Reopen Eligible Resolved Tickets (US-11 / CIHD-33)
+
+An active requester may explicitly reopen their own Resolved ticket when
+its original issue persists. The latest resolution timestamp must exist,
+and elapsed time must be between zero and 72 hours inclusive. The current
+assignee must be an active eligible technician. The command validates the
+acting account, ownership, lifecycle state, period, assignee and version
+in the approved first-failure order (DOC-004 section 11 / FS-02).
+
+Reopening changes status to In Progress, renews the version and records
+ReopenTicket history atomically. Assignment, creation time, original
+response deadline and initial response, and previous resolution information
+are preserved. A subsequent resolution establishes a new reopening window.
+The shared transactional store distinguishes StartWork and ReopenTicket,
+rechecks the current revision and both eligible accounts, and rolls back
+on history failure. Closed tickets cannot reopen. Inactive assignees may
+be recovered using the existing coordinator reassignment workflow; CLR-01
+(active but role-ineligible Resolved assignee) remains an accepted limitation.
+
+Traceability: UR-07; SR-10/14/18/19/23; BR-07/09/11/12/16/17/18;
+AC-US-11-01 through AC-US-11-10; FS-02; DT-01--07; UC07 / UML-04 / TR-06;
+TDD-05; TV-08/09/11/32/37/38/39/45/54. AT-03 exercises actual HTTP reopen,
+subsequent resolution and owner closure, followed by terminal rejection.
 
 ## Testing
 

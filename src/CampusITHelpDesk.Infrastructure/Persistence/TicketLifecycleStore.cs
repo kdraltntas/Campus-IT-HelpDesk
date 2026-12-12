@@ -1,5 +1,6 @@
 using System.Data;
 using CampusITHelpDesk.Application.Tickets;
+using CampusITHelpDesk.Application.Authorization;
 using CampusITHelpDesk.Domain.Identity;
 using CampusITHelpDesk.Domain.Tickets;
 using Microsoft.Data.Sqlite;
@@ -23,23 +24,30 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default) =>
         SaveTransitionAsync(ticket, history, actorId,
-            TicketStatus.InProgress, cancellationToken);
+            TicketOperation.StartWork, cancellationToken);
 
     public Task<TicketLifecycleOutcome> SaveResolutionAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default) =>
         SaveTransitionAsync(ticket, history, actorId,
-            TicketStatus.Resolved, cancellationToken);
+            TicketOperation.ResolveTicket, cancellationToken);
 
     public Task<TicketLifecycleOutcome> SaveClosureAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
         Guid actorId, CancellationToken cancellationToken = default) =>
         SaveTransitionAsync(ticket, history, actorId,
-            TicketStatus.Closed, cancellationToken);
+            TicketOperation.CloseTicket, cancellationToken);
+
+    public Task<TicketLifecycleOutcome> SaveReopeningAsync(
+        Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
+        Guid actorId, DateTimeOffset reopenedAt, CancellationToken cancellationToken = default) =>
+        SaveTransitionAsync(ticket, history, actorId,
+            TicketOperation.ReopenTicket, cancellationToken, reopenedAt);
 
     private async Task<TicketLifecycleOutcome> SaveTransitionAsync(
         Ticket ticket, IReadOnlyList<TicketHistoryEntry> history,
-        Guid actorId, TicketStatus targetStatus, CancellationToken cancellationToken)
+        Guid actorId, TicketOperation operation, CancellationToken cancellationToken,
+        DateTimeOffset? reopenedAt = null)
     {
         ArgumentNullException.ThrowIfNull(ticket);
         ArgumentNullException.ThrowIfNull(history);
@@ -68,11 +76,19 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
                 return TicketLifecycleOutcome.Conflict;
             }
 
-            var allowed = targetStatus switch
+            var targetStatus = operation switch
             {
-                TicketStatus.InProgress => Ticket.CanStartWork(originalStatus, originalAssignee, actorId),
-                TicketStatus.Resolved => Ticket.CanResolve(originalStatus, originalAssignee, actorId),
-                TicketStatus.Closed => Ticket.CanClose(originalStatus, originalOwner, actorId),
+                TicketOperation.StartWork or TicketOperation.ReopenTicket => TicketStatus.InProgress,
+                TicketOperation.ResolveTicket => TicketStatus.Resolved,
+                TicketOperation.CloseTicket => TicketStatus.Closed,
+                _ => throw new InvalidOperationException("Unsupported lifecycle operation.")
+            };
+            var allowed = operation switch
+            {
+                TicketOperation.StartWork => Ticket.CanStartWork(originalStatus, originalAssignee, actorId),
+                TicketOperation.ResolveTicket => Ticket.CanResolve(originalStatus, originalAssignee, actorId),
+                TicketOperation.CloseTicket => Ticket.CanClose(originalStatus, originalOwner, actorId),
+                TicketOperation.ReopenTicket => Ticket.CanReopen(originalStatus, originalOwner, actorId),
                 _ => false
             };
 
@@ -85,7 +101,7 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
             }
 
             // Account eligibility can change without changing the ticket version.
-            var requiredRole = targetStatus == TicketStatus.Closed
+            var requiredRole = operation is TicketOperation.CloseTicket or TicketOperation.ReopenTicket
                 ? OperationalRoles.Requester : OperationalRoles.Technician;
             var eligible = await database.UserAccounts.AnyAsync(x =>
                 x.Id == actorId && x.IsActive && x.Role == requiredRole,
@@ -94,6 +110,25 @@ public sealed class TicketLifecycleStore(HelpDeskDbContext database)
             if (!eligible)
             {
                 return TicketLifecycleOutcome.Forbidden;
+            }
+
+            if (operation == TicketOperation.ReopenTicket)
+            {
+                // Compare the original resolution timestamp with the persisted value in memory;
+                // SQLite does not need to translate DateTimeOffset arithmetic.
+                var originalResolution = tracked.Property(x => x.LatestResolvedAtUtc).OriginalValue;
+                var persistedResolution = await database.Tickets.AsNoTracking()
+                    .Where(x => x.Id == ticket.Id).Select(x => x.LatestResolvedAtUtc)
+                    .SingleAsync(cancellationToken);
+                if (persistedResolution != originalResolution || ticket.LatestResolvedAtUtc != originalResolution)
+                    return TicketLifecycleOutcome.Conflict;
+                if (reopenedAt is null || !Ticket.IsReopeningPeriodValid(persistedResolution, reopenedAt.Value))
+                    return TicketLifecycleOutcome.InvalidReopeningPeriod;
+                var assignee = originalAssignee is Guid id && id != Guid.Empty
+                    ? await database.UserAccounts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, cancellationToken)
+                    : null;
+                if (!Ticket.IsCurrentAssigneeEligible(originalAssignee, assignee))
+                    return TicketLifecycleOutcome.IneligibleAssignee;
             }
 
             database.TicketHistoryEntries.AddRange(history);
