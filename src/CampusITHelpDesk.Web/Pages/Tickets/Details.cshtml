@@ -191,6 +191,15 @@
         </a>
     }
 
+    @if (Model.CanResolve)
+    {
+        <a asp-page="./Resolve"
+           asp-route-id="@ticket.Id"
+           class="btn btn-primary">
+            Resolve ticket
+        </a>
+    }
+
     @if (Model.CanClassify)
     {
         <a asp-page="./Classify"

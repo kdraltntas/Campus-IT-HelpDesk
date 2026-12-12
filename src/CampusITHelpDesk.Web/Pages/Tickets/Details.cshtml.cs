@@ -24,6 +24,8 @@ public sealed class DetailsModel(
 
     public bool CanStartWork { get; private set; }
 
+    public bool CanResolve { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
@@ -51,6 +53,10 @@ public sealed class DetailsModel(
         CanStartWork =
             Ticket.CanStartWork(ticket.Status, ticket.TechnicianId, actor.AccountId) &&
             TicketAuthorization.IsAllowed(actor, TicketOperation.StartWork, context);
+
+        CanResolve =
+            Ticket.CanResolve(ticket.Status, ticket.TechnicianId, actor.AccountId) &&
+            TicketAuthorization.IsAllowed(actor, TicketOperation.ResolveTicket, context);
 
         CanClassify =
             Ticket.CanChangeClassification(ticket.Status) &&

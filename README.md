@@ -605,6 +605,31 @@ Traceability: UR-06; SR-10/11/17/18/19/23; BR-07/11/12/18;
 AC-US-08-01 through AC-US-08-07; UC08 / TR-03; TDD-03.
 AT-02 also requires the subsequent resolution workflow (US-09).
 
+## Resolve Tickets (US-09 / CIHD-31)
+
+The currently assigned active technician may resolve an In Progress ticket
+from its details page. The resolution note must contain at least 20
+non-whitespace characters. Unicode scalar values are counted, whitespace
+is excluded, and the submitted text is retained. No domain maximum is
+specified by the approved baseline (CLR-02); existing host/form size limits
+still apply and require separate technical evaluation.
+
+A successful operation records the note and latest UTC resolution timestamp,
+changes the status to Resolved and renews the record version. The original
+response deadline and initial response timestamp are preserved. ResolveTicket
+and ResolutionNote history entries are persisted atomically with the ticket;
+prior notes and timestamps remain traceable on subsequent resolution. Invalid,
+unauthorized or stale commands do not modify the ticket or successful history.
+The existing technician eligibility and version checks are repeated before commit.
+No schema or package changes are required.
+
+Traceability: UR-06; SR-10/12/18/19/23; BR-07/08/11/12/15;
+AC-US-09-01 through AC-US-09-07; UC09 / TR-04; TDD-04.
+The AT-02 automated HTTP scenario starts with an Open ticket and executes
+classification, assignment, start work and resolution through actual endpoints.
+Synthetic reopened-state tests verify re-resolution only; actual reopening,
+closure and the full TV-54 reopening-window scenario are outside US-09.
+
 ## Testing
 
 The solution includes two automated test projects.
