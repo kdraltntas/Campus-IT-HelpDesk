@@ -30,6 +30,7 @@ public sealed class OperationalDashboardServiceTests
 
         Assert.Null(await service.GetAsync(actor));
         Assert.Equal(0, store.ListCalls);
+        Assert.Equal(0, store.RosterCalls);
     }
 
     [Fact]
@@ -40,6 +41,7 @@ public sealed class OperationalDashboardServiceTests
 
         Assert.Null(await service.GetAsync(null));
         Assert.Equal(0, store.ListCalls);
+        Assert.Equal(0, store.RosterCalls);
     }
 
     [Fact]
@@ -58,6 +60,12 @@ public sealed class OperationalDashboardServiceTests
 
         Assert.NotNull(result);
         Assert.Equal(1, store.ListCalls);
+        Assert.Equal(1, store.RosterCalls);
+        Assert.Empty(result.UrgentTickets);
+
+        var workload = Assert.Single(result.TechnicianWorkloads);
+        Assert.Equal(0, workload.ActiveTicketCount);
+        Assert.True(workload.IsActive);
         Assert.Equal(5, result.StatusCounts.Count);
         Assert.Equal(4, result.PriorityCounts.Count);
         Assert.Equal(0, result.OverdueCount);
@@ -66,12 +74,26 @@ public sealed class OperationalDashboardServiceTests
     }
 
     private static OperationalDashboardService CreateService(
-        ITicketReadStore store) =>
-        new(new TicketTrackingService(store, TimeProvider.System));
+        CountingReadStore store) =>
+        new(new TicketTrackingService(store, TimeProvider.System), store);
 
-    private sealed class CountingReadStore : ITicketReadStore
+    private sealed class CountingReadStore :
+        ITicketReadStore, IDashboardTechnicianReadStore
     {
         public int ListCalls { get; private set; }
+
+        public int RosterCalls { get; private set; }
+
+        Task<IReadOnlyList<DashboardTechnician>>
+            IDashboardTechnicianReadStore.ListAsync(
+                AuthorizationActor? actor,
+                CancellationToken cancellationToken)
+        {
+            RosterCalls++;
+
+            return Task.FromResult<IReadOnlyList<DashboardTechnician>>(
+                [new(Guid.NewGuid(), "Available technician", true)]);
+        }
 
         public Task<IReadOnlyList<TicketListItem>> ListAsync(
             AuthorizationActor actor,

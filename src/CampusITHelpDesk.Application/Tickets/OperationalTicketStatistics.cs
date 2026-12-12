@@ -9,6 +9,11 @@ public sealed record OperationalTicketStatistics(
 {
     public int OverdueCount => OverdueTickets.Count;
 
+    public IReadOnlyList<TicketListItem> UrgentTickets { get; init; } = [];
+
+    public IReadOnlyList<TechnicianWorkload> TechnicianWorkloads
+        { get; init; } = [];
+
     public static OperationalTicketStatistics Calculate(
         IReadOnlyList<TicketListItem> tickets)
     {

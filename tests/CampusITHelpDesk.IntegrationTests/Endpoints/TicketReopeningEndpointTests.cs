@@ -1040,6 +1040,8 @@ public sealed class TicketReopeningEndpointTests
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("id=\"overdue-count\"", body);
+        Assert.DoesNotContain("data-urgent-ticket-id=", body);
+        Assert.DoesNotContain("data-technician-id=", body);
 
         foreach (var id in ids)
         {
@@ -1066,6 +1068,8 @@ public sealed class TicketReopeningEndpointTests
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("id=\"overdue-count\"", body);
+        Assert.DoesNotContain("data-urgent-ticket-id=", body);
+        Assert.DoesNotContain("data-technician-id=", body);
 
         foreach (var id in ids)
         {
@@ -1109,11 +1113,332 @@ public sealed class TicketReopeningEndpointTests
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("id=\"overdue-count\"", body);
+        Assert.DoesNotContain("data-urgent-ticket-id=", body);
+        Assert.DoesNotContain("data-technician-id=", body);
 
         foreach (var id in ids)
         {
             Assert.DoesNotContain(id.ToString(), body);
         }
+
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    // CIHD-36: complete AT-04 using the existing authenticated
+    // SQLite fixture and actual reassignment endpoint.
+    private async Task<Guid> CreateUrgentOpenAsync(
+        string title,
+        TicketPriority priority,
+        DateTimeOffset createdAt)
+    {
+        using var scope = factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<HelpDeskDbContext>();
+
+        var requester = await db.UserAccounts.SingleAsync(
+            account => account.UserName == "requester");
+
+        var coordinator = await db.UserAccounts.SingleAsync(
+            account => account.UserName == "coordinator");
+
+        var ticket = Ticket.Create(
+            new TicketCreationInput(
+                title,
+                "Synthetic urgent dashboard support request.",
+                "Engineering laboratory",
+                TicketCategory.NetworkAndConnectivity,
+                TicketImpact.MultipleUsers),
+            requester.Id,
+            createdAt);
+
+        await new TicketCreationStore(db).SaveCreatedAsync(ticket);
+
+        db.TicketHistoryEntries.AddRange(
+            ticket.ChangeClassification(
+                ticket.Category,
+                priority,
+                coordinator.Id,
+                createdAt.AddMinutes(5)));
+
+        await db.SaveChangesAsync();
+
+        return ticket.Id;
+    }
+
+    private static Guid[] ReadUrgentTicketIds(string html) =>
+        Regex.Matches(
+                html,
+                @"data-urgent-ticket-id=""([^""]+)""")
+            .Cast<Match>()
+            .Select(match => Guid.Parse(match.Groups[1].Value))
+            .ToArray();
+
+    private static void AssertTechnicianWorkload(
+        string html,
+        Guid technicianId,
+        int expectedCount,
+        bool active)
+    {
+        Assert.Contains(
+            $"data-technician-id=\"{technicianId}\"",
+            html);
+
+        AssertDashboardCount(
+            html,
+            $"workload-{technicianId}",
+            expectedCount);
+
+        var state = active ? "Active" : "Inactive";
+
+        Assert.Matches(
+            $@"id=""technician-state-{technicianId}""[^>]*>\s*{state}\s*<",
+            html);
+    }
+
+    [Fact]
+    public async Task AT04_OperationalDashboardWorkflow()
+    {
+        var ids = await SeedOperationalDashboardAsync();
+
+        // Same UTC creation instant as the existing Critical
+        // In Progress ticket: force the identifier tie-breaker.
+        var criticalTime = now.AddHours(-26);
+
+        var criticalA = await CreateUrgentOpenAsync(
+            "Dashboard critical tie A",
+            TicketPriority.Critical,
+            criticalTime);
+
+        var criticalB = await CreateUrgentOpenAsync(
+            "Dashboard critical tie B",
+            TicketPriority.Critical,
+            criticalTime);
+
+        var olderHigh = await CreateUrgentOpenAsync(
+            "Dashboard older high",
+            TicketPriority.High,
+            now.AddHours(-27));
+
+        var expectedUrgentOrder = new[]
+            {
+                ids[4],
+                criticalA,
+                criticalB
+            }
+            .OrderBy(id => id)
+            .Concat(new[] { olderHigh, ids[1] })
+            .ToArray();
+
+        var previousTechnician = await AccountIdAsync("technician");
+
+        var replacementTechnician =
+            await AccountIdAsync("technician-two");
+
+        var requesterId = await AccountIdAsync("requester");
+        var coordinatorId = await AccountIdAsync("coordinator");
+
+        await DeactivateAsync("technician");
+
+        using var client = CreateClient();
+
+        await SignInAsync(client, "coordinator");
+
+        var beforeRead = await SnapshotAsync();
+
+        using var response = await client.GetAsync(
+            OperationalDashboardRoute);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore == true);
+
+        var html = await response.Content.ReadAsStringAsync();
+
+        // Full US-13 and US-14 dashboard acceptance scope.
+        AssertDashboardCount(html, "status-Open", 5);
+        AssertDashboardCount(html, "status-Assigned", 2);
+        AssertDashboardCount(html, "status-InProgress", 1);
+        AssertDashboardCount(html, "status-Resolved", 1);
+        AssertDashboardCount(html, "status-Closed", 1);
+
+        AssertDashboardCount(html, "priority-Low", 1);
+        AssertDashboardCount(html, "priority-Medium", 3);
+        AssertDashboardCount(html, "priority-High", 3);
+        AssertDashboardCount(html, "priority-Critical", 3);
+
+        AssertDashboardCount(html, "overdue-count", 5);
+
+        var expectedOverdue = new[]
+        {
+            ids[0], ids[1], criticalA, criticalB, olderHigh
+        };
+
+        foreach (var id in ids.Concat(
+            new[] { criticalA, criticalB, olderHigh }))
+        {
+            AssertDashboardTicket(
+                html,
+                id,
+                expectedOverdue.Contains(id));
+        }
+
+        Assert.Equal(
+            expectedUrgentOrder,
+            ReadUrgentTicketIds(html));
+
+        AssertTechnicianWorkload(
+            html, previousTechnician, 3, false);
+
+        AssertTechnicianWorkload(
+            html, replacementTechnician, 0, true);
+
+        Assert.Equal(
+            2,
+            Regex.Matches(html, "data-technician-id=").Count);
+
+        Assert.DoesNotContain(
+            $"data-technician-id=\"{requesterId}\"", html);
+
+        Assert.DoesNotContain(
+            $"data-technician-id=\"{coordinatorId}\"", html);
+
+        Assert.Equal(beforeRead, await SnapshotAsync());
+
+        // A clock-only refresh changes overdue information,
+        // without altering the urgent ordering or workload.
+        now = now.AddTicks(1);
+
+        var refreshed = await GetPageAsync(
+            client, OperationalDashboardRoute);
+
+        AssertDashboardCount(refreshed, "overdue-count", 6);
+        AssertDashboardTicket(refreshed, ids[2], true);
+
+        Assert.Equal(
+            expectedUrgentOrder,
+            ReadUrgentTicketIds(refreshed));
+
+        AssertTechnicianWorkload(
+            refreshed, previousTechnician, 3, false);
+
+        AssertTechnicianWorkload(
+            refreshed, replacementTechnician, 0, true);
+
+        Assert.Equal(beforeRead, await SnapshotAsync());
+
+        // Reassign one real persisted Assigned ticket using
+        // the existing coordinator workflow and antiforgery token.
+        var ticketBefore = await ReadTicketAsync(ids[1]);
+
+        var route = $"/Tickets/Reassign/{ids[1]}";
+
+        var formHtml = await GetPageAsync(client, route);
+
+        using var form = new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["ReplacementId"] =
+                    replacementTechnician.ToString(),
+
+                ["ExpectedVersion"] =
+                    InputValue(formHtml, "ExpectedVersion"),
+
+                ["__RequestVerificationToken"] =
+                    Token(formHtml)
+            });
+
+        using var reassignment = await client.PostAsync(
+            route, form);
+
+        Assert.Equal(
+            HttpStatusCode.Redirect,
+            reassignment.StatusCode);
+
+        Assert.Contains(
+            DetailsRoute(ids[1]),
+            reassignment.Headers.Location!.OriginalString);
+
+        var ticketAfter = await ReadTicketAsync(ids[1]);
+
+        Assert.Equal(
+            replacementTechnician,
+            ticketAfter.TechnicianId);
+
+        Assert.Equal(ticketBefore.Status, ticketAfter.Status);
+
+        Assert.Equal(
+            ticketBefore.ResponseDeadlineUtc,
+            ticketAfter.ResponseDeadlineUtc);
+
+        Assert.Equal(
+            ticketBefore.InitialResponseAtUtc,
+            ticketAfter.InitialResponseAtUtc);
+
+        Assert.NotEqual(ticketBefore.Version, ticketAfter.Version);
+
+        var afterReassignment = await SnapshotAsync();
+
+        Assert.NotEqual(beforeRead, afterReassignment);
+
+        var updated = await GetPageAsync(
+            client, OperationalDashboardRoute);
+
+        AssertTechnicianWorkload(
+            updated, previousTechnician, 2, false);
+
+        AssertTechnicianWorkload(
+            updated, replacementTechnician, 1, true);
+
+        Assert.Equal(
+            expectedUrgentOrder,
+            ReadUrgentTicketIds(updated));
+
+        AssertDashboardCount(updated, "overdue-count", 6);
+
+        AssertDashboardCount(updated, "status-Assigned", 2);
+
+        Assert.Equal(
+            afterReassignment,
+            await SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task OperationalMonitoring_EmptyTicketSet_ShowsZeroWorkloads()
+    {
+        var activeTechnician =
+            await AccountIdAsync("technician");
+
+        var inactiveTechnician =
+            await AccountIdAsync("technician-two");
+
+        await DeactivateAsync("technician-two");
+
+        using var client = CreateClient();
+
+        await SignInAsync(client, "coordinator");
+
+        var before = await SnapshotAsync();
+
+        var html = await GetPageAsync(
+            client, OperationalDashboardRoute);
+
+        Assert.Empty(ReadUrgentTicketIds(html));
+
+        Assert.Contains(
+            "No unresolved High or Critical tickets.",
+            html);
+
+        AssertTechnicianWorkload(
+            html, activeTechnician, 0, true);
+
+        AssertTechnicianWorkload(
+            html, inactiveTechnician, 0, false);
+
+        Assert.Equal(
+            2,
+            Regex.Matches(html, "data-technician-id=").Count);
+
+        AssertDashboardCount(html, "overdue-count", 0);
 
         Assert.Equal(before, await SnapshotAsync());
     }
