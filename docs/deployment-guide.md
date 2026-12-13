@@ -61,3 +61,42 @@ The initial local candidate `bcb6cd5` was committed, but its first smoke invocat
 ### Docker inspection correction
 
 The corrected path-resolution candidate successfully built and exported the first application image. Subsequent image-label inspection failed with exit 64 (`template parsing error: function "org" not defined`) in Windows PowerShell native argument passing: the quoted label key inside the Go template was not preserved. The generic failure checkpoint reported "Image build" even though the build had succeeded. Inspect label and mount JSON using PowerShell rather than nested native template string literals; report image verification as a separate checkpoint and create from the already-built image without rebuilding. The original build and failed result remain intact. A guarded continuation may reuse that verified image and certificate only if no container, network, volume or smoke result was created; recovery evidence is separate and records the original image source revision and corrected verification revision. This local tooling failure is not a failed CI or failed product smoke assertion. Successful recovery and the second clean deployment require actual execution evidence.
+
+## Local deployment execution results (CIHD-42)
+
+| Measure | Deployment A | Deployment B |
+| --- | --- | --- |
+| Exact image source | `af8c6feb24b82a31c23afba7311a980ee3897046` | `0ccaadca59ac335642968d0ea2e98cd7d4edd94e` |
+| Verification helper revision | `0ccaadca59ac335642968d0ea2e98cd7d4edd94e` | `0ccaadca59ac335642968d0ea2e98cd7d4edd94e` |
+| Image ID | `sha256:e21f0e5ab1ca5747de2ae4daf0fd46fb99c160995d545d13caa191d7675781ca` | `sha256:e9150563f69e65cfcbbda5aeae592b5baa2f0032048b4937459c5c73c72bd16b` |
+| Image download/build wall time (seconds) | 516.821 | 47.691 |
+| HTTPS readiness (seconds; maximum 60) | 3.287 | 2.861 |
+| Compose project | cihd-deploy-a | cihd-deploy-b |
+| Named data volume | cihd-deploy-a_data | cihd-deploy-b_data |
+| DEP-01 through DEP-07 | 7/7 PASS | 7/7 PASS |
+| Committed synthetic ticket | 52a27ddc-2b64-4444-a6ee-2f5b4e689698 | c361ace1-9e0e-47e0-9757-6304d1b61d40 |
+
+Observed environment: Windows 11, Docker Desktop Linux engine 29.9.3, Compose v5.7.1, 20 logical CPUs and 33491349504 bytes available to the engine. SDK and runtime images resolved respectively to sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd and sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7. Deployment A reused the image after a pre-start metadata inspection defect, before any container or volume existed. Deployment B built the corrected candidate and created a separate fresh database. Both completed actual HTTPS form authentication, creation/retrieval, assignment, dashboard and restart persistence. Non-root identity, writable named storage, ASP.NET Core 10.0.16 and absence of the SDK in the runtime were checked by the guarded helper. No host SDK command was required. The two runs establish separate clean application environments on the same reported host, not a different operator or a separate physical machine. Non-author setup remains unverified; do not count it as complete without a genuine participant record. These results supersede earlier pending local execution statements. The application source, Dockerfile and Compose configuration are unchanged between the tested candidates and this documentation/CI update.
+
+Original evidence retained outside version control: TestResults/CIHD-42/cihd-deploy-a-recovery/result.json, TestResults/CIHD-42/cihd-deploy-b/result.json and original failed inspection result/log. No repeated product regression or deployment is needed solely to record these unchanged results.
+
+## Controlled backup and deployment recovery
+
+Using only synthetic deployment A, all six recovery checks passed:
+
+| ID | Observed result |
+| --- | --- |
+| REC-01 | Original assigned ticket and history retrieved over validated HTTPS |
+| REC-02 | Application stopped; consistent full named-volume tar backup created and hashed |
+| REC-03 | Original container restarted; ticket, assignment and history unchanged |
+| REC-04 | Backup hash checked and restored into separate empty named volume cihd-recovery-c_data |
+| REC-05 | Intentionally incorrect certificate password caused an actual TLS startup failure (exit 139); failure log retained |
+| REC-06 | Only the failed recovery container was replaced; correct TLS configuration, same image and restored volume yielded HTTPS readiness in 2.566 seconds and identical ticket, assigned technician and three history-entry identifiers |
+
+Backup size: 92160 bytes. SHA-256: `89a9523a33f498ebd87f30fa68218f238f0c78e8b7cc8c29eb7ef91037e9c7be`. Original and restored snapshots were compared exactly for the selected ticket ID, status, technician and history IDs. This is not a byte-for-byte logical comparison of all records, a production outage, a migration downgrade or a failed CI run. The original deployment and the second deployment were preserved. Recovery evidence: TestResults/CIHD-42/cihd-recovery-c/result.json and controlled-failure.log; private backup stored outside the repository with the local deployment configuration. Never publish the backup, certificate, passwords or environment file.
+
+To reproduce an isolated backup/restore, identify the exact image and source/target volumes, stop all source application instances, verify the source is stopped, mount the source volume read-only in a temporary container using the same trusted image and archive the entire /app/data directory to a protected host directory (tar -C /app/data -cf /backup/sqlite-data.tar .). Hash the archive, restart and verify the source. Create a separate Compose project with an empty target volume (create --no-build), keep its application stopped, recheck the archive hash, restore the full archive into the target volume using a temporary container, restore app:app ownership, then start with valid TLS configuration. Check the same persisted identifiers after fresh sign-in. A deliberately invalid certificate password may be used only in the isolated recovery copy; retain actual failure logs and recreate that container without removing its volume. For schema-incompatible rollback, restore a consistent pre-upgrade backup with the matching previous version as specified in CR-02; this exercise uses the same image/schema and does not demonstrate downgrade. Preserve all required evidence before removing synthetic volumes or certificates.
+
+## CI versioned package and test-environment deployment
+
+The existing Build and Test job remains the required check with unchanged build, test, report and upload steps. Package and Deploy Test Environment depends on its success and runs on the hosted Linux runner. It builds and labels an image using the exact checked-out Git SHA (on pull requests this is normally GitHub's synthetic merge revision), exports a compressed Docker image archive with SHA-256 and image metadata, reloads it, and starts that packaged image with Compose on a new ephemeral SQLite volume. A temporary localhost certificate is validated using its explicit CA file; no TLS bypass, credentials or private TLS files are included in artifacts. The job checks login-page readiness within 60 seconds, non-root identity, exact image, named volume, initialized database and serviced runtime without SDK. The CI deployment is a basic operational smoke check, not a replacement for the seven local business workflow checks. Only the ephemeral CI project is cleaned up. Successful package and verification evidence are uploaded as separate artifacts (30 days retention). Failed build/test checks prevent the dependent job from running. Failure diagnostics are limited to non-sensitive status and logs from the workflow; no full inspect or environment dump. The packaging job is an additional integration gate under project procedure, not a change to the repository ruleset. Actual PR/main packaging and deployment execution, archive retention and the separate failed-CI/recovery exercise remain pending until verified in Actions.
