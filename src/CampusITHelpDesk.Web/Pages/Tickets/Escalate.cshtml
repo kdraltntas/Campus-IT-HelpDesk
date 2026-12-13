@@ -1,0 +1,30 @@
+@page "{id:guid}"
+@model CampusITHelpDesk.Web.Pages.Tickets.EscalateModel
+@{
+    ViewData["Title"] = "Escalate priority";
+}
+<div class="container py-3">
+    <h1 class="h2">Escalate priority</h1>
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    @if (Model.CanSubmit)
+    {
+        <p class="lead text-break">@Model.TicketTitle</p>
+        <p>Current priority: @Model.CurrentPriority</p>
+        <form method="post" asp-route-id="@Model.TicketId">
+            <input type="hidden" asp-for="ExpectedVersion" />
+            <div class="mb-3">
+                <label asp-for="Priority" class="form-label">Higher priority</label>
+                <select asp-for="Priority" asp-items="Model.Priorities" class="form-select" required>
+                    <option value="">Select higher priority</option>
+                </select>
+            </div>
+            <p>Before the first response, the deadline is recalculated from ticket creation. After the first response, the stored deadline and outcome are preserved.</p>
+            <button type="submit" class="btn btn-primary">Escalate priority</button>
+        </form>
+    }
+    else
+    {
+        <a asp-page="./Escalate" asp-route-id="@Model.TicketId" class="btn btn-outline-primary">Reload escalation</a>
+    }
+    <a asp-page="./Details" asp-route-id="@Model.TicketId" class="btn btn-outline-secondary mt-2">Back to ticket</a>
+</div>

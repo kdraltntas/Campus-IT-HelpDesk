@@ -51,6 +51,8 @@ public sealed class TicketAuthorizationTests
         false, false, false, false, true)]
     [InlineData(TicketOperation.ModifyPriority,
         false, false, false, false, true)]
+    [InlineData(TicketOperation.EscalatePriority,
+        false, false, true, false, false)]
     [InlineData(TicketOperation.AssignTechnician,
         false, false, false, false, true)]
     [InlineData(TicketOperation.ReassignTechnician,
@@ -172,6 +174,35 @@ public sealed class TicketAuthorizationTests
                         actor, operation, context));
             }
         }
+    }
+
+    [Fact]
+    public void EscalatePriority_InvalidActorOrAssignment_ShouldBeDenied()
+    {
+        AuthorizationActor?[] actors =
+        [
+            null,
+            new(AssigneeId, OperationalRoles.Technician, false, true),
+            new(AssigneeId, OperationalRoles.Technician, true, false),
+            new(Guid.Empty, OperationalRoles.Technician, true, true),
+            Active(OtherId, OperationalRoles.Technician),
+            Active(AssigneeId, OperationalRoles.Requester),
+            Active(AssigneeId, OperationalRoles.Coordinator)
+        ];
+
+        foreach (var actor in actors)
+        {
+            Assert.False(TicketAuthorization.IsAllowed(
+                actor, TicketOperation.EscalatePriority, Ticket));
+        }
+
+        var assigned = Active(AssigneeId, OperationalRoles.Technician);
+        Assert.False(TicketAuthorization.IsAllowed(
+            assigned, TicketOperation.EscalatePriority, null));
+        Assert.False(TicketAuthorization.IsAllowed(
+            assigned, TicketOperation.EscalatePriority, new(OwnerId, null)));
+        Assert.False(TicketAuthorization.IsAllowed(
+            assigned, TicketOperation.EscalatePriority, new(Guid.Empty, AssigneeId)));
     }
 
     [Fact]

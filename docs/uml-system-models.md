@@ -1,6 +1,22 @@
 # Campus IT Help Desk
 ## UML System Models
 
+## Controlled change overlay — CR-01
+
+**Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.
+
+| Model | CR-01 delta |
+|---|---|
+| UML-01 | Add UC15 — Escalate Priority, associated only with IT Technician, constrained to active current assignee, Assigned/In Progress and strictly higher priority. UC11 remains Coordinator authority. |
+| UML-02 | Add conceptual escalatePriority() operation. Medium creation + 12h, Low 24h / High 4h / Critical 30min; actual pre-response priority change recalculates from creation; first response freezes deadline and outcome. Existing domain associations and values remain unchanged. |
+| UML-03 | Assignment sequence remains valid: assignment preserves the applicable stored deadline. No role or lifecycle change. |
+| UML-04 | Reopening sequence remains valid: stored deadline and response preserved; no change to inclusive 72-hour window. |
+| UML-05 | TR-01 initializes Medium creation + 12h. Coordinator classification and technician escalation are state-preserving; deadline changes only for actual eligible pre-response priority changes. No additional lifecycle states or transitions. |
+
+UC15 traceability: UR-03/05, SR-02/07/15/18/19/23, BR-04/11/12/17, AC-CR-01-03–07/10/11. Updated editable Draw.io and corresponding rendered SVG artifacts for UML-01/02/05 are the current conceptual models. The original diagram versions remain in the baseline Git revision. UML-03/04 do not need re-export because their modeled behavior is unchanged.
+
+---
+
 | Document Information | Value |
 |---|---|
 | Document ID | CIHD-DOC-014 |

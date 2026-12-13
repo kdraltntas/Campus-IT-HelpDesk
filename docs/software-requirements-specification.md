@@ -1,6 +1,24 @@
 # Campus IT Help Desk
 ## Software Requirements Specification (SRS)
 
+## Controlled change overlay — CR-01
+
+**Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.
+
+**Post-baseline SRS revision: CIHD-DOC-013 v1.1 + CR-01.** The normative change specification in the change log governs all conflicting initial-baseline statements in this SRS (authorization, functional requirements, priority values, deadlines, business rules, workflow models and test expectations). The original v1.1 sections remain traceable to CIHD-RB-01.
+
+| Effective requirement | Change and verification |
+|---|---|
+| SR-02/07; BR-04; UC11/UC15 | Coordinator classification remains bidirectional in Open, Assigned, In Progress. UC15 adds only active assigned Technician upward escalation in Assigned/In Progress. No technician category/assignment authority. AC-CR-01-05–07. |
+| SR-04/15; BR-17 | Low 24h, Medium 12h (default), High 4h, Critical 30min. Original creation + duration, UTC elapsed time. Actual authorized pre-response reprioritization recalculates; after response freeze stored deadline and historical outcome. Category-only/no-op and lifecycle changes preserve deadline. Legacy deadlines preserved until eligible reprioritization. AC-CR-01-01–04/09/13. |
+| SR-11/16/17; BR-10/18 | Strictly after applicable deadline is Overdue if unanswered; response at/before deadline On Time, after Late. First response recorded once. AC-CR-01-08. |
+| SR-18/19/23; BR-11/12 | Audit actual priority and changed deadline atomically with actor, timestamp and renewed version. Live role/activity/assignment and original state/version validated; rejection and write failure leave data/history unchanged. AC-CR-01-10/11. |
+| SR-20/21; BR-20/21 | Authorized details and dashboard use applicable stored deadline and derived outcomes. AC-CR-01-12. |
+
+Apply the revised AC-SR-07-03/05, AC-SR-15-01–03, AC-US-03-10 and AC-US-12-01/09 and TV-19/36/46/52 from the controlled deltas in DOC-004/005/007. AT-04 preserves dashboard ordering, counts, exact-boundary and read-only assertions with priority-specific fixture durations. AT-01–05 remain required regressions. See [UML system models](uml-system-models.md) for updated UML-01/02/05 and unchanged assignment/reopening sequence models. No new state, schema, dependency, NFR threshold, deployment claim or CR-02 behavior is introduced.
+
+---
+
 | Document Information | Value |
 |---|---|
 | Document ID | CIHD-DOC-013 |

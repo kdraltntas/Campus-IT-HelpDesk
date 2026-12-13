@@ -1,6 +1,23 @@
 # Campus IT Help Desk
 ## Initial User and System Requirements Specification
 
+## Controlled change overlay — CR-01
+
+**Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.
+
+| Requirement / baseline AC | Effective CR-01 delta |
+|---|---|
+| UR-02/03/05/08; SR-02 | Distinguish coordinator classification from assigned technician escalation; expose only eligible operations and evaluate against the applicable stored deadline. |
+| SR-04; SR-15; AC-SR-15-01/02 | Creation remains Open/Medium with UTC creation + 12h. Priority target table: Low 24h, Medium 12h, High 4h, Critical 30min (elapsed time). |
+| SR-07; AC-SR-07-03 | Coordinator may increase/decrease priority in Open/Assigned/In Progress. Active currently assigned technicians may strictly increase priority in Assigned/In Progress only; no category/assignment authority, same/downward priority or invalid-state mutation. |
+| SR-07; AC-SR-07-05; SR-15; AC-SR-15-03 | Actual priority changes before first response recalculate from original creation. After first response, stored deadline and outcome freeze. Category-only/no-op, assignment/reassignment/reopening preserve deadline; existing stored legacy deadlines retained until eligible pre-response reprioritization. |
+| SR-18/19/23 | Persist old/new priority and changed deadline with actor/time, revalidate live account/assignment and original version, atomic write/rollback, reject stale or unauthorized commands. |
+| SR-11/16/17/20/21 | Existing first-response event, strict boundaries, immutable recorded outcome and read-only monitoring retained. |
+
+The revised criteria above replace only incompatible initial-baseline expectations. The 13 additional measurable criteria in CIHD-48 and the change log define verification of CR-01; original stable requirement and AC identifiers are retained. NFR-02/03/05 are reverified without changing thresholds. No calendar, automatic escalation, automatic closure or new status is added.
+
+---
+
 | Document Information | Value |
 |---|---|
 | Document ID | CIHD-DOC-005 |

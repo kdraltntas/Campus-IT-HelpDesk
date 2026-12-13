@@ -310,7 +310,7 @@ public sealed class TicketClassificationEndpointTests
         Assert.Equal(TicketStatus.Open, ticket.Status);
         Assert.Null(ticket.TechnicianId);
         Assert.Equal(TicketImpact.MultipleUsers, ticket.Impact);
-        Assert.Equal(seed.Deadline, ticket.ResponseDeadlineUtc);
+        Assert.Equal(ticket.CreatedAtUtc.AddMinutes(30), ticket.ResponseDeadlineUtc);
         Assert.Equal(TicketCategory.AccountAndAccess, ticket.Category);
         Assert.Equal(TicketPriority.Critical, ticket.Priority);
         Assert.NotEqual(seed.Version, ticket.Version);
@@ -318,7 +318,7 @@ public sealed class TicketClassificationEndpointTests
         var history = await db.TicketHistoryEntries
             .AsNoTracking().ToListAsync();
 
-        Assert.Equal(3, history.Count);
+        Assert.Equal(4, history.Count);
 
         var category = Assert.Single(history,
             x => x.OperationType == "ModifyCategory");
@@ -651,6 +651,75 @@ public sealed class TicketClassificationEndpointTests
             client, seed.TicketId, fields);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task AssignedTechnicianEscalation_ShouldPersistWithoutCategoryOverpost()
+    {
+        using var client = CreateClient();
+        var seed = await SeedAsync(TicketStatus.Assigned);
+        await SignInAsync(client, "technician");
+        var route = $"/Tickets/Escalate/{seed.TicketId}";
+        var details = await GetPageAsync(client, DetailsRoute(seed.TicketId));
+        Assert.Contains(route, details);
+        Assert.DoesNotContain(ClassifyRoute(seed.TicketId), details);
+        var html = await GetPageAsync(client, route);
+        var fields = Fields(Token(html), seed.Version);
+        using var form = new FormUrlEncodedContent(fields);
+        using var response = await client.PostAsync(route, form);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
+        var ticket = await db.Tickets.AsNoTracking().SingleAsync();
+        Assert.Equal(TicketPriority.Critical, ticket.Priority);
+        Assert.Equal(TicketCategory.NetworkAndConnectivity, ticket.Category);
+        Assert.Equal(ticket.CreatedAtUtc.AddMinutes(30), ticket.ResponseDeadlineUtc);
+        Assert.Equal(TicketStatus.Assigned, ticket.Status);
+        Assert.Null(ticket.InitialResponseAtUtc);
+        Assert.NotEqual(seed.Version, ticket.Version);
+        var history = await db.TicketHistoryEntries.ToListAsync();
+        Assert.Equal(3, history.Count);
+        Assert.All(history.Where(x => x.OperationType != "CreateTicket"), x => Assert.Equal<Guid?>(ticket.TechnicianId, x.ActorId));
+        var updated = await GetPageAsync(client, DetailsRoute(seed.TicketId));
+        Assert.Contains("ModifyResponseDeadline", updated);
+        Assert.Contains("Overdue", updated);
+        Assert.DoesNotContain(route, updated);
+    }
+
+    [Theory]
+    [InlineData("requester")]
+    [InlineData("coordinator")]
+    public async Task Escalation_WrongRole_ShouldRejectDirectRequest(string userName)
+    {
+        using var client = CreateClient();
+        var seed = await SeedAsync(TicketStatus.Assigned);
+        await SignInAsync(client, userName);
+        var route = $"/Tickets/Escalate/{seed.TicketId}";
+        var before = await SnapshotAsync();
+        var html = await GetPageAsync(client, "/Dashboard");
+        using var get = await client.GetAsync(route);
+        Assert.Equal(HttpStatusCode.Forbidden, get.StatusCode);
+        using var form = new FormUrlEncodedContent(Fields(Token(html), seed.Version));
+        using var post = await client.PostAsync(route, form);
+        Assert.Equal(HttpStatusCode.Forbidden, post.StatusCode);
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task Escalation_MissingAntiforgeryToken_ShouldRejectSubmission()
+    {
+        using var client = CreateClient();
+        var seed = await SeedAsync(TicketStatus.Assigned);
+        await SignInAsync(client, "technician");
+        var route = $"/Tickets/Escalate/{seed.TicketId}";
+        var html = await GetPageAsync(client, route);
+        var fields = Fields(Token(html), seed.Version);
+        fields.Remove("__RequestVerificationToken");
+        var before = await SnapshotAsync();
+        using var form = new FormUrlEncodedContent(fields);
+        using var response = await client.PostAsync(route, form);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(before, await SnapshotAsync());
     }
 

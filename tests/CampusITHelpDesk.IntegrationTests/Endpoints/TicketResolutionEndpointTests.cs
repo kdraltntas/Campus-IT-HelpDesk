@@ -616,6 +616,9 @@ public sealed class TicketResolutionEndpointTests
         Assert.Equal(TicketStatus.Open, original.Status);
         Assert.Null(original.InitialResponseAtUtc);
         Assert.Null(original.TechnicianId);
+        Assert.Equal(original.CreatedAtUtc.AddHours(12), original.ResponseDeadlineUtc);
+        Assert.Equal(seed.Deadline, original.ResponseDeadlineUtc);
+        var highDeadline = original.CreatedAtUtc.AddHours(4);
 
         now = now.AddMinutes(1);
         var classifiedAt = now;
@@ -625,7 +628,7 @@ public sealed class TicketResolutionEndpointTests
         Assert.Equal(TicketStatus.Open, classified.Status);
         Assert.Equal(TicketCategory.AccountAndAccess, classified.Category);
         Assert.Equal(TicketPriority.High, classified.Priority);
-        Assert.Equal(seed.Deadline, classified.ResponseDeadlineUtc);
+        Assert.Equal(highDeadline, classified.ResponseDeadlineUtc);
         Assert.NotEqual(original.Version, classified.Version);
 
         now = now.AddMinutes(1);
@@ -636,7 +639,7 @@ public sealed class TicketResolutionEndpointTests
         Assert.Equal(TicketStatus.Assigned, assigned.Status);
         Assert.Equal<Guid?>(technicianId, assigned.TechnicianId);
         Assert.Null(assigned.InitialResponseAtUtc);
-        Assert.Equal(seed.Deadline, assigned.ResponseDeadlineUtc);
+        Assert.Equal(highDeadline, assigned.ResponseDeadlineUtc);
         Assert.NotEqual(classified.Version, assigned.Version);
 
         now = now.AddMinutes(1);
@@ -645,7 +648,7 @@ public sealed class TicketResolutionEndpointTests
         var started = await ReadTicketAsync(seed.TicketId);
         Assert.Equal(TicketStatus.InProgress, started.Status);
         Assert.Equal<DateTimeOffset?>(startedAt, started.InitialResponseAtUtc);
-        Assert.Equal(seed.Deadline, started.ResponseDeadlineUtc);
+        Assert.Equal(highDeadline, started.ResponseDeadlineUtc);
         Assert.NotEqual(assigned.Version, started.Version);
 
         now = now.AddMinutes(5);
@@ -657,7 +660,7 @@ public sealed class TicketResolutionEndpointTests
         Assert.Equal(ValidNote, resolved.ResolutionNote);
         Assert.Equal<DateTimeOffset?>(startedAt, resolved.InitialResponseAtUtc);
         Assert.Equal<DateTimeOffset?>(resolvedAt, resolved.LatestResolvedAtUtc);
-        Assert.Equal(seed.Deadline, resolved.ResponseDeadlineUtc);
+        Assert.Equal(highDeadline, resolved.ResponseDeadlineUtc);
         Assert.Equal<Guid?>(technicianId, resolved.TechnicianId);
         Assert.Equal(seed.RequesterId, resolved.RequesterId);
         Assert.Equal(TicketPriority.High, resolved.Priority);
@@ -668,7 +671,7 @@ public sealed class TicketResolutionEndpointTests
         {
             var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
             var history = await db.TicketHistoryEntries.AsNoTracking().Where(x => x.TicketId == seed.TicketId).ToListAsync();
-            Assert.Equal(8, history.Count);
+            Assert.Equal(9, history.Count);
             var creation = Assert.Single(history, x => x.OperationType == "CreateTicket");
             Assert.Equal(seed.RequesterId, creation.ActorId);
             Assert.Equal(original.CreatedAtUtc, creation.TimestampUtc);
@@ -682,6 +685,12 @@ public sealed class TicketResolutionEndpointTests
             Assert.Equal(classifiedAt, priority.TimestampUtc);
             Assert.Equal("Medium", priority.PreviousValue);
             Assert.Equal("High", priority.NewValue);
+            var deadline = Assert.Single(history, x => x.OperationType == "ModifyResponseDeadline");
+            Assert.Equal(seed.CoordinatorId, deadline.ActorId);
+            Assert.Equal(classifiedAt, deadline.TimestampUtc);
+            Assert.Equal(TimeSpan.Zero, deadline.TimestampUtc.Offset);
+            Assert.Equal(original.ResponseDeadlineUtc.ToString("O", System.Globalization.CultureInfo.InvariantCulture), deadline.PreviousValue);
+            Assert.Equal(highDeadline.ToString("O", System.Globalization.CultureInfo.InvariantCulture), deadline.NewValue);
             var assignment = Assert.Single(history, x => x.OperationType == "AssignTechnician");
             Assert.Equal(seed.CoordinatorId, assignment.ActorId);
             Assert.Equal(assignedAt, assignment.TimestampUtc);
@@ -711,6 +720,7 @@ public sealed class TicketResolutionEndpointTests
         Assert.Contains("Resolved", ownerDetails);
         Assert.Contains(ValidNote, ownerDetails);
         Assert.Contains("ResolveTicket", ownerDetails);
+        Assert.Contains("ModifyResponseDeadline", ownerDetails);
         Assert.Contains("On Time", ownerDetails);
         Assert.DoesNotContain(ResolveRoute(seed.TicketId), ownerDetails);
     }

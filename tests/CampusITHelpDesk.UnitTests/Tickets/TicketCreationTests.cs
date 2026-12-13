@@ -49,7 +49,7 @@ public sealed class TicketCreationTests
         Assert.Equal(TimeSpan.Zero, ticket.CreatedAtUtc.Offset);
         Assert.Equal(CreatedAt.ToUniversalTime(), ticket.CreatedAtUtc);
         Assert.Equal(
-            ticket.CreatedAtUtc.AddHours(24),
+            ticket.CreatedAtUtc.AddHours(12),
             ticket.ResponseDeadlineUtc);
 
         Assert.NotEqual(Guid.Empty, ticket.Version);

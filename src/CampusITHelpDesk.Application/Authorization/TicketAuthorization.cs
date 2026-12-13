@@ -16,7 +16,8 @@ public enum TicketOperation
     ResolveTicket,
     CloseTicket,
     ReopenTicket,
-    ViewCoordinatorDashboard
+    ViewCoordinatorDashboard,
+    EscalatePriority
 }
 
 public sealed record AuthorizationActor(
@@ -97,7 +98,8 @@ public static class TicketAuthorization
                 isCoordinator,
 
             TicketOperation.StartWork or
-            TicketOperation.ResolveTicket =>
+            TicketOperation.ResolveTicket or
+            TicketOperation.EscalatePriority =>
                 isAssignedTechnician,
 
             TicketOperation.CloseTicket or

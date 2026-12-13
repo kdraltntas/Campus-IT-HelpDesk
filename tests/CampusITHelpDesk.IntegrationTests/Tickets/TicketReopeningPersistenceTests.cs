@@ -213,7 +213,7 @@ public sealed class TicketReopeningPersistenceTests
         {
             var recovered = await recoveryVerification.Tickets.AsNoTracking().SingleAsync();
             Assert.Equal(TicketStatus.Resolved, recovered.Status);
-            Assert.Equal(CreatedAt.AddHours(24), recovered.ResponseDeadlineUtc);
+            Assert.Equal(CreatedAt.AddHours(12), recovered.ResponseDeadlineUtc);
             Assert.Equal<DateTimeOffset?>(ResolvedAt, recovered.LatestResolvedAtUtc);
             Assert.Equal<Guid?>(fixture.ReplacementId, recovered.TechnicianId);
         }

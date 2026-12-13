@@ -11,7 +11,8 @@ public enum TicketClassificationOutcome
     NotFound,
     InvalidInput,
     InvalidStatus,
-    Conflict
+    Conflict,
+    PersistenceFailure
 }
 
 public sealed record TicketClassificationDetails(
@@ -125,14 +126,47 @@ public sealed class TicketClassificationService(
             actor!.AccountId,
             timeProvider.GetUtcNow());
 
-        if (history.Count == 0)
-        {
-            return TicketClassificationOutcome.Success;
-        }
+        return await store.SaveAuthorizedAsync(ticket, history, actor!,
+            TicketOperation.ModifyPriority, cancellationToken);
+    }
 
-        return await store.SaveAsync(
-            ticket, history, cancellationToken)
-            ? TicketClassificationOutcome.Success
-            : TicketClassificationOutcome.Conflict;
+    private static bool IsTechnician(AuthorizationActor? actor) =>
+        TicketAuthorization.IsOperationalActor(actor) && actor!.Role == OperationalRoles.Technician;
+
+    private static bool CanEscalate(AuthorizationActor? actor, Ticket ticket) =>
+        TicketAuthorization.IsAllowed(actor, TicketOperation.EscalatePriority,
+            new TicketAccessContext(ticket.RequesterId, ticket.TechnicianId));
+
+    public async Task<TicketClassificationDetails?> GetEscalationAsync(
+        AuthorizationActor? actor, Guid ticketId, CancellationToken cancellationToken = default)
+    {
+        if (!IsTechnician(actor) || ticketId == Guid.Empty) return null;
+        var ticket = await store.LoadAsync(ticketId, cancellationToken);
+        if (ticket is null || !CanEscalate(actor, ticket) ||
+            ticket.Status is not (TicketStatus.Assigned or TicketStatus.InProgress) ||
+            ticket.Priority == TicketPriority.Critical) return null;
+        var account = await store.LoadAccountAsync(actor!.AccountId, cancellationToken);
+        if (!Ticket.IsEligibleTechnician(account)) return null;
+        return new(ticket.Id, ticket.Title, ticket.Category, ticket.Priority, ticket.Status, ticket.Version);
+    }
+
+    public async Task<TicketClassificationOutcome> EscalateAsync(
+        AuthorizationActor? actor, Guid ticketId, TicketPriority? priority,
+        Guid expectedVersion, CancellationToken cancellationToken = default)
+    {
+        if (!IsTechnician(actor)) return TicketClassificationOutcome.Forbidden;
+        if (ticketId == Guid.Empty || expectedVersion == Guid.Empty || priority is null ||
+            !Enum.IsDefined(priority.Value)) return TicketClassificationOutcome.InvalidInput;
+        var ticket = await store.LoadAsync(ticketId, cancellationToken);
+        if (ticket is null || !CanEscalate(actor, ticket)) return TicketClassificationOutcome.NotFound;
+        if (ticket.Version != expectedVersion) return TicketClassificationOutcome.Conflict;
+        if (ticket.Status is not (TicketStatus.Assigned or TicketStatus.InProgress))
+            return TicketClassificationOutcome.InvalidStatus;
+        if ((int)priority.Value <= (int)ticket.Priority) return TicketClassificationOutcome.InvalidInput;
+        var account = await store.LoadAccountAsync(actor!.AccountId, cancellationToken);
+        if (!Ticket.IsEligibleTechnician(account)) return TicketClassificationOutcome.Forbidden;
+        var history = ticket.EscalatePriority(account, priority.Value, timeProvider.GetUtcNow());
+        return await store.SaveAuthorizedAsync(ticket, history, actor!,
+            TicketOperation.EscalatePriority, cancellationToken);
     }
 }

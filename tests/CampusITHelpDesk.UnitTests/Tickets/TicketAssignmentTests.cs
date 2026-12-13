@@ -127,7 +127,7 @@ public sealed class TicketAssignmentTests
         Assert.Equal(TicketStatus.Assigned, ticket.Status);
         Assert.Equal<Guid?>(technician.Id, ticket.TechnicianId);
         Assert.Equal(preserved, PreservedState(ticket));
-        Assert.Equal(CreatedAt.AddHours(24), ticket.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.AddMinutes(30), ticket.ResponseDeadlineUtc);
         Assert.Null(ticket.InitialResponseAtUtc);
         Assert.NotEqual(version, ticket.Version);
         Assert.NotEqual(Guid.Empty, ticket.Version);

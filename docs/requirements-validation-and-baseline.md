@@ -1,6 +1,23 @@
 # Campus IT Help Desk
 ## Requirements Validation, Traceability and Baseline
 
+## Controlled change overlay — CR-01
+
+**Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.
+
+The approval in Section 14.9 and decisions BD-01/02 remain authentic **initial** baseline records; they are not rewritten or backdated. CHG-CAND-01 has since been accepted as CR-01 for academic implementation, based on the project author's attestation of simulated-client approval and explicit detailed-rule acceptance recorded 2026-12-13. The actual stakeholder decision date and independently authenticated approval evidence were not supplied. CHG-CAND-02 remains a separate change process.
+
+| Revised traceability | CR-01 verification route |
+|---|---|
+| UR-03/05; SR-02/07; BR-04 | UC11, UC15, UML-01/02/05; AC-CR-01-05–07; authorization matrix, TicketPriorityEscalationTests, transactional persistence and HTTP classification tests. |
+| UR-02/08; SR-04/15/16/17; BR-17/10/18 | UML-02/05; AC-CR-01-01–04/08/09/13; PriorityBasedSlaTests, TicketResponseDeadlineTests, creation/lifecycle regressions, legacy persistence and controlled-clock boundary cases. |
+| SR-18/19/23; BR-11/12; NFR-02/03/05 | AC-CR-01-10/11; ticket/history atomicity, live account/assignment, stale revision, competing operations and rollback tests. |
+| SR-20/21; BR-20/21 | AC-CR-01-12; authorized HTTP Details, operational dashboard and AT-04, including priority-based fixtures. |
+
+Baseline RTM/validation observations below describe CIHD-RB-01. This delta extends the traceability matrix without retroactively changing baseline findings, approval scope or original evidence. Implementation/verification evidence and decision provenance are maintained in the change log; final approval, release and independent verification gaps remain separate.
+
+---
+
 | Document Information | Value |
 |---|---|
 | Document ID | CIHD-DOC-015 |

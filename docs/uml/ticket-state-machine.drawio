@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" compressed="false">
   <diagram id="cihd-uml-05-r3" name="UML-05 Ticket State Machine">
-    <mxGraphModel dx="2298" dy="2507" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="2298" dy="2507" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1233" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -28,7 +28,7 @@
         <mxCell id="TR-01" edge="1" parent="1" source="initial" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.6;endArrow=block;endFill=1;endSize=9;startArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Open" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="TR-01-label" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;align=right;" value="&lt;b&gt;TR-01 — Create&lt;/b&gt;&lt;br&gt;[Active Requester; valid input]&lt;br&gt;/ Medium; no assignee; deadline +24h" vertex="1">
+        <mxCell id="TR-01-label" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;align=right;" value="&lt;b&gt;TR-01 — Create&lt;/b&gt;&lt;br&gt;[Active Requester; valid input]&lt;br&gt;/ Medium; no assignee; deadline +12h" vertex="1">
           <mxGeometry height="64" width="363" x="32" y="81" as="geometry" />
         </mxCell>
         <mxCell id="TR-02" edge="1" parent="1" source="Open" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.6;endArrow=block;endFill=1;endSize=9;startArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Assigned" value="">
@@ -69,14 +69,14 @@
         <mxCell id="terminal-label" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;align=center;fontSize=13;fontColor=#475569;" value="Terminal business state" vertex="1">
           <mxGeometry height="24" width="214" x="306" y="876" as="geometry" />
         </mxCell>
-        <mxCell id="preserving" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;State-preserving operations&lt;/b&gt;&lt;br&gt;• Coordinator changes category or priority in Open, Assigned or In Progress.&lt;br&gt;• Coordinator reassigns to a different eligible technician in Assigned or In Progress.&lt;br&gt;• Inactive-assignee recovery preserves Resolved and its reopening window (CLR-01 open)." vertex="1">
-          <mxGeometry height="114" width="773" x="27" y="946" as="geometry" />
+        <mxCell id="preserving" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;State-preserving operations&lt;/b&gt;&lt;br&gt;• Coordinator changes category or priority in Open, Assigned or In Progress.&lt;br&gt;• Active assigned Technician escalates strictly upward in Assigned or In Progress.&lt;br&gt;• Coordinator reassigns to a different eligible technician in Assigned or In Progress.&lt;br&gt;• Inactive-assignee recovery preserves Resolved and its reopening window (CLR-01 open)." vertex="1">
+          <mxGeometry height="136" width="773" x="27" y="946" as="geometry" />
         </mxCell>
-        <mxCell id="common" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;Common lifecycle constraints&lt;/b&gt;&lt;br&gt;• Reopening preserves the initial response, original deadline and history.&lt;br&gt;• Applicable authentication, authorization and version checks; atomic ticket and history writes.&lt;br&gt;• Invalid, unauthorized or stale operations leave data unchanged.&lt;br&gt;• Overdue is derived, not a lifecycle state. Closed has no outgoing business transitions." vertex="1">
-          <mxGeometry height="137" width="773" x="27" y="1071" as="geometry" />
+        <mxCell id="common" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;Common lifecycle constraints&lt;/b&gt;&lt;br&gt;• Reopening preserves initial response, applicable stored deadline and history.&lt;br&gt;• Actual pre-response reprioritization recalculates from creation; after response freeze deadline/outcome.&lt;br&gt;• Applicable authentication, authorization and version checks; atomic ticket and history writes.&lt;br&gt;• Invalid, unauthorized or stale operations leave data unchanged.&lt;br&gt;• Overdue is derived, not a lifecycle state. Closed has no outgoing business transitions." vertex="1">
+          <mxGeometry height="179" width="773" x="27" y="1093" as="geometry" />
         </mxCell>
         <mxCell id="ref" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;fontSize=13;fontColor=#475569;" value="Notation: [guard] / effect.  See CIHD-DOC-013, Sections 14–17." vertex="1">
-          <mxGeometry height="28" width="773" x="27" y="1220" as="geometry" />
+          <mxGeometry height="28" width="773" x="27" y="1284" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

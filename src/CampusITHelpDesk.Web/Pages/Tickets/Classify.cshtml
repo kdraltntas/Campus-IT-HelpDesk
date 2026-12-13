@@ -46,8 +46,9 @@
                 </div>
 
                 <p class="small text-secondary">
-                    Classification does not change the ticket status,
-                    assigned technician or original response deadline.
+                    Priority changes before the first response recalculate the deadline from ticket creation.
+                    Category-only changes and priority changes after the first response preserve the stored deadline.
+                    Classification does not change the ticket status or assigned technician.
                 </p>
 
                 @if (Model.CanSubmit)

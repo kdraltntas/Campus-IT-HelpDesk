@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="C5RBs43oDa-KdzZeNtuy" name="Sayfa-1">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1209" math="0" shadow="0">
       <root>
         <mxCell id="WIyWlLk6GJQsqaUBKTNV-0" />
         <mxCell id="WIyWlLk6GJQsqaUBKTNV-1" parent="WIyWlLk6GJQsqaUBKTNV-0" />
@@ -22,7 +22,7 @@
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-7" parent="nNG1pPJge_Qlkmqj8c3x-5" style="strokeColor=none;fillColor=#475569;" value="" vertex="1">
           <mxGeometry height="1" width="390" y="311" as="geometry" />
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-8" parent="nNG1pPJge_Qlkmqj8c3x-5" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;fontSize=13;" value="+assignTechnician()&lt;br&gt;+reassignTechnician()&lt;br&gt;+changeCategory()&lt;br&gt;+changePriority()&lt;br&gt;+startWork()&lt;br&gt;+resolve()&lt;br&gt;+close()&lt;br&gt;+reopen()&lt;br&gt;+isCurrentlyOverdue(nowUtc): Boolean&lt;br&gt;+getResponseOutcome(nowUtc): ResponseOutcome&lt;br&gt;+getReopenDeadlineUtc(): UtcTimestamp [0..1]" vertex="1">
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-8" parent="nNG1pPJge_Qlkmqj8c3x-5" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;fontSize=13;" value="+assignTechnician()&lt;br&gt;+reassignTechnician()&lt;br&gt;+changeCategory()&lt;br&gt;+changePriority()&lt;br&gt;+escalatePriority()&lt;br&gt;+startWork()&lt;br&gt;+resolve()&lt;br&gt;+close()&lt;br&gt;+reopen()&lt;br&gt;+isCurrentlyOverdue(nowUtc): Boolean&lt;br&gt;+getResponseOutcome(nowUtc): ResponseOutcome&lt;br&gt;+getReopenDeadlineUtc(): UtcTimestamp [0..1]" vertex="1">
           <mxGeometry height="219" width="390" y="312" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-9" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;swimlane;startSize=31;horizontal=1;rounded=0;fillColor=#eff6ff;swimlaneFillColor=#ffffff;strokeColor=#475569;strokeWidth=1.4;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;" value="TicketHistoryEntry" vertex="1">
@@ -145,8 +145,8 @@
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-40" parent="nNG1pPJge_Qlkmqj8c3x-39" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=13;" value="AwaitingResponse&lt;br&gt;Overdue&lt;br&gt;OnTime&lt;br&gt;Late" vertex="1">
           <mxGeometry height="124" width="237" y="42" as="geometry" />
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-41" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=6;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fontSize=13;" value="&lt;b&gt;Modeling notes&lt;/b&gt;&lt;br&gt;Conceptual design; not implemented C# classes. One role per account; at most one current assignee.&lt;br&gt;Title: 5–100; description: 20–2000; location: 1–200 trimmed characters. Resolution note: ≥20 non-whitespace characters.&lt;br&gt;Initial status Open; priority Medium; response deadline creation + 24h. Reopen: 0–72 elapsed hours inclusive.&lt;br&gt;History records creation and significant changes atomically; ordinary operations cannot edit history.&lt;br&gt;Overdue, response outcome and reopening deadline are derived. Enum usage is expressed by types.&lt;br&gt;Assignees may become inactive; applicable operations check eligibility. See CIHD-DOC-013, Sections 13–17." vertex="1">
-          <mxGeometry height="147" width="773" x="878.9779116465866" y="2089.4538152610444" as="geometry" />
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-41" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=6;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fontSize=13;" value="&lt;b&gt;Modeling notes&lt;/b&gt;&lt;br&gt;Conceptual design; not implemented C# classes. One role per account; at most one current assignee.&lt;br&gt;Title: 5–100; description: 20–2000; location: 1–200 trimmed characters. Resolution note: ≥20 non-whitespace characters.&lt;br&gt;Initial Open/Medium: creation + 12h. Low 24h; High 4h; Critical 30min (elapsed UTC).&lt;br&gt;Actual pre-response reprioritization recalculates from creation; after first response freeze deadline/outcome.&lt;br&gt;Reopen: 0–72 elapsed hours inclusive.&lt;br&gt;History records creation and significant changes atomically; ordinary operations cannot edit history.&lt;br&gt;Overdue, response outcome and reopening deadline are derived. Enum usage is expressed by types.&lt;br&gt;Assignees may become inactive; applicable operations check eligibility. See CIHD-DOC-013, Sections 13–17." vertex="1">
+          <mxGeometry height="187" width="773" x="878.9779116465866" y="2089.4538152610444" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

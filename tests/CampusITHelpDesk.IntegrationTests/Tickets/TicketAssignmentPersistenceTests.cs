@@ -61,7 +61,7 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.Equal(before.Impact, ticket.Impact);
         Assert.Equal(before.CreatedAtUtc, ticket.CreatedAtUtc);
         Assert.Equal(before.ResponseDeadlineUtc, ticket.ResponseDeadlineUtc);
-        Assert.Equal(CreatedAt.AddHours(24), ticket.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.AddHours(12), ticket.ResponseDeadlineUtc);
         Assert.Null(ticket.InitialResponseAtUtc);
         Assert.Null(ticket.ResolutionNote);
         Assert.Null(ticket.LatestResolvedAtUtc);
@@ -366,7 +366,7 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.Equal<Guid?>(fixture.TechnicianId, saved.TechnicianId);
         Assert.Equal(TicketStatus.Assigned, saved.Status);
         Assert.Equal(first.Version, saved.Version);
-        Assert.Equal(CreatedAt.AddHours(24), saved.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.AddHours(12), saved.ResponseDeadlineUtc);
         Assert.Equal(3, history.Count);
 
         foreach (var entry in firstHistory)
