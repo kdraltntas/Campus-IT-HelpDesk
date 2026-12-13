@@ -16,7 +16,8 @@ public enum TicketOperation
     ResolveTicket,
     CloseTicket,
     ReopenTicket,
-    ViewCoordinatorDashboard
+    ViewCoordinatorDashboard,
+    EscalatePriority
 }
 
 public sealed record AuthorizationActor(

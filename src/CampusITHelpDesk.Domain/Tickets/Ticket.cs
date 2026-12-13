@@ -185,6 +185,14 @@ public sealed class Ticket
         return entries;
     }
 
+    public IReadOnlyList<TicketHistoryEntry> EscalatePriority(
+        UserAccount? technician,
+        TicketPriority priority,
+        DateTimeOffset changedAt)
+    {
+        throw new InvalidOperationException("Priority escalation is not implemented.");
+    }
+
     public static bool CanAssignTechnician(
         TicketStatus status,
         Guid? technicianId) =>
