@@ -61,7 +61,10 @@ public static class TicketDisplay
                 : ticket.TechnicianName;
 
     public static string Operation(string operation) =>
-        operation == "CreateTicket"
-            ? "Ticket created"
-            : operation;
+        operation switch
+        {
+            "CreateTicket" => "Ticket created",
+            "AutoCloseTicket" => "Automatically closed",
+            _ => operation
+        };
 }

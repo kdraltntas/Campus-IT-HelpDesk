@@ -36,6 +36,7 @@ public sealed class AuthenticationTests
 
         var configuration = new Dictionary<string, string?>
         {
+            ["AutomaticClosure:Enabled"] = "false",
             ["ConnectionStrings:CampusITHelpDesk"] =
                 $"Data Source={_databasePath};Pooling=False"
         };

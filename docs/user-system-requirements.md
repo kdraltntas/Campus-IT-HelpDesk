@@ -1,6 +1,22 @@
 # Campus IT Help Desk
 ## Initial User and System Requirements Specification
 
+## Controlled change overlay — CR-02
+
+**Effective approved requirements:** CIHD-RB-01 + CR-01 + [CR-02 — Automatic Closure of Unconfirmed Resolved Tickets](requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets) ([CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49)). This later delta takes precedence over incompatible initial-baseline and CR-01 statements excluding automatic closure. Earlier versions, approvals, planned dates and evidence remain historical; all unaffected rules (including the CR-01 SLA policy) remain effective. Implementation and verification status are tracked separately in the change log.
+
+| Requirement / baseline AC | Effective CR-02 delta |
+|---|---|
+| UR-03/06/07/08; SR-10/13 | Preserve requester confirmation; add system-only closure of eligible Resolved tickets strictly beyond 72 elapsed hours since latest resolution. Set actual UTC closure time; Closed remains terminal. AC-SR-13-06 now requires strict expiry, internal execution and no premature closure. Other manual closure AC remain effective. |
+| SR-14 | Existing inclusive reopening boundary, ownership, account, assignment and version guards remain unchanged. A subsequent resolution establishes a new period. |
+| SR-18 | Significant operations include AutoCloseTicket; AC-SR-18-02 identifies a valid responsible user for ordinary operations or System for automatic closure. System actor is represented by null only for AutoCloseTicket. |
+| SR-19 | Internal command uses the loaded expected version; state, latest resolution and version revalidated in a serializable transaction. Ticket and exactly one history entry are atomic; failed/conflicting attempts leave no partial mutation. |
+| SR-02/05/20/23 | No external automatic closure authority; permitted details show System and closure explanation, dashboard reflects persisted status, existing authorization and read-only behavior retained. |
+
+AC-CR-02-01–16 define measurable verification; see CIHD-49 and the change log. Default worker starts after database initialization, repeats every 60 seconds using TimeProvider, retries on later sweeps and catches up on restart. Maintenance can explicitly disable scheduling; it defaults to enabled. No new NFR threshold or notifications are introduced. Reverify NFR-02/03/05/06 and AT-01–05 without altering their approved thresholds.
+
+---
+
 ## Controlled change overlay — CR-01
 
 **Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.

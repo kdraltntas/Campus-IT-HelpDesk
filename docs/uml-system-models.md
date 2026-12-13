@@ -1,6 +1,22 @@
 # Campus IT Help Desk
 ## UML System Models
 
+## Controlled change overlay — CR-02
+
+**Effective approved requirements:** CIHD-RB-01 + CR-01 + [CR-02 — Automatic Closure of Unconfirmed Resolved Tickets](requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets) ([CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49)). This later delta takes precedence over incompatible initial-baseline and CR-01 statements excluding automatic closure. Earlier versions, approvals, planned dates and evidence remain historical; all unaffected rules (including the CR-01 SLA policy) remain effective. Implementation and verification status are tracked separately in the change log.
+
+| Model | CR-02 delta |
+|---|---|
+| UML-01 | Internal scheduled behavior annotated inside the application boundary; not a new external actor, operational role, or user-invocable use case. UC06/07/15 and all existing associations remain unchanged. |
+| UML-02 | Add conceptual canAutoClose(nowUtc) and autoClose() operations; history actor multiplicity 0..1 (absence only for AutoCloseTicket / System). Existing user ownership and assignment associations retained. |
+| UML-03 | Assignment sequence unchanged; automatic closure is not an assignment operation. |
+| UML-04 | Reviewed reopening sequence: inclusive 0–72h guard, terminal-state rejection and concurrent closure/version conflict already model the relevant alternatives. No behavior change or re-export required. |
+| UML-05 | Keep TR-05 manual closure; add TR-07 alternative trigger on Resolved to Closed, internal worker and elapsed >72h guard. Same terminal state; preserve response/resolution, atomic history and version. |
+
+TR-07 / internal scheduled behavior: UR-07, SR-10/13/18/19/23, BR-07/09/11/12/16, AC-CR-02-01–14/16. Authorized presentation: SR-05/20, AC-CR-02-15. Updated editable UML-01/02/05 require corresponding SVG export and author visual verification before integration. Original baseline diagrams remain in Git history.
+
+---
+
 ## Controlled change overlay — CR-01
 
 **Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.

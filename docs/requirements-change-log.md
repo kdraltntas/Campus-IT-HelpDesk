@@ -118,8 +118,8 @@ PR [#26](https://github.com/kdraltntas/Campus-IT-HelpDesk/pull/26) merged at `6f
 | Increment / priority | INC-05 / Must Have (High); previous candidate Could Have |
 | Estimated effort | 5 story points (planning estimate) |
 | Planned dates | Not separately allocated; existing planned dates unchanged |
-| Implementation status | In Progress — test-first preparation |
-| Verification status | RED checkpoint; implementation and regression pending |
+| Implementation status | Implemented locally — domain, migration, internal worker, authorized Web presentation and synchronized requirements/models; integration pending |
+| Verification status | Full local Release regression 783/783 passed; rendered UML checked; PR/main CI and closure pending |
 
 ### Previous requirement and rationale
 
@@ -148,3 +148,28 @@ UR-03/06/07/08; SR-10/13/18 revised; SR-02/05/14/19/20/23 regression; BR-07/09/1
 - GREEN: implemented strict elapsed-time eligibility from the latest resolution, guarded automatic closure, actual UTC closure timestamp, one renewed version, and a single AutoCloseTicket history entry. Nullable history actor denotes System only for automatic closure; all ordinary history construction requires a nonempty user identifier. The read contract carries the same nullable actor type. Existing manual close/reopen rules and CR-01 response behavior are unchanged. No separate refactor required at this checkpoint.
 - All 18 unchanged RED cases and the full Release unit suite (288/288) passed. Local TRX: `TestResults/CIHD-49/Green/cihd-49-auto-closure-green.trx`.
 - This is domain and unit verification only. No system closure is scheduled or exposed; the database model/schema migration and check constraint, System actor UI, internal application service, transactional store, worker, migration/restart tests and full integration regression remain pending. Do not deploy this intermediate revision or interpret the unit result as database compatibility or AC-CR-02-01–16 completion.
+
+### CR-02 persistence and migration verification
+
+- Internal application sweep and dedicated transactional SQLite store implemented. Each attempt rechecks the current version, status and latest resolution in a serializable transaction and samples the controlled clock immediately before the guarded domain operation. Failed transactions roll back; the next sweep can retry. No external command or scheduler is registered at this checkpoint.
+- Versioned AllowSystemAuditActor migration retains the user foreign key and enforces the operation-specific nullable actor constraint. Downgrade is explicitly unsupported: restore a verified pre-upgrade backup rather than invent an actor or discard system history. Isolated migration tests verify upgrade and existing history preservation; operational data has not been migrated by these checks.
+- Focused Release verification: 15 new persistence cases and four existing migration cases, 19/19 passed. Local report: `TestResults/CIHD-49/Persistence/cihd-49-persistence.trx`. Release build log and model snapshot check retained. Worker, authorized UI, full regression and normative documentation remain pending.
+
+### CR-02 hosted execution and HTTP verification
+
+- Registered the internal scoped service/store and a hosted worker that runs immediately after initialization and then every 60 seconds, using TimeProvider, a fresh scope and subsequent-sweep retry. Scheduling defaults to enabled; AutomaticClosure:Enabled=false explicitly isolates existing HTTP fixtures or permits maintenance. No operational role or HTTP automatic-close command was added.
+- Authorized details display System and automatic closure explanation; coordinator dashboard uses existing persisted state aggregation. Three dedicated hosted integration cases use the real worker and a manually triggered timer, including inclusive boundary, restarted worker catch-up, authorized/denied HTTP reads, absent automatic-close route, rollback and retry. The ordinary test hosts explicitly disable the scheduler; their original assertions are otherwise unchanged.
+- Corrected xUnit2003 in the automatic closure unit tests by replacing Assert.Equal<Guid?>(null, entry.ActorId) with the equivalent Assert.Null(entry.ActorId), after the original unchanged RED/GREEN evidence had already been established. No rule or expectation changed; original commits/reports retained. Focused Release results: 18/18 unit passed (analyzer correction; reused unchanged evidence). The initial hosted run passed 2/3; the restart test expected only HTTP 404 for a POST to the nonexistent automatic-close route but received HTTP 405. Corrected the test to accept only 404 or 405 for POST, retain strict GET 404 and inspect registered route patterns for absence of AutoClose, retain all authorization, dashboard and database snapshot assertions. No production change. Recovery: 3/3 hosted cases passed. Original failure report retained in `TestResults/CIHD-49/Worker/`; new report in `TestResults/CIHD-49/Worker-Recovery/cihd-49-worker-recovery.trx`. This is local test-expectation recovery, not failed CI evidence.
+- Full regression, controlled requirements overlays, editable/rendered UML, review and integration remain pending.
+
+### CR-02 requirements and model synchronization
+
+- Controlled overlays in DOC-004/005/007/013/014/015 supersede conflicting initial/CR-01 exclusions while preserving baseline decisions and original evidence. README documents scheduler behavior, configuration, migration and backup-based rollback. UML-01/02/05 editable models updated; matching SVG exports and visual confirmation pending. UML-03/04 reviewed and unchanged. TR-07 is an alternative trigger on the existing Resolved-to-Closed transition, not a new status. No new external use case actor.
+
+### CR-02 final local Release regression
+
+- Release build and full unit/integration regression passed: 288/288 unit, 495/495 integration, 783/783 aggregate, no skipped cases. Reports: `TestResults/CIHD-49/ReleaseRegression/cihd-49-unit.trx` and `cihd-49-integration.trx`. Prior RED/GREEN, persistence, analyzer and hosted failure/recovery reports retained. Rendered UML, final review and PR/main CI remain pending.
+
+### CR-02 rendered UML verification
+
+- UML-01/02/05 editable and rendered pairs updated; XML and visible-label checks passed. Project author confirmed local diff and visual inspection (author-attested, not independent review). UML-03/04 unchanged. No executable changes or test rerun for export-only synchronization.

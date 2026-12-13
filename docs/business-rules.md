@@ -1,6 +1,22 @@
 # Campus IT Help Desk
 ## Business Rules Specification
 
+## Controlled change overlay — CR-02
+
+**Effective approved requirements:** CIHD-RB-01 + CR-01 + [CR-02 — Automatic Closure of Unconfirmed Resolved Tickets](requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets) ([CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49)). This later delta takes precedence over incompatible initial-baseline and CR-01 statements excluding automatic closure. Earlier versions, approvals, planned dates and evidence remain historical; all unaffected rules (including the CR-01 SLA policy) remain effective. Implementation and verification status are tracked separately in the change log.
+
+| Rule / baseline reference | Effective CR-02 rule |
+|---|---|
+| BR-07 / BR-09; lifecycle and authorization | Resolved to Closed permits either active owner confirmation or trusted internal automatic closure. System closure requires a valid latest resolution timestamp and elapsed UTC time strictly greater than 72 hours. Other states, missing or future timestamps are excluded. No new state, user role or HTTP command; Closed remains terminal. Manual authorization is unchanged. |
+| BR-16 | Reopening remains inclusive 0–72 elapsed hours with existing guards. New resolution starts a new window. Inactive or role-ineligible accounts do not prevent automatic closure. |
+| BR-11 | AutoCloseTicket history has null ActorId (System), actual UTC timestamp, Resolved/Closed old/new values. Manual history retains a nonempty user identifier and foreign key. Only AutoCloseTicket permits null actor; database constraint and domain invariant enforce attribution. Prior history retained. |
+| BR-12 | Recheck persisted state, version and latest resolution in the write transaction; set ClosedAtUtc to actual operation time and renew version once; atomically persist one audit entry. Rejected, stale or failed attempts leave data unchanged; repeated processing does not duplicate history. |
+| BR-17 / BR-18 / BR-21 | Preserve ownership, assignment, classification, creation, resolution, response deadline and initial response; dashboard and details remain authorized read operations. |
+
+Verification: AC-CR-02-01–16 extend the original rule/test mappings. AC-SR-13-06 is superseded; manual closure and reopening decision tables remain applicable to user commands, not the internal scheduler. The worker executes immediately after initialization and then on a 60-second interval when enabled. Eligibility is not a guarantee of execution at exactly 72 hours or during downtime.
+
+---
+
 ## Controlled change overlay — CR-01
 
 **Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.

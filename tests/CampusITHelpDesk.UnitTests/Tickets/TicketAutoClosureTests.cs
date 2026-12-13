@@ -120,7 +120,7 @@ public sealed class TicketAutoClosureTests
         var entry = Assert.Single(history!);
         Assert.NotEqual(Guid.Empty, entry.Id);
         Assert.Equal(ticket.Id, entry.TicketId);
-        Assert.Equal<Guid?>(null, entry.ActorId);
+        Assert.Null(entry.ActorId);
         Assert.Equal("AutoCloseTicket", entry.OperationType);
         Assert.Equal(now.ToUniversalTime(), entry.TimestampUtc);
         Assert.Equal(TimeSpan.Zero, entry.TimestampUtc.Offset);

@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" compressed="false">
   <diagram id="cihd-uml-05-r3" name="UML-05 Ticket State Machine">
-    <mxGraphModel dx="2298" dy="2507" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1233" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="2298" dy="2507" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1380" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -55,6 +55,9 @@
         <mxCell id="TR-05-label" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;align=right;" value="&lt;b&gt;TR-05 — Confirm resolution&lt;/b&gt;&lt;br&gt;[Active Requester who owns the ticket]" vertex="1">
           <mxGeometry height="52" width="264" x="131" y="730" as="geometry" />
         </mxCell>
+        <mxCell id="TR-07-label" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;align=left;" value="&lt;b&gt;TR-07 — Automatic closure (alternative)&lt;/b&gt;&lt;br&gt;[Internal worker; valid latest resolution;&lt;br&gt;elapsed &amp;gt;72h; current revision]&lt;br&gt;/ actual closure time; System audit" vertex="1">
+          <mxGeometry height="96" width="360" x="431" y="711" as="geometry" />
+        </mxCell>
         <mxCell id="TR-06" edge="1" parent="1" source="Resolved" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.6;endArrow=block;endFill=1;endSize=9;startArrow=none;exitX=1;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" target="InProgress" value="">
           <mxGeometry relative="1" x="0.1232" as="geometry">
             <Array as="points">
@@ -72,11 +75,11 @@
         <mxCell id="preserving" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;State-preserving operations&lt;/b&gt;&lt;br&gt;• Coordinator changes category or priority in Open, Assigned or In Progress.&lt;br&gt;• Active assigned Technician escalates strictly upward in Assigned or In Progress.&lt;br&gt;• Coordinator reassigns to a different eligible technician in Assigned or In Progress.&lt;br&gt;• Inactive-assignee recovery preserves Resolved and its reopening window (CLR-01 open)." vertex="1">
           <mxGeometry height="136" width="773" x="27" y="946" as="geometry" />
         </mxCell>
-        <mxCell id="common" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;Common lifecycle constraints&lt;/b&gt;&lt;br&gt;• Reopening preserves initial response, applicable stored deadline and history.&lt;br&gt;• Actual pre-response reprioritization recalculates from creation; after response freeze deadline/outcome.&lt;br&gt;• Applicable authentication, authorization and version checks; atomic ticket and history writes.&lt;br&gt;• Invalid, unauthorized or stale operations leave data unchanged.&lt;br&gt;• Overdue is derived, not a lifecycle state. Closed has no outgoing business transitions." vertex="1">
-          <mxGeometry height="179" width="773" x="27" y="1093" as="geometry" />
+        <mxCell id="common" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=7;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1.1;align=left;verticalAlign=middle;spacing=10;fontSize=15;" value="&lt;b&gt;Common lifecycle constraints&lt;/b&gt;&lt;br&gt;• Reopening preserves initial response, applicable stored deadline and history.&lt;br&gt;• Actual pre-response reprioritization recalculates from creation; after response freeze deadline/outcome.&lt;br&gt;• Applicable authentication, authorization and version checks; atomic ticket and history writes.&lt;br&gt;• Invalid, unauthorized or stale operations leave data unchanged.&lt;br&gt;• Overdue is derived, not a lifecycle state. Closed has no outgoing business transitions.&lt;br&gt;• TR-05 or TR-07 closes Resolved; automatic closure preserves response and resolution information.&lt;br&gt;• No automatic closure at 72h; no new state or external authority." vertex="1">
+          <mxGeometry height="228" width="773" x="27" y="1093" as="geometry" />
         </mxCell>
         <mxCell id="ref" parent="1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=3;fontSize=15;fontSize=13;fontColor=#475569;" value="Notation: [guard] / effect.  See CIHD-DOC-013, Sections 14–17." vertex="1">
-          <mxGeometry height="28" width="773" x="27" y="1284" as="geometry" />
+          <mxGeometry height="28" width="773" x="27" y="1333" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

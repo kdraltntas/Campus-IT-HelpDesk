@@ -134,7 +134,7 @@ namespace CampusITHelpDesk.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("ActorId")
+                    b.Property<Guid?>("ActorId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("NewValue")
@@ -159,7 +159,10 @@ namespace CampusITHelpDesk.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("TicketHistoryEntries");
+                    b.ToTable("TicketHistoryEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TicketHistoryEntries_Actor", "(OperationType = 'AutoCloseTicket' AND ActorId IS NULL) OR (OperationType <> 'AutoCloseTicket' AND ActorId IS NOT NULL AND lower(ActorId) <> '00000000-0000-0000-0000-000000000000')");
+                        });
                 });
 
             modelBuilder.Entity("CampusITHelpDesk.Infrastructure.Persistence.AuthenticationSession", b =>
@@ -200,8 +203,7 @@ namespace CampusITHelpDesk.Infrastructure.Persistence.Migrations
                     b.HasOne("CampusITHelpDesk.Domain.Identity.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("ActorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CampusITHelpDesk.Domain.Tickets.Ticket", null)
                         .WithMany()

@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="C5RBs43oDa-KdzZeNtuy" name="Sayfa-1">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1209" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1252" math="0" shadow="0">
       <root>
         <mxCell id="WIyWlLk6GJQsqaUBKTNV-0" />
         <mxCell id="WIyWlLk6GJQsqaUBKTNV-1" parent="WIyWlLk6GJQsqaUBKTNV-0" />
@@ -14,7 +14,7 @@
           <mxGeometry height="109" width="248" y="31" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-5" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;swimlane;startSize=31;horizontal=1;rounded=0;fillColor=#eff6ff;swimlaneFillColor=#ffffff;strokeColor=#475569;strokeWidth=1.4;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;" value="Ticket" vertex="1">
-          <mxGeometry height="531" width="390" x="1261.9779116465866" y="1163.4538152610444" as="geometry" />
+          <mxGeometry height="565" width="390" x="1261.9779116465866" y="1163.4538152610444" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-6" parent="nNG1pPJge_Qlkmqj8c3x-5" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;fontSize=13;" value="+id: Identifier&lt;br&gt;+title: String&lt;br&gt;+description: String&lt;br&gt;+location: String&lt;br&gt;+category: TicketCategory&lt;br&gt;+impact: TicketImpact&lt;br&gt;+priority: TicketPriority&lt;br&gt;+status: TicketStatus&lt;br&gt;+createdAtUtc: UtcTimestamp&lt;br&gt;+responseDeadlineUtc: UtcTimestamp&lt;br&gt;+initialResponseAtUtc: UtcTimestamp [0..1]&lt;br&gt;+resolutionNote: String [0..1]&lt;br&gt;+latestResolvedAtUtc: UtcTimestamp [0..1]&lt;br&gt;+closedAtUtc: UtcTimestamp [0..1]&lt;br&gt;+version: VersionToken" vertex="1">
           <mxGeometry height="280" width="390" y="31" as="geometry" />
@@ -22,8 +22,8 @@
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-7" parent="nNG1pPJge_Qlkmqj8c3x-5" style="strokeColor=none;fillColor=#475569;" value="" vertex="1">
           <mxGeometry height="1" width="390" y="311" as="geometry" />
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-8" parent="nNG1pPJge_Qlkmqj8c3x-5" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;fontSize=13;" value="+assignTechnician()&lt;br&gt;+reassignTechnician()&lt;br&gt;+changeCategory()&lt;br&gt;+changePriority()&lt;br&gt;+escalatePriority()&lt;br&gt;+startWork()&lt;br&gt;+resolve()&lt;br&gt;+close()&lt;br&gt;+reopen()&lt;br&gt;+isCurrentlyOverdue(nowUtc): Boolean&lt;br&gt;+getResponseOutcome(nowUtc): ResponseOutcome&lt;br&gt;+getReopenDeadlineUtc(): UtcTimestamp [0..1]" vertex="1">
-          <mxGeometry height="219" width="390" y="312" as="geometry" />
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-8" parent="nNG1pPJge_Qlkmqj8c3x-5" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;fontSize=13;" value="+assignTechnician()&lt;br&gt;+reassignTechnician()&lt;br&gt;+changeCategory()&lt;br&gt;+changePriority()&lt;br&gt;+escalatePriority()&lt;br&gt;+startWork()&lt;br&gt;+resolve()&lt;br&gt;+close()&lt;br&gt;+canAutoClose(nowUtc): Boolean&lt;br&gt;+autoClose()&lt;br&gt;+reopen()&lt;br&gt;+isCurrentlyOverdue(nowUtc): Boolean&lt;br&gt;+getResponseOutcome(nowUtc): ResponseOutcome&lt;br&gt;+getReopenDeadlineUtc(): UtcTimestamp [0..1]" vertex="1">
+          <mxGeometry height="253" width="390" y="312" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-9" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;swimlane;startSize=31;horizontal=1;rounded=0;fillColor=#eff6ff;swimlaneFillColor=#ffffff;strokeColor=#475569;strokeWidth=1.4;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;" value="TicketHistoryEntry" vertex="1">
           <mxGeometry height="164" width="248" x="878.9779116465866" y="1500.4538152610444" as="geometry" />
@@ -31,7 +31,7 @@
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-10" parent="nNG1pPJge_Qlkmqj8c3x-9" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;fontSize=13;" value="+id: Identifier&lt;br&gt;+operationType: String&lt;br&gt;+timestampUtc: UtcTimestamp&lt;br&gt;+previousValue: String [0..1]&lt;br&gt;+newValue: String [0..1]" vertex="1">
           <mxGeometry height="133" width="248" y="31" as="geometry" />
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-11" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="nNG1pPJge_Qlkmqj8c3x-3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=1;endSize=9;startArrow=none;exitX=1;exitY=0.35714285714285715;exitPerimeter=0;entryX=0;entryY=0.14689265536723164;entryPerimeter=0;" target="nNG1pPJge_Qlkmqj8c3x-5" value="">
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-11" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="nNG1pPJge_Qlkmqj8c3x-3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=1;endSize=9;startArrow=none;exitX=1;exitY=0.35714285714285715;exitPerimeter=0;entryX=0;entryY=0.13805309734513274;entryPerimeter=0;" target="nNG1pPJge_Qlkmqj8c3x-5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-12" connectable="0" parent="nNG1pPJge_Qlkmqj8c3x-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=12;fontColor=#1e293b;labelBackgroundColor=#ffffff;fontStyle=1;" value="owns" vertex="1">
@@ -49,7 +49,7 @@
             <mxPoint x="-27" y="1" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-15" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="nNG1pPJge_Qlkmqj8c3x-3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=1;endSize=9;startArrow=none;exitX=1;exitY=0.7571428571428571;exitPerimeter=0;entryX=0;entryY=0.2523540489642185;entryPerimeter=0;" target="nNG1pPJge_Qlkmqj8c3x-5" value="">
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-15" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="nNG1pPJge_Qlkmqj8c3x-3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=1;endSize=9;startArrow=none;exitX=1;exitY=0.7571428571428571;exitPerimeter=0;entryX=0;entryY=0.23716814159292035;entryPerimeter=0;" target="nNG1pPJge_Qlkmqj8c3x-5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-16" connectable="0" parent="nNG1pPJge_Qlkmqj8c3x-15" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=12;fontColor=#1e293b;labelBackgroundColor=#ffffff;fontStyle=1;" value="current assignee" vertex="1">
@@ -75,8 +75,8 @@
             <mxPoint x="-30" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-21" connectable="0" parent="nNG1pPJge_Qlkmqj8c3x-19" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=12;fontColor=#1e293b;labelBackgroundColor=#ffffff;" value="1" vertex="1">
-          <mxGeometry height="18" relative="1" width="20" x="-0.8" as="geometry">
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-21" connectable="0" parent="nNG1pPJge_Qlkmqj8c3x-19" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=12;fontColor=#1e293b;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
+          <mxGeometry height="18" relative="1" width="42" x="-0.8" as="geometry">
             <mxPoint x="1" y="-17" as="offset" />
           </mxGeometry>
         </mxCell>
@@ -85,7 +85,7 @@
             <mxPoint x="1" y="-1" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-23" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="nNG1pPJge_Qlkmqj8c3x-5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=1;endSize=9;startArrow=none;exitX=0;exitY=0.800376647834275;exitPerimeter=0;entryX=1;entryY=0.5365853658536586;entryPerimeter=0;" target="nNG1pPJge_Qlkmqj8c3x-9" value="">
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-23" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="nNG1pPJge_Qlkmqj8c3x-5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=1;endSize=9;startArrow=none;exitX=0;exitY=0.752212389380531;exitPerimeter=0;entryX=1;entryY=0.5365853658536586;entryPerimeter=0;" target="nNG1pPJge_Qlkmqj8c3x-9" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-24" connectable="0" parent="nNG1pPJge_Qlkmqj8c3x-23" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontSize=12;fontColor=#1e293b;labelBackgroundColor=#ffffff;fontStyle=1;" value="history" vertex="1">
@@ -145,8 +145,8 @@
         <mxCell id="nNG1pPJge_Qlkmqj8c3x-40" parent="nNG1pPJge_Qlkmqj8c3x-39" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=13;" value="AwaitingResponse&lt;br&gt;Overdue&lt;br&gt;OnTime&lt;br&gt;Late" vertex="1">
           <mxGeometry height="124" width="237" y="42" as="geometry" />
         </mxCell>
-        <mxCell id="nNG1pPJge_Qlkmqj8c3x-41" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=6;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fontSize=13;" value="&lt;b&gt;Modeling notes&lt;/b&gt;&lt;br&gt;Conceptual design; not implemented C# classes. One role per account; at most one current assignee.&lt;br&gt;Title: 5–100; description: 20–2000; location: 1–200 trimmed characters. Resolution note: ≥20 non-whitespace characters.&lt;br&gt;Initial Open/Medium: creation + 12h. Low 24h; High 4h; Critical 30min (elapsed UTC).&lt;br&gt;Actual pre-response reprioritization recalculates from creation; after first response freeze deadline/outcome.&lt;br&gt;Reopen: 0–72 elapsed hours inclusive.&lt;br&gt;History records creation and significant changes atomically; ordinary operations cannot edit history.&lt;br&gt;Overdue, response outcome and reopening deadline are derived. Enum usage is expressed by types.&lt;br&gt;Assignees may become inactive; applicable operations check eligibility. See CIHD-DOC-013, Sections 13–17." vertex="1">
-          <mxGeometry height="187" width="773" x="878.9779116465866" y="2089.4538152610444" as="geometry" />
+        <mxCell id="nNG1pPJge_Qlkmqj8c3x-41" parent="WIyWlLk6GJQsqaUBKTNV-1" style="fontFamily=Arial;fontColor=#1e293b;html=1;whiteSpace=wrap;rounded=1;arcSize=6;fillColor=#f8fafc;strokeColor=#a5b4c5;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fontSize=13;" value="&lt;b&gt;Modeling notes&lt;/b&gt;&lt;br&gt;Conceptual design; not implemented C# classes. One role per account; at most one current assignee.&lt;br&gt;Title: 5–100; description: 20–2000; location: 1–200 trimmed characters. Resolution note: ≥20 non-whitespace characters.&lt;br&gt;Initial Open/Medium: creation + 12h. Low 24h; High 4h; Critical 30min (elapsed UTC).&lt;br&gt;Actual pre-response reprioritization recalculates from creation; after first response freeze deadline/outcome.&lt;br&gt;Reopen: 0–72 elapsed hours inclusive.&lt;br&gt;History records creation and significant changes atomically; ordinary operations cannot edit history.&lt;br&gt;Overdue, response outcome and reopening deadline are derived. Enum usage is expressed by types.&lt;br&gt;Assignees may become inactive; applicable operations check eligibility. See CIHD-DOC-013, Sections 13–17.&lt;br&gt;Auto-close only Resolved with elapsed time &amp;gt;72h since latest resolution; preserve unrelated data.&lt;br&gt;System audit: actor absent only for AutoCloseTicket; otherwise one user actor." vertex="1">
+          <mxGeometry height="230" width="773" x="878.9779116465866" y="2089.4538152610444" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
