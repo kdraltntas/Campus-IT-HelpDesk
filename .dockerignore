@@ -1,0 +1,22 @@
+# Build from the exported tracked source, not from local secrets or evidence.
+**
+!global.json
+!Directory.Build.props
+!src/
+!src/**
+**/bin/
+**/obj/
+**/TestResults/
+**/.env
+**/.env.*
+**/secrets.json
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+**/*.log

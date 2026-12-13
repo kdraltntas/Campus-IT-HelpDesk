@@ -1,0 +1,26 @@
+services:
+  web:
+    image: campus-it-help-desk:${CIHD_IMAGE_TAG:?Set CIHD_IMAGE_TAG}
+    build:
+      context: .
+      args:
+        CIHD_SOURCE_REVISION: ${CIHD_SOURCE_REVISION:?Set exact source revision}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: https://+:8443
+      ASPNETCORE_HTTP_PORTS: ""
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/localhost.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CIHD_CERT_PASSWORD:?Set certificate password locally}
+      ConnectionStrings__CampusITHelpDesk: Data Source=/app/data/campus-it-help-desk.db
+    ports:
+      - "127.0.0.1:${CIHD_HTTPS_PORT:-7443}:8443"
+    volumes:
+      - data:/app/data
+      - type: bind
+        source: ${CIHD_CERT_FILE:?Set absolute certificate file path}
+        target: /https/localhost.pfx
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  data:
