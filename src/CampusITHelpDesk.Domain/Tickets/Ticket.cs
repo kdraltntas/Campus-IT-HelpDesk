@@ -366,6 +366,14 @@ public sealed class Ticket
         return new[] { entry };
     }
 
+    public static bool CanAutoClose(TicketStatus status, DateTimeOffset? latestResolvedAt, DateTimeOffset now) =>
+        false;
+
+    public IReadOnlyList<TicketHistoryEntry> AutoClose(DateTimeOffset closedAt)
+    {
+        throw new InvalidOperationException("Automatic closure is not implemented.");
+    }
+
     public static bool CanReopen(TicketStatus status, Guid requesterId, Guid actorId) =>
         status == TicketStatus.Resolved && actorId != Guid.Empty && requesterId == actorId;
 

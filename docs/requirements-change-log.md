@@ -19,8 +19,8 @@ This register records controlled changes to the approved initial academic MVP ba
 | Increment / priority | INC-05 / Must Have (High) |
 | Estimated effort | 5 story points (planning estimate) |
 | Planned dates | Not separately allocated; existing planned dates unchanged |
-| Implementation status | In Progress — domain, authorization, application, persistence and Web changes implemented; final regression and UML verification pending |
-| Verification status | Local Release regression 747/747 passed across applicable reports; rendered UML checked; PR/main CI and closure pending |
+| Implementation status | Completed — CIHD-48 Done; PR #26 merged |
+| Verification status | Completed — applicable pre-integration, PR CI, main CI and local post-merge regression 747/747; rendered UML author-verified |
 
 ### Previous requirement and rationale
 
@@ -97,3 +97,47 @@ TDD-CR-01-A covers revised SLA behavior; TDD-CR-01-B covers controlled technicia
 ### Rendered UML verification
 
 - UML-01, UML-02 and UML-05: editable and rendered SVG pairs updated; XML and visible label checks passed. The project author confirmed visual inspection and local diff review before integration (author-attested self-verification, not independent review). UML-03/04 unchanged. No executable changes or additional test runs for export-only synchronization.
+
+### CR-01 closure
+
+PR [#26](https://github.com/kdraltntas/Campus-IT-HelpDesk/pull/26) merged at `6fe0b9abfa1d93883a4e1f64ef747370f976ae6d`; CIHD-48 Done. Required [PR CI #50](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49128252055) and [main CI #51](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49128636453) each passed 747/747. Author-reported local post-merge 747/747, clean synchronized main, both feature branches removed; review and checklists recorded in PR. Historical pending statements above remain checkpoints. Project-wide coverage and release verification remain separate.
+
+## CR-02 — Automatic Closure of Unconfirmed Resolved Tickets
+
+| Attribute | Value |
+|---|---|
+| Request ID | CR-02 |
+| Candidate | CHG-CAND-02; DEF-06 |
+| Requester | Project author, based on simulated-client feedback |
+| Request source | IQ-04, FB-09, IRF-07 |
+| Formal request and author confirmation recorded | 2026-12-13; original stakeholder request and actual stakeholder decision dates not established |
+| Decision | Accepted for academic implementation |
+| Approval evidence | Project author explicitly accepts the detailed CR-02 policy and reports approval by Görkem Öcal, designated Simulated Client Representative. Author-attested, not independently authenticated or signed. |
+| Baseline | CIHD-RB-01 + CR-01; `6fe0b9abfa1d93883a4e1f64ef747370f976ae6d` |
+| Work item | [CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49) |
+| Increment / priority | INC-05 / Must Have (High); previous candidate Could Have |
+| Estimated effort | 5 story points (planning estimate) |
+| Planned dates | Not separately allocated; existing planned dates unchanged |
+| Implementation status | In Progress — test-first preparation |
+| Verification status | RED checkpoint; implementation and regression pending |
+
+### Previous requirement and rationale
+
+BR-09 and SR-13 require requester confirmation; AC-SR-13-06 excludes automatic closure. Unconfirmed Resolved tickets may accumulate indefinitely. CR-02 adds system-initiated closure without shortening the inclusive reopening window. The feedback estimate about user behavior is not treated as measured evidence.
+
+### Approved change specification
+
+- Automatic closure is restricted to Resolved tickets with a valid latest resolution timestamp, strictly more than 72 elapsed hours after that timestamp (UTC). Missing/future timestamps and all other states are ineligible. Exactly 72 hours remains eligible for reopening if existing guards hold; each new resolution starts a new window.
+- Manual closure and reopening authorization remain unchanged. Account inactivity or role ineligibility does not block automatic closure. Closed remains terminal. No new operational role, login, HTTP mutation route or status.
+- Preserve ownership, assignment, creation, classification, first response, CR-01 SLA, resolution information and history. Set ClosedAtUtc to the actual successful operation time, renew Version once; exactly one AutoCloseTicket audit entry with null ActorId (System), UTC timestamp, Resolved/Closed old/new values. Ordinary user operations retain a valid user actor and FK. Enforce the system-only null actor invariant in domain and database.
+- Use a scoped internal service, injected TimeProvider and BackgroundService: immediate startup after DB initialization, 60-second default interval, fresh scope per execution, persisted candidates re-evaluated after restart. Do not backdate closure or guarantee execution while stopped. Filter by status in SQLite; evaluate elapsed time in application and revalidate current persisted revision, status and latest resolution in the write transaction. Atomic ticket/history persistence; stale/conflicting operations rejected, failures rolled back and retried on a subsequent execution, duplicate processing idempotent.
+- Versioned migration makes audit actor nullable with an operation-specific constraint and preserves existing data and foreign key integrity. No notifications, external dependencies or changes to CR-01 policy.
+
+### Impact and verification plan
+
+UR-03/06/07/08; SR-10/13/18 revised; SR-02/05/14/19/20/23 regression; BR-07/09/11 revised; BR-12/16/17/18/21 retained; NFR-02/03/05/06 thresholds unchanged. AC-CR-02-01–16 in CIHD-49 cover strict boundary, state/timestamp rejection, audit and data preservation, manual operations, latest resolution, concurrency, rollback, idempotence, restart, internal authorization, authorized presentation and migration preservation. Explicitly supersede AC-SR-13-06 and incompatible initial-baseline statements; retain prior evidence. Update DOC-004/005/007/013/014/015, README and affected editable/rendered UML-01/02/05; inspect UML-04. Regression AT-01–05. Dependencies CIHD-32/33/48 Done. Risks: migration, SQLite timing, competing commands, worker test isolation and restart handling. TDD-CR-02 covers domain rules first; integration tests cover real SQLite, service, worker, migration and HTTP read behavior.
+
+### TDD-CR-02 RED
+
+- Starting revision: `6fe0b9abfa1d93883a4e1f64ef747370f976ae6d`. Added fail-closed compile-time domain contracts only; no operational automatic closure enabled.
+- Focused Release compilation passed; 18 cases, 6 expected assertion failures and 12 passes. Failures demonstrate missing strict-expiry eligibility, valid automatic closure, subsequent resolution and repeat-closure behavior. Passing denial cases alone do not establish implemented guards. Local TRX: `TestResults/CIHD-49/Red/cihd-49-auto-closure-red.trx`. GREEN and cross-layer verification pending.
