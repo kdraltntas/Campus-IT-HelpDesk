@@ -4,6 +4,7 @@ using CampusITHelpDesk.Domain.Identity;
 using CampusITHelpDesk.Infrastructure.Identity;
 using CampusITHelpDesk.Infrastructure.Persistence;
 using CampusITHelpDesk.Web.Identity;
+using CampusITHelpDesk.Web.Tickets;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
@@ -105,6 +106,9 @@ builder.Services.AddScoped<TicketAssignmentService>();
 builder.Services.AddScoped<TicketReassignmentService>();
 builder.Services.AddScoped<ITicketLifecycleStore, TicketLifecycleStore>();
 builder.Services.AddScoped<TicketLifecycleService>();
+builder.Services.AddScoped<ITicketAutoClosureStore, TicketAutoClosureStore>();
+builder.Services.AddScoped<TicketAutoClosureService>();
+builder.Services.AddHostedService<TicketAutoClosureBackgroundService>();
 
 builder.Services.AddOperationalAuthorization();
 

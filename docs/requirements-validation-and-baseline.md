@@ -1,6 +1,23 @@
 # Campus IT Help Desk
 ## Requirements Validation, Traceability and Baseline
 
+## Controlled change overlay — CR-02
+
+**Effective approved requirements:** CIHD-RB-01 + CR-01 + [CR-02 — Automatic Closure of Unconfirmed Resolved Tickets](requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets) ([CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49)). This later delta takes precedence over incompatible initial-baseline and CR-01 statements excluding automatic closure. Earlier versions, approvals, planned dates and evidence remain historical; all unaffected rules (including the CR-01 SLA policy) remain effective. Implementation and verification status are tracked separately in the change log.
+
+CHG-CAND-02 is accepted as CR-02 for academic implementation based on the project author's explicit acceptance of the detailed policy and attestation of simulated-client approval recorded 2026-12-13. Actual stakeholder decision date and independently authenticated approval are not supplied. CIHD-RB-01 and CR-01 approval records are not rewritten.
+
+| Revised traceability | CR-02 verification route |
+|---|---|
+| UR-06/07; SR-10/13/14; BR-07/09/16; TR-05/06/07 | AC-CR-02-01–05/08/09; TicketAutoClosureTests, TicketAutoClosurePersistenceTests, TicketClosureTests, TicketReopeningTests, AT-02/03. Supersede AC-SR-13-06; retain historical criterion/evidence. |
+| SR-18/19; BR-11/12/17/18 | AC-CR-02-06/07/10–12/16; TicketAutoClosureTests, TicketAutoClosurePersistenceTests, DatabaseMigrationTests; audit constraint, migration preservation, rollback and competing revisions. |
+| UR-03/08; SR-02/05/20/23; BR-21 | AC-CR-02-13–15; TicketClosureEndpointTests.AutomaticClosureWorker_*; controlled timer, restart, retry, absent mutation route, authorized details/dashboard; AT-04/05 regression. |
+| NFR-02/03/05/06 | Existing thresholds remain effective; migration, concurrency, authorization and hosted recovery evidence contributes to verification but does not establish release-wide NFR compliance. |
+
+This extends the baseline RTM without retroactively changing original validation findings. All AT-01–05 remain required regressions. Change-log and PR evidence identify actual revisions, results and approval provenance; final coverage and independent verification remain separate.
+
+---
+
 ## Controlled change overlay — CR-01
 
 **Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.

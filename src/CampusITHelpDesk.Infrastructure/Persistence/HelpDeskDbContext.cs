@@ -104,6 +104,12 @@ public sealed class HelpDeskDbContext(
 
         history.HasKey(x => x.Id);
 
+        history.ToTable("TicketHistoryEntries", table => table.HasCheckConstraint(
+            "CK_TicketHistoryEntries_Actor",
+            "(OperationType = 'AutoCloseTicket' AND ActorId IS NULL) OR " +
+            "(OperationType <> 'AutoCloseTicket' AND ActorId IS NOT NULL AND " +
+            "lower(ActorId) <> '00000000-0000-0000-0000-000000000000')"));
+
         history.Property(x => x.OperationType)
             .IsRequired();
 

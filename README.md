@@ -6,7 +6,7 @@ A web-based IT help desk and service request management application developed as
 
 Campus IT Help Desk aims to centralize technical support requests within a university environment.
 
-The application provides a structured workflow for ticket creation, classification, prioritization, technician assignment, technical resolution, requester confirmation, and initial response deadline monitoring.
+The application provides a structured workflow for ticket creation, classification, prioritization, technician assignment, technical resolution, requester confirmation, automatic closure after the reopening period, and initial response deadline monitoring.
 
 ## Project Information
 
@@ -54,7 +54,7 @@ The following capabilities are planned for the initial Minimum Viable Product:
 
 Open → Assigned → In Progress → Resolved → Closed
 
-An eligible Resolved ticket may return to In Progress through an authorized reopening operation.
+An eligible Resolved ticket may return to In Progress through an authorized reopening operation. The internal scheduler closes unconfirmed Resolved tickets strictly after 72 elapsed hours from the latest resolution when scheduling is enabled; requester confirmation remains available until closure.
 
 Overdue information is represented independently of ticket lifecycle status.
 
@@ -658,7 +658,7 @@ Successful confirmation changes the status to Closed, records the UTC closure
 timestamp and renews the record version. Resolution information, original
 response deadline, initial response and assignment are preserved. Closure
 has no 72-hour limit or active-assignee prerequisite; those restrictions are
-not closure rules. Automatic closure is outside the approved baseline.
+not manual closure rules. The initial baseline excluded automatic closure; approved CR-02 adds the internal scheduled alternative described below.
 
 The CloseTicket history entry records the requester, UTC time and Resolved to
 Closed transition atomically with the ticket. Invalid, unauthorized or stale
@@ -670,6 +670,18 @@ and competing close/reopen verification.
 Traceability: UR-07; SR-10/13/18/19/23; BR-07/09/11/12;
 AC-US-10-01 through AC-US-10-07; UC06 / TR-05; supplemental closure TDD.
 AT-03 is exercised by the US-11 automated HTTP acceptance test.
+
+## Automatic Closure of Unconfirmed Resolved Tickets (CR-02 / CIHD-49)
+
+The internal hosted service automatically closes persisted Resolved tickets only when more than 72 elapsed hours have passed since their latest resolution. Exactly 72 hours remains within the reopening period, subject to existing authorization and eligibility checks. A subsequent resolution starts a new window. Missing/future timestamps and other states are excluded. Account inactivity does not prevent system closure. Requester confirmation and CR-01 SLA behavior remain unchanged.
+
+The service runs immediately after database initialization and then on a 60-second timer using TimeProvider. It is enabled by default; `AutomaticClosure__Enabled=false` disables scheduling for controlled maintenance or isolated tests. When enabled again, a restarted host re-evaluates persisted eligible tickets. Closure is not guaranteed at the instant of expiry or while the application is stopped. Failed attempts roll back and may retry on a later sweep.
+
+The serializable write transaction verifies the current persisted revision, state and resolution time. A successful command sets Closed and the actual UTC closure time, renews the version once and records exactly one `AutoCloseTicket` history entry (System, null actor). Other data and previous history are preserved. Manual operations retain a user actor; no system login, operational role or public mutation route is introduced. Authorized details identify System; the dashboard reflects persisted status.
+
+**Database upgrade:** the `AllowSystemAuditActor` migration makes only the history actor nullable, with a constraint limiting null actors to `AutoCloseTicket` and retaining the user and ticket foreign keys. Before upgrading a persistent database, stop all application instances and create and verify a consistent pre-upgrade backup (including any SQLite sidecar data as applicable). Startup applies pending migrations. Direct downgrade of this migration is intentionally unsupported: the old schema cannot represent System audit entries. To roll back, stop the application, restore the verified pre-upgrade backup and matching previous application version; subsequent changes made after that backup are not retained. Never apply test or recovery commands to the live database. See [CR-02](docs/requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets).
+
+Traceability: UR-03/06/07/08; SR-10/13/18/19/23; BR-07/09/11/12/16; TR-07; AC-CR-02-01–16. Domain TDD, real SQLite persistence/migration and controlled hosted worker integration tests support this change.
 
 ## Reopen Eligible Resolved Tickets (US-11 / CIHD-33)
 

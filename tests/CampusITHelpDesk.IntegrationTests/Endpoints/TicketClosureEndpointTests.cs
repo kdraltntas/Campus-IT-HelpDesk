@@ -37,6 +37,7 @@ public sealed class TicketClosureEndpointTests
     {
         var configuration = new Dictionary<string, string?>
         {
+            ["AutomaticClosure:Enabled"] = "false",
             ["ConnectionStrings:CampusITHelpDesk"] =
                 $"Data Source={databasePath};Pooling=False"
         };
@@ -707,6 +708,191 @@ public sealed class TicketClosureEndpointTests
         Assert.Contains(targetNote, finalDetails);
 
         Assert.Equal(before, await SnapshotAsync());
+    }
+
+    // The existing fixture disables scheduling explicitly. These cases start the real hosted worker
+    // on the same isolated persisted database, with a manually advanced clock and timer.
+    private sealed class SweepClock(DateTimeOffset initial) : TimeProvider
+    {
+        private long ticks = initial.UtcTicks;
+        private readonly TaskCompletionSource<ManualTimer> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref ticks), TimeSpan.Zero);
+        public void Set(DateTimeOffset value) => Interlocked.Exchange(ref ticks, value.UtcTicks);
+        public Task<ManualTimer> Ready => ready.Task;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            if (dueTime != TimeSpan.FromSeconds(60) || period != TimeSpan.FromSeconds(60))
+                return base.CreateTimer(callback, state, dueTime, period);
+            var timer = new ManualTimer(callback, state);
+            ready.TrySetResult(timer);
+            return timer;
+        }
+
+        public sealed class ManualTimer(TimerCallback callback, object? state) : ITimer
+        {
+            private int disposed;
+            public bool Change(TimeSpan dueTime, TimeSpan period) => Volatile.Read(ref disposed) == 0;
+            public void Fire()
+            {
+                if (Volatile.Read(ref disposed) != 0) throw new ObjectDisposedException(nameof(ManualTimer));
+                callback(state);
+            }
+            public void Dispose() => Interlocked.Exchange(ref disposed, 1);
+            public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+        }
+    }
+
+    private WebApplicationFactory<Program> WorkerHost(SweepClock clock) => factory.WithWebHostBuilder(builder =>
+    {
+        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+            new Dictionary<string, string?> { ["AutomaticClosure:Enabled"] = "true" }));
+        builder.ConfigureServices(services => services.AddSingleton<TimeProvider>(clock));
+    });
+
+    private static async Task<SweepClock.ManualTimer> StartWorkerAsync(WebApplicationFactory<Program> host, SweepClock clock)
+    {
+        _ = host.Services;
+        // Timer creation follows the initial completed sweep. Timeout is only a test synchronization guard.
+        return await clock.Ready.WaitAsync(TimeSpan.FromSeconds(15));
+    }
+
+    private async Task<Ticket> WaitForClosedAsync(Guid id)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        while (true)
+        {
+            var ticket = await ReadTicketAsync(id);
+            if (ticket.Status == TicketStatus.Closed) return ticket;
+            await Task.Delay(25, timeout.Token);
+        }
+    }
+
+    private async Task AssertSystemHistoryAsync(Guid id, DateTimeOffset time)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
+        var entries = await db.TicketHistoryEntries.AsNoTracking().Where(x => x.TicketId == id).ToListAsync();
+        var entry = Assert.Single(entries, x => x.OperationType == "AutoCloseTicket");
+        Assert.Null(entry.ActorId);
+        Assert.Equal(time, entry.TimestampUtc);
+        Assert.Equal("Resolved", entry.PreviousValue);
+        Assert.Equal("Closed", entry.NewValue);
+    }
+
+    [Fact]
+    public async Task AutomaticClosureWorker_ExactBoundaryAndNextTick_ShouldCloseOnlyAfterExpiration()
+    {
+        now = DateTimeOffset.UtcNow.AddHours(-71);
+        var seed = await SeedAsync();
+        var resolved = (await ReadTicketAsync(seed.TicketId)).LatestResolvedAtUtc!.Value;
+        var boundary = resolved.AddHours(72);
+        var clock = new SweepClock(boundary);
+        await using var host = WorkerHost(clock);
+        var before = await SnapshotAsync();
+        var timer = await StartWorkerAsync(host, clock);
+        Assert.Equal(before, await SnapshotAsync());
+        Assert.Equal(TicketStatus.Resolved, (await ReadTicketAsync(seed.TicketId)).Status);
+        var after = boundary.AddTicks(1);
+        clock.Set(after);
+        timer.Fire();
+        var saved = await WaitForClosedAsync(seed.TicketId);
+        Assert.Equal<DateTimeOffset?>(after, saved.ClosedAtUtc);
+        await AssertSystemHistoryAsync(seed.TicketId, after);
+    }
+
+    [Fact]
+    public async Task AutomaticClosureWorker_Restart_ShouldCatchUpAndExposeOnlyAuthorizedReadBehavior()
+    {
+        now = DateTimeOffset.UtcNow.AddHours(-73);
+        var seed = await SeedAsync();
+        var resolved = (await ReadTicketAsync(seed.TicketId)).LatestResolvedAtUtc!.Value;
+        var boundary = resolved.AddHours(72);
+        var firstClock = new SweepClock(boundary);
+        await using (var first = WorkerHost(firstClock))
+        {
+            await StartWorkerAsync(first, firstClock);
+            Assert.Equal(TicketStatus.Resolved, (await ReadTicketAsync(seed.TicketId)).Status);
+        }
+
+        var restartedAt = DateTimeOffset.UtcNow;
+        Assert.True(restartedAt > boundary);
+        var clock = new SweepClock(restartedAt);
+        await using var restarted = WorkerHost(clock);
+        await StartWorkerAsync(restarted, clock);
+        var saved = await WaitForClosedAsync(seed.TicketId);
+        var endpointDataSource = restarted.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>();
+        Assert.DoesNotContain(endpointDataSource.Endpoints.OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>(),
+            endpoint => endpoint.RoutePattern.RawText?.Contains("AutoClose", StringComparison.OrdinalIgnoreCase) == true);
+        Assert.Equal<DateTimeOffset?>(restartedAt, saved.ClosedAtUtc);
+        Assert.NotEqual(seed.Version, saved.Version);
+        await AssertSystemHistoryAsync(seed.TicketId, restartedAt);
+        var before = await SnapshotAsync();
+        var options = new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false, HandleCookies = true
+        };
+        using var requester = restarted.CreateClient(options);
+        using var technician = restarted.CreateClient(options);
+        using var coordinator = restarted.CreateClient(options);
+        using var other = restarted.CreateClient(options);
+        await SignInAsync(requester, "requester");
+        await SignInAsync(technician, "technician");
+        await SignInAsync(coordinator, "coordinator");
+        await SignInAsync(other, "requester-two");
+        foreach (var client in new[] { requester, technician, coordinator })
+        {
+            var html = await GetPageAsync(client, DetailsRoute(seed.TicketId));
+            Assert.Contains("Automatically closed", html);
+            Assert.Contains("<td class=\"text-break\">System</td>", html);
+            Assert.DoesNotContain(CloseRoute(seed.TicketId), html);
+            Assert.DoesNotContain($"/Tickets/Reopen/{seed.TicketId}", html);
+            using var get = await client.GetAsync($"/Tickets/AutoClose/{seed.TicketId}");
+            Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+            using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["ExpectedVersion"] = saved.Version.ToString() });
+            using var post = await client.PostAsync($"/Tickets/AutoClose/{seed.TicketId}", form);
+            // An unmapped or method-rejected POST must not reach a mutation command.
+            Assert.Contains(post.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
+        }
+        using var denied = await other.GetAsync(DetailsRoute(seed.TicketId));
+        Assert.Equal(HttpStatusCode.NotFound, denied.StatusCode);
+        var dashboard = await GetPageAsync(coordinator, "/Operations/Dashboard");
+        Assert.Contains("id=\"status-Closed\" class=\"text-end\">1</td>", dashboard);
+        Assert.Contains("id=\"status-Resolved\" class=\"text-end\">0</td>", dashboard);
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task AutomaticClosureWorker_FailedAudit_ShouldRetryOnNextTick()
+    {
+        now = DateTimeOffset.UtcNow.AddHours(-73);
+        var seed = await SeedAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE TRIGGER fail_worker_history BEFORE INSERT ON TicketHistoryEntries
+                WHEN NEW.OperationType = 'AutoCloseTicket'
+                BEGIN SELECT RAISE(ABORT, 'Synthetic worker audit failure'); END;
+                """);
+        }
+        var before = await SnapshotAsync();
+        var clock = new SweepClock(DateTimeOffset.UtcNow);
+        await using var host = WorkerHost(clock);
+        var timer = await StartWorkerAsync(host, clock);
+        Assert.Equal(before, await SnapshotAsync());
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
+            await db.Database.ExecuteSqlRawAsync("DROP TRIGGER fail_worker_history;");
+        }
+        var retryAt = clock.GetUtcNow().AddSeconds(60);
+        clock.Set(retryAt);
+        timer.Fire();
+        var saved = await WaitForClosedAsync(seed.TicketId);
+        Assert.Equal<DateTimeOffset?>(retryAt, saved.ClosedAtUtc);
+        await AssertSystemHistoryAsync(seed.TicketId, retryAt);
     }
 
     public void Dispose()

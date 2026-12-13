@@ -97,6 +97,15 @@
                 </dd>
             </dl>
 
+            @if (ticket.Status == CampusITHelpDesk.Domain.Tickets.TicketStatus.Resolved)
+            {
+                <p class="text-secondary small">Unconfirmed resolved tickets are automatically closed after the 72-hour reopening period expires. Reopening at exactly 72 hours remains possible when all conditions are met.</p>
+            }
+            @if (details.History.Any(entry => entry.OperationType == "AutoCloseTicket"))
+            {
+                <p class="text-secondary small">This ticket was automatically closed after the reopening period expired.</p>
+            }
+
             <h3 class="h6">Resolution note</h3>
             @if (string.IsNullOrWhiteSpace(details.ResolutionNote))
             {
@@ -148,7 +157,7 @@
                                             Entry ID: @entry.Id
                                         </div>
                                     </td>
-                                    <td class="text-break">@entry.ActorId</td>
+                                    <td class="text-break">@(entry.ActorId?.ToString() ?? "System")</td>
                                     <td class="text-break">
                                         @(entry.PreviousValue ?? "Not applicable")
                                     </td>

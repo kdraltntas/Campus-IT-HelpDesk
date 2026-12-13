@@ -1,6 +1,25 @@
 # Campus IT Help Desk
 ## Requirements Prioritization and Initial Product Backlog
 
+## Controlled change overlay — CR-02
+
+**Effective approved requirements:** CIHD-RB-01 + CR-01 + [CR-02 — Automatic Closure of Unconfirmed Resolved Tickets](requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets) ([CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49)). This later delta takes precedence over incompatible initial-baseline and CR-01 statements excluding automatic closure. Earlier versions, approvals, planned dates and evidence remain historical; all unaffected rules (including the CR-01 SLA policy) remain effective. Implementation and verification status are tracked separately in the change log.
+
+| Post-baseline work item | Value |
+|---|---|
+| Change | CR-02 / CHG-CAND-02 / DEF-06 |
+| Story | CIHD-49 — Implement Automatic Closure of Unconfirmed Resolved Tickets |
+| Parent / increment | CIHD-20 / INC-05 |
+| Priority | Must Have (High); originally Could Have |
+| Estimated effort | 5 story points (planning estimate) |
+| Dependencies | CIHD-32, CIHD-33, CIHD-48 completed |
+| Acceptance criteria | AC-CR-02-01–16; see change log and CIHD-49 |
+| Planned dates | No separate allocation; existing planned dates unchanged |
+
+US-10 manual closure and US-11 reopening retain their authorization and lifecycle criteria; initial no-automatic-closure expectations apply only to the historical baseline. CR-02 adds an internal closure path, migration and worker verification. Original story completion records and acceptance evidence are preserved; CIHD-49 is the distinct authorized change item under Section 22. No new stories or schedule changes are inferred.
+
+---
+
 ## Controlled change overlay — CR-01
 
 **Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.

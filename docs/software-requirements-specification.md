@@ -1,6 +1,22 @@
 # Campus IT Help Desk
 ## Software Requirements Specification (SRS)
 
+## Controlled change overlay — CR-02
+
+**Effective approved requirements:** CIHD-RB-01 + CR-01 + [CR-02 — Automatic Closure of Unconfirmed Resolved Tickets](requirements-change-log.md#cr-02--automatic-closure-of-unconfirmed-resolved-tickets) ([CIHD-49](https://kadiraltintas.atlassian.net/browse/CIHD-49)). This later delta takes precedence over incompatible initial-baseline and CR-01 statements excluding automatic closure. Earlier versions, approvals, planned dates and evidence remain historical; all unaffected rules (including the CR-01 SLA policy) remain effective. Implementation and verification status are tracked separately in the change log.
+
+**Post-baseline SRS revision: CIHD-DOC-013 v1.1 + CR-01 + CR-02.** Apply this normative change and DOC-004/005/007 overlays to incompatible baseline statements, including SR-10/13/18, BR-07/09/11, RAS-07, authorization, lifecycle, audit, verification and deferred-scope descriptions.
+
+| Effective requirement | Change and verification |
+|---|---|
+| SR-10/13/14; BR-07/09/16 | Manual TR-05 and TR-06 unchanged; TR-07 (internal automatic closure) permits Resolved to Closed strictly beyond latest resolution +72h elapsed UTC. Other states/missing/future timestamps excluded. At equality reopening remains eligible subject to existing guards. Subsequent resolution resets the period. AC-CR-02-01–05/08/09. |
+| SR-18/19; BR-11/12 | Actual UTC closure timestamp, one version renewal, one AutoCloseTicket history entry with null ActorId (System) and Resolved/Closed values. Preserve all unrelated data and prior history. Versioned migration preserves existing records and FK, enforces actor/operation constraint; transactional revalidation, rollback and idempotence. AC-CR-02-06/07/10–12/16. |
+| SR-02/05/20/23 | Trusted scoped service/store, hosted worker with injected clock; no user-facing automatic-close route or role. First sweep after initialization, default enabled, 60-second timer, subsequent-sweep retry and restart catch-up. Authorized details and persisted dashboard state; reads never trigger mutation. AC-CR-02-13–15. |
+
+AC-SR-13-06 is explicitly replaced by the strict-expiry internal closure criterion; AC-SR-18-02 includes System attribution. Existing manual closure/reopening AC remain required. AT-01–05, controlled-clock domain cases, SQLite migration/atomicity/concurrency and hosted worker/HTTP tests verify the change. The scheduler is not a hard real-time deadline; no execution while stopped is promised. CR-01 SLA and NFR thresholds are unchanged. Rollback to the old schema requires a verified pre-upgrade backup, since the old model cannot represent system audit rows. See current UML-01/02/05 and unchanged UML-03/04. No independent verification or deployment claim is implied.
+
+---
+
 ## Controlled change overlay — CR-01
 
 **Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.

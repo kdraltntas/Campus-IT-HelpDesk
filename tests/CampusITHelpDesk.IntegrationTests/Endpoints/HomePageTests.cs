@@ -22,6 +22,7 @@ public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>, IDis
                 config.AddInMemoryCollection(
                     new Dictionary<string, string?>
                     {
+                        ["AutomaticClosure:Enabled"] = "false",
                         ["ConnectionStrings:CampusITHelpDesk"] =
                             $"Data Source={_databasePath};Pooling=False"
                     });

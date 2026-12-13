@@ -37,6 +37,7 @@ public sealed class TicketResolutionEndpointTests
     {
         var configuration = new Dictionary<string, string?>
         {
+            ["AutomaticClosure:Enabled"] = "false",
             ["ConnectionStrings:CampusITHelpDesk"] =
                 $"Data Source={databasePath};Pooling=False"
         };

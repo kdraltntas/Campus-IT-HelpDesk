@@ -22,7 +22,7 @@ public sealed record TicketListItem(
 
 public sealed record TicketHistoryItem(
     Guid Id,
-    Guid ActorId,
+    Guid? ActorId,
     string OperationType,
     DateTimeOffset TimestampUtc,
     string? PreviousValue,
