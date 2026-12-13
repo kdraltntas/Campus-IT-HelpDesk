@@ -98,7 +98,8 @@ public static class TicketAuthorization
                 isCoordinator,
 
             TicketOperation.StartWork or
-            TicketOperation.ResolveTicket =>
+            TicketOperation.ResolveTicket or
+            TicketOperation.EscalatePriority =>
                 isAssignedTechnician,
 
             TicketOperation.CloseTicket or

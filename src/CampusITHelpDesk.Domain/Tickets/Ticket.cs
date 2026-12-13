@@ -190,7 +190,26 @@ public sealed class Ticket
         TicketPriority priority,
         DateTimeOffset changedAt)
     {
-        throw new InvalidOperationException("Priority escalation is not implemented.");
+        if (!Enum.IsDefined(priority))
+        {
+            throw new ArgumentOutOfRangeException(nameof(priority));
+        }
+
+        if (!IsEligibleTechnician(technician) ||
+            TechnicianId != technician!.Id ||
+            Status is not (TicketStatus.Assigned or TicketStatus.InProgress))
+        {
+            throw new InvalidOperationException(
+                "Only the assigned active technician can escalate an Assigned or In Progress ticket.");
+        }
+
+        if ((int)priority <= (int)Priority)
+        {
+            throw new InvalidOperationException(
+                "Priority escalation requires a strictly higher priority.");
+        }
+
+        return ChangeClassification(Category, priority, technician.Id, changedAt);
     }
 
     public static bool CanAssignTechnician(
