@@ -1153,3 +1153,7 @@ Authentication is implemented and locally verified. Full MVP functionality and f
 This repository is maintained for an academic Software Engineering semester project.
 
 Development activities, verification results, and project evidence shall reflect actual completed work.
+
+## Core Business Logic Coverage Verification (NFR-05)
+
+At main revision 931556394af885bbf49992956a02eaee95080c15, CI #53 yielded 783/783 passing tests and 390/395 (98.73%) combined Domain line coverage. The wider Domain + Application scope achieved 1039/1059 (98.11%). The approved minimum is 80%. See [scope, evidence, and reproduction](docs/testing-infrastructure.md#final-core-business-logic-coverage--cihd-41--nvt-05). Coverage is structural evidence, not a release-readiness claim.

@@ -1030,3 +1030,67 @@ Proposed testing conventions remain subject to subsequent review and refinement.
 - ASP.NET Core Integration Testing: https://learn.microsoft.com/aspnet/core/test/integration-tests
 - Coverlet Documentation: https://github.com/coverlet-coverage/coverlet
 - Campus IT Help Desk Repository: https://github.com/kdraltntas/Campus-IT-HelpDesk
+
+## Final Core Business Logic Coverage — CIHD-41 / NVT-05
+
+This verification extends the historical infrastructure baseline above; it does not revise the approved NFR-05 threshold. Measurement source: main revision `931556394af885bbf49992956a02eaee95080c15`, [CI run #53](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49135660533), [artifact 16684793285](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49135660533/artifacts/16684793285). The original ZIP was retrieved and inspected, its SHA-256 matches the GitHub artifact digest (`f7538608156106c490e2a1c740d76570e46134c044780cc2910810080f292493`), and the two TRX counters confirm 288/288 unit and 495/495 integration tests. Four physical XML reports represent two distinct byte-identical-per-suite reports. Retain the original archive outside tracked source before expiration. No new product test execution is claimed for this archive analysis.
+
+### Scope and method
+
+Primary scope: all measurable source lines in `CampusITHelpDesk.Domain` (Identity and Tickets namespaces). This includes all creation validation, supported values, technician eligibility, lifecycle and resolution guards, manual and automatic closure, reopening, CR-01 SLA and response outcome behavior, and domain history invariants. Supplemental wider scope includes **all** measurable `CampusITHelpDesk.Application` lines (Authorization, Identity and Tickets), including the service and dashboard behavior. No class or method in either assembly is selectively removed based on coverage. Non-executable declarations and lines without compiler sequence points contribute no measurable denominator. Infrastructure/persistence/migrations and Web/presentation/startup are outside this core metric, not exempt from integration/security/reliability verification; generated and test code are not counted as core business logic. The existing broad `coverlet.runsettings` collection is unchanged.
+
+Deduplicate report bytes by SHA-256 within each suite; use unique `(assembly, filename, source line)` keys from class-level Cobertura lines, count a line once if either suite has hits > 0. The Domain/Application line sets agree exactly between the two reports; per-report unique-line totals reconcile with XML totals. Combined coverage is the union, not the arithmetic mean of suite percentages or the sum of duplicated lines. Branch coverage is not aggregated here; line coverage is the normative threshold.
+
+| Scope | Covered | Measurable | Line coverage |
+|---|---:|---:|---:|
+| Domain — unit only | 389 | 395 | 98.48% |
+| Domain — integration only | 344 | 395 | 87.09% |
+| Domain — combined | 390 | 395 | **98.73%** |
+| Application — combined | 649 | 664 | 97.74% |
+| Domain + Application — combined | 1039 | 1059 | **98.11%** |
+
+Primary scope exceeds 80% by 18.73 percentage points; the wider scope also exceeds the threshold. The measured executable source-file inventory is below. Names are relative to `src/`; remaining source declarations must be checked for absence of measurable behavior, not silently excluded. All numbers refer to the exact CI revision above.
+
+| File | Covered / measurable |
+|---|---:|
+| `CampusITHelpDesk.Application/Authorization/TicketAuthorization.cs` | 55/55 |
+| `CampusITHelpDesk.Application/Identity/LocalSession.cs` | 6/6 |
+| `CampusITHelpDesk.Application/Tickets/ITicketAssignmentStore.cs` | 4/4 |
+| `CampusITHelpDesk.Application/Tickets/ITicketAutoClosureStore.cs` | 1/1 |
+| `CampusITHelpDesk.Application/Tickets/ITicketReadStore.cs` | 30/30 |
+| `CampusITHelpDesk.Application/Tickets/OperationalDashboardService.cs` | 21/21 |
+| `CampusITHelpDesk.Application/Tickets/OperationalTicketMonitoring.cs` | 41/41 |
+| `CampusITHelpDesk.Application/Tickets/OperationalTicketStatistics.cs` | 21/21 |
+| `CampusITHelpDesk.Application/Tickets/TicketAssignmentService.cs` | 64/65 |
+| `CampusITHelpDesk.Application/Tickets/TicketAutoClosureService.cs` | 17/20 |
+| `CampusITHelpDesk.Application/Tickets/TicketClassificationService.cs` | 85/88 |
+| `CampusITHelpDesk.Application/Tickets/TicketCreationService.cs` | 22/24 |
+| `CampusITHelpDesk.Application/Tickets/TicketLifecycleService.cs` | 146/148 |
+| `CampusITHelpDesk.Application/Tickets/TicketReassignmentService.cs` | 91/92 |
+| `CampusITHelpDesk.Application/Tickets/TicketTrackingService.cs` | 45/48 |
+| `CampusITHelpDesk.Domain/Identity/OperationalRoles.cs` | 1/1 |
+| `CampusITHelpDesk.Domain/Identity/UserAccount.cs` | 9/9 |
+| `CampusITHelpDesk.Domain/Tickets/Ticket.cs` | 255/259 |
+| `CampusITHelpDesk.Domain/Tickets/TicketCreationInput.cs` | 6/6 |
+| `CampusITHelpDesk.Domain/Tickets/TicketHistoryEntry.cs` | 76/77 |
+| `CampusITHelpDesk.Domain/Tickets/TicketInputValidator.cs` | 36/36 |
+| `CampusITHelpDesk.Domain/Tickets/TicketResponseEvaluator.cs` | 7/7 |
+
+### Behavioral and architecture assessment
+
+The five uncovered Domain lines are in `Ticket.cs` (94, 126–128: unsupported SLA priority and empty classification actor defensive guards) and `TicketHistoryEntry.cs` (136: invalid audit actor invariant exception). They remain in the denominator. Do not interpret coverage as proof that every guard is tested; existing application authorization, database constraint and invalid-input tests are complementary evidence. The broader Application scope has 15 uncovered lines, including outcome/failure/defensive paths; see the generated per-file report. No coverage-only assertions or exclusions are added. Evaluate any material behavioral gaps through normal defect handling, rather than chasing 100%.
+
+Domain has no project references; Application references Domain only. Existing `ArchitectureTests` assert compiled dependency direction and passed in the unit suite. Deadline/reopening/automatic closure accept explicit UTC instants, with injected TimeProvider in the application and fixed/controlled-clock tests. DOC-004 Section 18.2 maps all BR-01–22 to verification candidates; CR-01/02 overlays preserve identifiers and supersede incompatible baseline expectations. Mapping existence is not proof that every individual planned TV was executed. Representative TDD revisions remain in Git: CIHD-25 (2d8898a/89b5ec3/bee77ee), CIHD-28 (2cd48f4/d137c3e/0aa516a), CIHD-30 (05d1652/5e45a4f), CIHD-31 (4c77736/7751569), CIHD-33 (04de0da/9580eac), CIHD-34 (historical 8b76356/422d09b consolidated in afcb833), CIHD-48 and CIHD-49 (a186f21/a4afadf). Preserve original reports and documented refactor decisions; no new product-specific TDD cycle is claimed for verification tooling.
+
+### Reproduction
+
+From the repository root, after downloading a successful exact-revision CI artifact ZIP:
+
+```powershell
+$result = & .\scripts\Measure-CoreCoverage.ps1 -ArchivePath 'path-to-test-and-coverage-results.zip'
+$result | ConvertTo-Json -Depth 8
+```
+
+Use the existing Release restore/build and separate unit/integration coverage commands in `.github/workflows/ci.yml` to generate a fresh comparable report when source changes. For a local archive use the same top-level `UnitTests/` and `IntegrationTests/` directories, each containing its TRX and coverage reports. Never combine unrelated revisions, configurations or instrumentations. The helper validates report uniqueness, same core line sets, positive denominators, TRX pass counts and actual line identities. It does not itself establish artifact provenance or independently prove a source file without sequence points is declaration-only. The exact archive hash and revision are recorded above. No coverage threshold enforcement in CI is asserted; required CI collects and verifies report presence as before.
+
+AC-NFR-05-01 and -02 supported by the measured archive; -03 documented here; -04 and -05 supported by architecture/clock inspection and passing tests; -06 by the 22-rule mapping; -07 by the reproducible command and existing collection configuration. Final local helper reproduction, source inventory review, PR review and required CI are recorded separately in CIHD-41 and its PR. Operational release readiness, independent verification, and other NFRs remain separate.
