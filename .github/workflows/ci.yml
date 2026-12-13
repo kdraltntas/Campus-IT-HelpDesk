@@ -88,3 +88,35 @@ jobs:
             TestResults/**/coverage.cobertura.xml
           retention-days: 30
           if-no-files-found: error
+
+  package-and-deploy:
+    name: Package and Deploy Test Environment
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Package versioned image and verify ephemeral HTTPS deployment
+        run: bash scripts/Invoke-CiDeployment.sh
+
+      - name: Upload versioned container package
+        uses: actions/upload-artifact@v7
+        with:
+          name: cihd-container-${{ github.sha }}
+          path: artifacts/deployment/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload deployment verification evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployment-verification
+          path: TestResults/DeploymentCI/
+          retention-days: 30
+          if-no-files-found: warn

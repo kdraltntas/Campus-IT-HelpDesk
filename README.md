@@ -1157,3 +1157,11 @@ Development activities, verification results, and project evidence shall reflect
 ## Core Business Logic Coverage Verification (NFR-05)
 
 At main revision 931556394af885bbf49992956a02eaee95080c15, CI #53 yielded 783/783 passing tests and 390/395 (98.73%) combined Domain line coverage. The wider Domain + Application scope achieved 1039/1059 (98.11%). The approved minimum is 80%. See [scope, evidence, and reproduction](docs/testing-infrastructure.md#final-core-business-logic-coverage--cihd-41--nvt-05). Coverage is structural evidence, not a release-readiness claim.
+
+## Reproducible Docker Deployment (NFR-06)
+
+The version-aligned multi-stage Dockerfile and Compose configuration support local HTTPS deployment with persistent SQLite storage, non-root runtime and existing interactive account provisioning. See [deployment guide](docs/deployment-guide.md) for prerequisites, exact-revision clean deployment, DEP-01–07 smoke verification and recovery constraints. Execution evidence, independent setup and recovery results are recorded only after actual verification. This local configuration does not establish public production readiness.
+
+### Deployment verification checkpoint
+
+Two isolated local clean deployments completed DEP-01–07 (14/14); HTTPS readiness 3.287 s and 2.861 s. A controlled invalid-TLS startup failure and recovery on a restored synthetic SQLite volume completed REC-01–06 (6/6), with committed ticket, assignment and history preserved. See [execution and recovery records](docs/deployment-guide.md#local-deployment-execution-results-cihd-42) for exact tested revisions, limitations and evidence. Non-author independent setup remains unverified. CI adds a success-gated versioned container package and ephemeral HTTPS test deployment; execution is pending until verified on the final PR/main revisions.
