@@ -18,6 +18,15 @@ function Docker {
     if ($code -ne 0) { throw "Docker command failed (exit $code). Inspect the current checkpoint." }
 }
 function Compose { Docker compose @composeArgs @args }
+function Get-ImageRevision([string]$Image) {
+    $labels = (Docker image inspect $Image --format '{{json .Config.Labels}}') | ConvertFrom-Json
+    return $labels.'org.opencontainers.image.revision'
+}
+function Get-DataVolume([string]$ContainerId) {
+    $mounts = @((Docker inspect $ContainerId --format '{{json .Mounts}}' | ConvertFrom-Json) | Where-Object { $_.Destination -ceq '/app/data' })
+    if ($mounts.Count -ne 1 -or $mounts[0].Type -cne 'volume' -or -not $mounts[0].Name) { throw 'Expected exactly one named SQLite data volume.' }
+    return "$($mounts[0].Type):$($mounts[0].Name)"
+}
 function Log-Docker([string]$Name,[string[]]$Arguments) {
     $old = $ErrorActionPreference
     try {
@@ -137,17 +146,18 @@ try {
     $step = 'Image build'; $watch=[Diagnostics.Stopwatch]::StartNew()
     Log-Docker 'image-build.log' (@('compose')+$composeArgs+@('build','--pull','--no-cache','web'))
     $watch.Stop(); $results.BuildSeconds=[math]::Round($watch.Elapsed.TotalSeconds,3)
+    $step = 'Image verification'
     $results.ImageId=(Docker image inspect $results.Image --format '{{.Id}}').Trim()
-    if ((Docker image inspect $results.Image --format '{{index .Config.Labels "org.opencontainers.image.revision"}}').Trim() -ne $revision) { throw 'Image revision label mismatch.' }
+    if ((Get-ImageRevision $results.Image) -ne $revision) { throw 'Image revision label mismatch.' }
     Save-Result
-    $step = 'DEP-01/02'; Compose create web
+    $step = 'DEP-01/02'; Compose create --no-build web
     $watch=[Diagnostics.Stopwatch]::StartNew(); Compose start web
     $results.ContainerId=(Compose ps -q web).Trim()
     if (-not $results.ContainerId -or (Docker inspect $results.ContainerId --format '{{.State.Running}}').Trim() -ne 'true') { throw 'Container is not running.' }
     Pass 'DEP-01' 'Application container started.'
     $results.ReadinessSeconds=Ready $watch; $watch.Stop()
     Pass 'DEP-02' "Validated HTTPS login page within $($results.ReadinessSeconds) seconds (conservative start-command-to-response measurement)."
-    $results.Volume=(Docker inspect $results.ContainerId --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Type}}:{{.Name}}{{end}}{{end}}').Trim()
+    $results.Volume=(Get-DataVolume $results.ContainerId)
     if ($results.Volume -ne "volume:${Project}_data") { throw 'Unexpected SQLite mount.' }
     if ((Compose exec -T web id -u).Trim() -eq '0') { throw 'Container unexpectedly runs as root.' }
     Compose exec -T web sh -c 'test -w /app/data'
@@ -190,7 +200,7 @@ try {
     Pass 'DEP-06' 'Authorized operational dashboard shows one Assigned ticket.'
     $step='DEP-07'; Compose restart web
     $restartWatch=[Diagnostics.Stopwatch]::StartNew(); $null=Ready $restartWatch
-    if ((Compose ps -q web).Trim() -ne $results.ContainerId -or (Docker inspect $results.ContainerId --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Type}}:{{.Name}}{{end}}{{end}}').Trim() -ne $results.Volume) { throw 'Container or volume identity changed unexpectedly during ordinary restart.' }
+    if ((Compose ps -q web).Trim() -ne $results.ContainerId -or (Get-DataVolume $results.ContainerId) -ne $results.Volume) { throw 'Container or volume identity changed unexpectedly during ordinary restart.' }
     $requester=Sign-In 'smoke-requester' 'Requester' $requesterPassword
     $after=Get-Page $requester $detailPath; Assert-Ticket $after 'Assigned'
     $afterIds=@([regex]::Matches($after,'Entry ID:\s*([0-9a-fA-F-]{36})') | ForEach-Object {$_.Groups[1].Value} | Sort-Object)
