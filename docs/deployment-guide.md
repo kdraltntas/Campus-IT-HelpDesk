@@ -53,3 +53,7 @@ When the test deployment is no longer needed, stop it and preserve required evid
 ## Verification and limitations
 
 NFR-06 / AC-NFR-06-01–07 and DEP-01–07 remain authoritative in DOC-006. Record exact tested source revision, image ID, actual startup and build durations, all smoke results, restart persistence, independent participation and recovery. CI packaging and test-environment deployment must be gated on successful build/test checks; configuration and actual CI execution evidence are separate from the first local deployment. No release readiness, independent setup, recovery or successful deployment is claimed until evidenced.
+
+### Deployment preflight correction
+
+The initial local candidate `bcb6cd5` was committed, but its first smoke invocation stopped at `Set-Location` before certificate setup, image build or container startup. The Git top-level path captured by Windows PowerShell contained misdecoded non-ASCII characters in the Windows profile path. The helper now resolves the repository root relative to its own script directory using PowerShell filesystem APIs, and verifies that location using repository-relative Git checks. The original commit and reported failure are retained; no DEP-01–07 result or failed CI execution is claimed for this preflight failure. The corrected helper must still complete actual deployment verification.

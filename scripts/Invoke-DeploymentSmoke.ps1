@@ -27,8 +27,12 @@ function Log-Docker([string]$Name,[string[]]$Arguments) {
     } finally { $ErrorActionPreference = $old }
     if ($code -ne 0) { throw "Docker operation failed; preserve $Name." }
 }
-$root = (Git rev-parse --show-toplevel).Trim()
+# Resolve the checkout using PowerShell's native Unicode filesystem paths.
+# Windows PowerShell can misdecode UTF-8 paths returned by native Git.
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 Set-Location -LiteralPath $root
+if ((@(Git rev-parse --show-prefix) -join '') -ne '') { throw 'Expected the helper directly under the repository scripts directory.' }
+$null = Git ls-files --error-unmatch -- scripts/Invoke-DeploymentSmoke.ps1
 $revision = (Git rev-parse HEAD).Trim()
 if (@(Git status --porcelain=v1 --untracked-files=all).Count) { throw 'Use a clean committed checkout; do not discard changes.' }
 foreach ($name in @('CIHD_IMAGE_TAG','CIHD_SOURCE_REVISION','CIHD_CERT_PASSWORD','CIHD_CERT_FILE','CIHD_HTTPS_PORT')) {
