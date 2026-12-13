@@ -118,8 +118,8 @@ PR [#26](https://github.com/kdraltntas/Campus-IT-HelpDesk/pull/26) merged at `6f
 | Increment / priority | INC-05 / Must Have (High); previous candidate Could Have |
 | Estimated effort | 5 story points (planning estimate) |
 | Planned dates | Not separately allocated; existing planned dates unchanged |
-| Implementation status | Implemented locally — domain, migration, internal worker, authorized Web presentation and synchronized requirements/models; integration pending |
-| Verification status | Full local Release regression 783/783 passed; rendered UML checked; PR/main CI and closure pending |
+| Implementation status | Completed — CIHD-49 Done; PR #27 merged |
+| Verification status | Completed — local pre/post-merge and PR/main CI 783/783; rendered UML author-verified |
 
 ### Previous requirement and rationale
 
@@ -173,3 +173,7 @@ UR-03/06/07/08; SR-10/13/18 revised; SR-02/05/14/19/20/23 regression; BR-07/09/1
 ### CR-02 rendered UML verification
 
 - UML-01/02/05 editable and rendered pairs updated; XML and visible-label checks passed. Project author confirmed local diff and visual inspection (author-attested, not independent review). UML-03/04 unchanged. No executable changes or test rerun for export-only synchronization.
+
+### CR-02 integration and closure
+
+- PR #27 merged at 931556394af885bbf49992956a02eaee95080c15; exact-revision [PR CI #52](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49135103275) and [main CI #53](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49135660533) passed 783/783, zero warnings/errors/failures/skips. Local post-merge regression 783/783; AT-02–05 and all three hosted worker tests passed. Branch cleanup, synchronized main, clean tree and retained reports confirmed; [CIHD-49 Done](https://kadiraltintas.atlassian.net/browse/CIHD-49?focusedCommentId=10169). Author technical self-review and technical inspection, not independent approval. Local hosted recovery is not failed CI evidence. Maintenance-disabled details wording remains a nonblocking limitation; operational rollback and release verification separate.
