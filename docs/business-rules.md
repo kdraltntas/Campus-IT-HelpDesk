@@ -1,6 +1,21 @@
 # Campus IT Help Desk
 ## Business Rules Specification
 
+## Controlled change overlay — CR-01
+
+**Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.
+
+| Rule / baseline reference | Effective CR-01 rule |
+|---|---|
+| BR-04; Section 7.2 authorization matrix | Coordinator category and upward/downward priority authority remains Open, Assigned, In Progress. A distinct EscalatePriority operation is granted only to the authenticated active currently assigned Technician in Assigned or In Progress, strictly upward; skipping levels allowed. Requesters, other technicians, same/downward targets and Resolved/Closed classification changes are denied. Category/assignment permissions do not expand. |
+| BR-17; response deadline calculation | Creation + applicable elapsed UTC duration: Low 24h, Medium 12h, High 4h, Critical 30min. New tickets remain Medium. An actual priority change before initial response recalculates from original creation; after initial response preserve stored deadline and outcome. Legacy deadlines retained until eligible pre-response priority change. Category-only/no-op, assignment, reassignment and reopening preserve applicable deadline. |
+| BR-11 / BR-12 | Actual priority and changed deadline are recorded with old/new values, actor and UTC timestamp; ticket, version and history committed atomically. Revalidate persisted actor role/activity, assignment and original revision. Rejected/failed changes leave data/history unchanged. |
+| BR-10 / BR-18 / BR-20 / BR-21 | Strict overdue boundary, at-or-before On Time, later Late, first-response timestamp, derived indicators and dashboard read-only behavior remain unchanged. The applicable stored deadline is the evaluation input. |
+
+Verification deltas: TV-19 distinguishes authorized upward escalation from still-forbidden general technician classification. TV-36 distinguishes pre-response recalculation from post-response preservation. TV-46 expects default Medium creation + 12h. TV-52 evaluates one second after the applicable deadline, not a fixed 24h. TV-06/07/22/35/53 remain applicable; AC-CR-01-01–13 add role, audit, concurrency and legacy cases.
+
+---
+
 | Document Information | Value |
 |---|---|
 | Document ID | CIHD-DOC-004 |

@@ -1,6 +1,24 @@
 # Campus IT Help Desk
 ## Requirements Prioritization and Initial Product Backlog
 
+## Controlled change overlay — CR-01
+
+**Effective approved requirements:** initial baseline CIHD-RB-01 plus [CR-01 — Priority-Based SLA and Escalation Policy](requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy) (CIHD-48). The original document version, planned dates, initial approval, and baseline content below are retained as historical records. Where the following delta conflicts with the original baseline, the approved CR-01 specification takes precedence; all unaffected requirements remain applicable. Implementation, regression and integration status are tracked separately in the change log.
+
+| Post-baseline work item | Value |
+|---|---|
+| Change | CR-01; CHG-CAND-01; DEF-02 / DEF-05 |
+| Story | [CIHD-48](https://kadiraltintas.atlassian.net/browse/CIHD-48) — CR-01 — Implement Priority-Based SLA and Controlled Escalation |
+| Priority / increment | Must Have (High) / INC-05 |
+| Estimated effort | 5 story points (planning estimate) |
+| Dependencies | Initial MVP; CIHD-16, CIHD-24–30, CIHD-33–36 completed |
+| Acceptance criteria | AC-CR-01-01–13; see change log and CIHD-48 |
+| Planned dates | No separate dates allocated; existing planned dates unchanged |
+
+AC-US-03-10 and AC-US-12-01 now expect default Medium creation + 12h (priority-specific target table in CR-01). AC-US-12-09 preserves deadlines for assignment, reassignment, reopening, category-only/no-op and post-response reprioritization; actual pre-response priority changes recalculate from creation. US-02 and US-07 authorization expectations distinguish coordinator classification from controlled upward technician escalation. Original completed stories, dates, estimates and evidence remain historical; CIHD-48 is the distinct authorized change item. The change register is [requirements-change-log.md](requirements-change-log.md), applying Section 22. No backlog duplication or implicit approval of CHG-CAND-02 is introduced.
+
+---
+
 | Document Information | Value |
 |---|---|
 | Document ID | CIHD-DOC-007 |

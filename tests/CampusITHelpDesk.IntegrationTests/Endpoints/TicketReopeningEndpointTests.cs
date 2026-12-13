@@ -790,7 +790,15 @@ public sealed class TicketReopeningEndpointTests
             bool lateResponse,
             UserAccount requester)
         {
-            var createdAt = deadline.AddHours(-24);
+            var duration = priority switch
+            {
+                TicketPriority.Low => TimeSpan.FromHours(24),
+                TicketPriority.Medium => TimeSpan.FromHours(12),
+                TicketPriority.High => TimeSpan.FromHours(4),
+                TicketPriority.Critical => TimeSpan.FromMinutes(30),
+                _ => throw new ArgumentOutOfRangeException(nameof(priority))
+            };
+            var createdAt = deadline - duration;
 
             var ticket = Ticket.Create(
                 new TicketCreationInput(
@@ -810,6 +818,8 @@ public sealed class TicketReopeningEndpointTests
                     priority,
                     coordinator.Id,
                     createdAt.AddMinutes(5)));
+
+            Assert.Equal(deadline, ticket.ResponseDeadlineUtc);
 
             if (status != TicketStatus.Open)
             {
@@ -1203,7 +1213,7 @@ public sealed class TicketReopeningEndpointTests
 
         // Same UTC creation instant as the existing Critical
         // In Progress ticket: force the identifier tie-breaker.
-        var criticalTime = now.AddHours(-26);
+        var criticalTime = now.AddMinutes(-150);
 
         var criticalA = await CreateUrgentOpenAsync(
             "Dashboard critical tie A",

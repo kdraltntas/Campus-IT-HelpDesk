@@ -54,7 +54,7 @@ public sealed class TicketCreationPersistenceTests : IDisposable
         Assert.Equal(TicketPriority.Medium, saved.Priority);
         Assert.Null(saved.TechnicianId);
         Assert.Equal(CreatedAt, saved.CreatedAtUtc);
-        Assert.Equal(CreatedAt.AddHours(24), saved.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.AddHours(12), saved.ResponseDeadlineUtc);
         Assert.NotEqual(Guid.Empty, saved.Version);
 
         Assert.Equal(saved.Id, history.TicketId);

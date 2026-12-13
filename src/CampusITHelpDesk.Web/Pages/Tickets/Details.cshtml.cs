@@ -18,6 +18,7 @@ public sealed class DetailsModel(
     public TicketDetails? Details { get; private set; }
 
     public bool CanClassify { get; private set; }
+    public bool CanEscalate { get; private set; }
 
     public bool CanAssign { get; private set; }
 
@@ -71,6 +72,10 @@ public sealed class DetailsModel(
         {
             CanReopen = await lifecycleService.GetReopeningAsync(actor, id, cancellationToken) is not null;
         }
+
+        CanEscalate = ticket.Status is (TicketStatus.Assigned or TicketStatus.InProgress) &&
+            ticket.Priority != TicketPriority.Critical &&
+            TicketAuthorization.IsAllowed(actor, TicketOperation.EscalatePriority, context);
 
         CanClassify =
             Ticket.CanChangeClassification(ticket.Status) &&

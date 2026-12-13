@@ -128,6 +128,12 @@ public sealed class ClassifyModel(
                 Response.StatusCode = StatusCodes.Status409Conflict;
                 break;
 
+            case TicketClassificationOutcome.PersistenceFailure:
+                ModelState.AddModelError(string.Empty, "The change could not be saved. Reload before retrying.");
+                CanSubmit = false;
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                break;
+
             default:
                 throw new InvalidOperationException(
                     "Unexpected classification result.");

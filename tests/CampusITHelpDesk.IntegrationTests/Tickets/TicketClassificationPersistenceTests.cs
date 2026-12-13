@@ -69,7 +69,9 @@ public sealed class TicketClassificationPersistenceTests
         Assert.Equal(original.Description, ticket.Description);
         Assert.Equal(original.Location, ticket.Location);
         Assert.Equal(original.CreatedAtUtc, ticket.CreatedAtUtc);
-        Assert.Equal(original.ResponseDeadlineUtc, ticket.ResponseDeadlineUtc);
+        var deadlineChanged = allowed && original.InitialResponseAtUtc is null;
+        Assert.Equal(deadlineChanged ? CreatedAt.AddMinutes(30) : original.ResponseDeadlineUtc,
+            ticket.ResponseDeadlineUtc);
         Assert.Equal(original.InitialResponseAtUtc, ticket.InitialResponseAtUtc);
         Assert.Equal(original.ResolutionNote, ticket.ResolutionNote);
         Assert.Equal(original.LatestResolvedAtUtc, ticket.LatestResolvedAtUtc);
@@ -87,7 +89,15 @@ public sealed class TicketClassificationPersistenceTests
         Assert.Equal(TicketCategory.AccountAndAccess, ticket.Category);
         Assert.Equal(TicketPriority.Critical, ticket.Priority);
         Assert.NotEqual(original.Version, ticket.Version);
-        Assert.Equal(3, history.Count);
+        Assert.Equal(deadlineChanged ? 4 : 3, history.Count);
+        if (deadlineChanged)
+        {
+            var deadline = Assert.Single(history, x => x.OperationType == "ModifyResponseDeadline");
+            Assert.Equal(original.ResponseDeadlineUtc.ToString("O"), deadline.PreviousValue);
+            Assert.Equal(ticket.ResponseDeadlineUtc.ToString("O"), deadline.NewValue);
+            Assert.Equal(fixture.Coordinator.AccountId, deadline.ActorId);
+        }
+        else Assert.DoesNotContain(history, x => x.OperationType == "ModifyResponseDeadline");
 
         var category = Assert.Single(history,
             entry => entry.OperationType == "ModifyCategory");
@@ -241,7 +251,7 @@ public sealed class TicketClassificationPersistenceTests
         Assert.Equal(first.Version, ticket.Version);
         Assert.Equal(TicketCategory.AccountAndAccess, ticket.Category);
         Assert.Equal(TicketPriority.High, ticket.Priority);
-        Assert.Equal(3, entries.Count);
+        Assert.Equal(4, entries.Count);
 
         foreach (var entry in firstHistory)
         {
@@ -261,7 +271,7 @@ public sealed class TicketClassificationPersistenceTests
             fixture.Version);
 
         Assert.Equal(TicketClassificationOutcome.Conflict, stale);
-        Assert.Equal(3,
+        Assert.Equal(4,
             await verification.TicketHistoryEntries.CountAsync());
     }
 
@@ -313,6 +323,186 @@ public sealed class TicketClassificationPersistenceTests
         await AssertUnchangedAsync(database, fixture);
     }
 
+    [Theory]
+    [InlineData(TicketStatus.Assigned)]
+    [InlineData(TicketStatus.InProgress)]
+    public async Task AssignedTechnicianEscalation_ShouldPersistApplicableDeadlineAndHistory(TicketStatus status)
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(status);
+        await using var database = fixture.Open();
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        var before = await database.Tickets.AsNoTracking().SingleAsync();
+        var service = Service(database);
+        Assert.NotNull(await service.GetEscalationAsync(actor, before.Id));
+        Assert.Equal(TicketClassificationOutcome.Success,
+            await service.EscalateAsync(actor, before.Id, TicketPriority.Critical, before.Version));
+        database.ChangeTracker.Clear();
+        var saved = await database.Tickets.SingleAsync();
+        var history = await database.TicketHistoryEntries.ToListAsync();
+        Assert.Equal(TicketPriority.Critical, saved.Priority);
+        Assert.Equal(before.Category, saved.Category);
+        Assert.Equal(before.Status, saved.Status);
+        Assert.Equal(before.InitialResponseAtUtc, saved.InitialResponseAtUtc);
+        Assert.Equal(status == TicketStatus.Assigned ? CreatedAt.AddMinutes(30) : before.ResponseDeadlineUtc, saved.ResponseDeadlineUtc);
+        Assert.NotEqual(before.Version, saved.Version);
+        Assert.Equal(status == TicketStatus.Assigned ? 3 : 2, history.Count);
+        Assert.All(history.Where(x => x.OperationType != "CreateTicket"), x => Assert.Equal(actor.AccountId, x.ActorId));
+    }
+
+    [Theory]
+    [InlineData(TicketPriority.Low)]
+    [InlineData(TicketPriority.Medium)]
+    [InlineData((TicketPriority)999)]
+    public async Task Escalation_InvalidTarget_ShouldPreserveTicket(TicketPriority priority)
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(TicketStatus.Assigned);
+        await using var database = fixture.Open();
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        Assert.Equal(TicketClassificationOutcome.InvalidInput,
+            await Service(database).EscalateAsync(actor, fixture.TicketId, priority, fixture.Version));
+        await AssertUnchangedAsync(database, fixture);
+    }
+
+    [Fact]
+    public async Task Escalation_ActorDeactivatedAfterLoad_ShouldRejectAtomically()
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(TicketStatus.Assigned);
+        await using var database = fixture.Open();
+        var store = new TicketClassificationStore(database);
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        var ticket = (await store.LoadAsync(fixture.TicketId))!;
+        var account = await store.LoadAccountAsync(actor.AccountId);
+        var history = ticket.EscalatePriority(account, TicketPriority.High, ChangedAt);
+        await using (var other = fixture.Open())
+        {
+            var live = await other.UserAccounts.SingleAsync(x => x.Id == actor.AccountId);
+            live.IsActive = false;
+            await other.SaveChangesAsync();
+        }
+        Assert.Equal(TicketClassificationOutcome.Forbidden,
+            await store.SaveAuthorizedAsync(ticket, history, actor, TicketOperation.EscalatePriority));
+        await AssertUnchangedAsync(database, fixture);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Escalation_CompetingStartWork_ShouldPersistOnlyWinningRevision(bool escalationWins)
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(TicketStatus.Assigned);
+        await using var first = fixture.Open();
+        await using var second = fixture.Open();
+        var escalationStore = new TicketClassificationStore(first);
+        var lifecycleStore = new TicketLifecycleStore(second);
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        var escalation = (await escalationStore.LoadAsync(fixture.TicketId))!;
+        var start = (await lifecycleStore.LoadAsync(fixture.TicketId))!;
+        var account = await escalationStore.LoadAccountAsync(actor.AccountId);
+        var escalationHistory = escalation.EscalatePriority(account, TicketPriority.Critical, ChangedAt);
+        var startHistory = start.StartWork(account, ChangedAt);
+        if (escalationWins)
+        {
+            Assert.Equal(TicketClassificationOutcome.Success,
+                await escalationStore.SaveAuthorizedAsync(escalation, escalationHistory, actor, TicketOperation.EscalatePriority));
+            Assert.Equal(TicketLifecycleOutcome.Conflict,
+                await lifecycleStore.SaveStartWorkAsync(start, startHistory, actor.AccountId));
+        }
+        else
+        {
+            Assert.Equal(TicketLifecycleOutcome.Success,
+                await lifecycleStore.SaveStartWorkAsync(start, startHistory, actor.AccountId));
+            Assert.Equal(TicketClassificationOutcome.Conflict,
+                await escalationStore.SaveAuthorizedAsync(escalation, escalationHistory, actor, TicketOperation.EscalatePriority));
+        }
+        await using var verification = fixture.Open();
+        var saved = await verification.Tickets.SingleAsync();
+        var entries = await verification.TicketHistoryEntries.ToListAsync();
+        Assert.Equal(escalationWins ? escalation.Version : start.Version, saved.Version);
+        Assert.Equal(escalationWins ? TicketStatus.Assigned : TicketStatus.InProgress, saved.Status);
+        Assert.Equal(escalationWins ? TicketPriority.Critical : TicketPriority.Medium, saved.Priority);
+        Assert.Equal(escalationWins ? CreatedAt.AddMinutes(30) : CreatedAt.AddHours(12), saved.ResponseDeadlineUtc);
+        Assert.Equal<DateTimeOffset?>(escalationWins ? null : ChangedAt, saved.InitialResponseAtUtc);
+        Assert.Equal(escalationWins ? 3 : 2, entries.Count);
+        foreach (var entry in escalationWins ? escalationHistory : startHistory)
+            Assert.Contains(entries, x => x.Id == entry.Id);
+        foreach (var entry in escalationWins ? startHistory : escalationHistory)
+            Assert.DoesNotContain(entries, x => x.Id == entry.Id);
+    }
+
+    [Fact]
+    public async Task Escalation_ReassignmentWins_ShouldRejectFormerAssigneeAndStaleHistory()
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(TicketStatus.Assigned);
+        await using var first = fixture.Open();
+        await using var second = fixture.Open();
+        var store = new TicketClassificationStore(first);
+        var assignment = new TicketAssignmentStore(second);
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        var stale = (await store.LoadAsync(fixture.TicketId))!;
+        var current = (await store.LoadAccountAsync(actor.AccountId))!;
+        var staleHistory = stale.EscalatePriority(current, TicketPriority.High, ChangedAt);
+        var replacement = new UserAccount
+        {
+            Id = Guid.NewGuid(), UserName = "replacement", NormalizedUserName = "REPLACEMENT",
+            DisplayName = "Replacement", PasswordHash = "Integration-test-placeholder",
+            Role = OperationalRoles.Technician, IsActive = true
+        };
+        second.UserAccounts.Add(replacement);
+        await second.SaveChangesAsync();
+        var winner = (await assignment.LoadAsync(fixture.TicketId))!;
+        var winningHistory = winner.ReassignTechnician(current, replacement, fixture.Coordinator.AccountId, ChangedAt);
+        Assert.Equal(TicketAssignmentOutcome.Success,
+            await assignment.SaveReassignmentAsync(winner, winningHistory, fixture.Coordinator.AccountId));
+        Assert.Equal(TicketClassificationOutcome.Conflict,
+            await store.SaveAuthorizedAsync(stale, staleHistory, actor, TicketOperation.EscalatePriority));
+        await using var verification = fixture.Open();
+        var saved = await verification.Tickets.SingleAsync();
+        Assert.Equal<Guid?>(replacement.Id, saved.TechnicianId);
+        Assert.Equal(TicketPriority.Medium, saved.Priority);
+        Assert.Equal(CreatedAt.AddHours(12), saved.ResponseDeadlineUtc);
+        Assert.Equal(winner.Version, saved.Version);
+        Assert.Equal(TicketClassificationOutcome.NotFound,
+            await Service(verification).EscalateAsync(actor, saved.Id, TicketPriority.High, saved.Version));
+        var entries = await verification.TicketHistoryEntries.ToListAsync();
+        Assert.Equal(2, entries.Count);
+        Assert.DoesNotContain(entries, x => x.OperationType == "ModifyPriority" || x.OperationType == "ModifyResponseDeadline");
+    }
+
+    [Fact]
+    public async Task Escalation_DeadlineAuditInsertFailure_ShouldRollbackAllChanges()
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(TicketStatus.Assigned);
+        await using var database = fixture.Open();
+        await database.Database.ExecuteSqlRawAsync("CREATE TRIGGER reject_deadline_audit BEFORE INSERT ON TicketHistoryEntries WHEN NEW.OperationType = 'ModifyResponseDeadline' BEGIN SELECT RAISE(ABORT, 'Synthetic deadline audit failure'); END;");
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        Assert.Equal(TicketClassificationOutcome.PersistenceFailure,
+            await Service(database).EscalateAsync(actor, fixture.TicketId, TicketPriority.High, fixture.Version));
+        await AssertUnchangedAsync(database, fixture);
+    }
+
+    [Fact]
+    public async Task LegacyDeadline_ShouldSurviveNoOpAndRecalculateOnActualPriorityChange()
+    {
+        await using var fixture = await DatabaseFixture.CreateAsync(TicketStatus.Assigned);
+        await using var database = fixture.Open();
+        var ticket = await database.Tickets.SingleAsync();
+        database.Entry(ticket).Property(x => x.ResponseDeadlineUtc).CurrentValue = CreatedAt.AddHours(24);
+        await database.SaveChangesAsync();
+        var service = Service(database);
+        Assert.Equal(TicketClassificationOutcome.Success,
+            await service.ChangeAsync(fixture.Coordinator, ticket.Id, ticket.Category, ticket.Priority, ticket.Version));
+        Assert.Equal(CreatedAt.AddHours(24), ticket.ResponseDeadlineUtc);
+        Assert.Equal(1, await database.TicketHistoryEntries.CountAsync());
+        var actor = new AuthorizationActor(fixture.TechnicianId, OperationalRoles.Technician, true, true);
+        Assert.Equal(TicketClassificationOutcome.Success,
+            await service.EscalateAsync(actor, ticket.Id, TicketPriority.High, ticket.Version));
+        database.ChangeTracker.Clear();
+        var saved = await database.Tickets.SingleAsync();
+        Assert.Equal(CreatedAt.AddHours(4), saved.ResponseDeadlineUtc);
+        var deadline = await database.TicketHistoryEntries.SingleAsync(x => x.OperationType == "ModifyResponseDeadline");
+        Assert.Equal(CreatedAt.AddHours(24).ToString("O"), deadline.PreviousValue);
+    }
+
     private static TicketClassificationService Service(
         HelpDeskDbContext database) =>
         new(
@@ -329,7 +519,7 @@ public sealed class TicketClassificationPersistenceTests
         Assert.Equal(fixture.Version, ticket.Version);
         Assert.Equal(TicketCategory.NetworkAndConnectivity, ticket.Category);
         Assert.Equal(TicketPriority.Medium, ticket.Priority);
-        Assert.Equal(CreatedAt.AddHours(24), ticket.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.AddHours(12), ticket.ResponseDeadlineUtc);
 
         Assert.Equal(1, await database.TicketHistoryEntries.CountAsync());
     }

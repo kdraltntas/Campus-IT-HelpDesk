@@ -287,7 +287,7 @@ public sealed class TicketCreationEndpointTests
             Assert.InRange(ticket.CreatedAtUtc, before, after);
 
             Assert.Equal(
-                ticket.CreatedAtUtc.AddHours(24),
+                ticket.CreatedAtUtc.AddHours(12),
                 ticket.ResponseDeadlineUtc);
 
             var history = Assert.Single(

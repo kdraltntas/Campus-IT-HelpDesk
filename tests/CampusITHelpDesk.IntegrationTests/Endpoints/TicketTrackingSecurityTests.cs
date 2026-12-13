@@ -344,7 +344,7 @@ public sealed class TicketTrackingSecurityTests
         Assert.Null(ticket.TechnicianId);
 
         Assert.Equal(
-            ticket.CreatedAtUtc.AddHours(24),
+            ticket.CreatedAtUtc.AddHours(12),
             ticket.ResponseDeadlineUtc);
 
         var history = await db.TicketHistoryEntries

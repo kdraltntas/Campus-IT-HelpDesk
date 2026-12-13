@@ -71,7 +71,7 @@ Overdue information is represented independently of ticket lifecycle status.
 | Ticket Description Length | 20–2000 characters |
 | Ticket Location Length | 1–200 characters |
 | Minimum Resolution Note Length | 20 non-whitespace characters |
-| Initial Response Deadline | 24 elapsed hours |
+| Initial Response SLA | Low 24h / Medium 12h (default) / High 4h / Critical 30min, elapsed UTC |
 | Reopening Period | 72 elapsed hours |
 | Timestamp Standard | UTC |
 
@@ -476,15 +476,35 @@ and Critical priorities. Resolved and Closed tickets cannot be
 classified.
 
 Save classification applies the selected category and priority without
-changing the ticket's lifecycle, ownership, assignment, impact, or
-original 24-hour response deadline. Each significant change creates
-a history entry with its previous and new values, actor, and UTC
-timestamp. Unchanged selections do not create history entries.
+changing the ticket's lifecycle, ownership, assignment or impact.
+Actual priority changes before the first response recalculate the deadline
+from original UTC creation; after the first response the stored deadline
+and response outcome are preserved. Category-only and unchanged selections
+preserve the deadline. Actual changes create priority/category and, when
+applicable, deadline history with old/new values, actor and UTC timestamp.
+Unchanged selections do not create history entries.
 
 Classification requires the Coordinator role and a valid record
 version. Invalid or unauthorized requests are rejected. If another
 operation changes the record, reload the ticket before retrying.
 Ticket changes and history entries are persisted atomically.
+
+## Controlled Priority Escalation (CR-01 / CIHD-48)
+
+An active currently assigned technician may select **Escalate priority** on
+an Assigned or In Progress ticket and submit a strictly higher priority.
+Skipping levels is permitted. Critical tickets have no higher target. The
+operation does not grant category, assignment or general classification
+permissions. A separate authorization operation and versioned, antiforgery-
+protected form enforce the restriction on the server. Live account activity,
+role, assignment and original ticket revision are revalidated in a serializable
+transaction. Ticket changes and priority/deadline audit entries are committed
+atomically; stale, invalid or unauthorized operations do not mutate data.
+The existing response evaluator and database schema are retained.
+
+Traceability: BR-04/17, SR-02/04/07/15/18/19/23, UC15,
+AC-CR-01-01–13, TDD-CR-01-A/B. Decision, baseline supersession, verification
+and integration evidence are maintained in the [Requirements Change Log](docs/requirements-change-log.md).
 
 ## Initial Technician Assignment
 
@@ -494,7 +514,7 @@ only existing active users with the Technician role.
 
 Successful assignment changes the ticket status to Assigned,
 establishes exactly one current technician, and preserves the
-original 24-hour response deadline and existing classification.
+applicable stored response deadline and existing classification.
 Initial response is not recorded by assignment.
 
 Assignment and status changes are recorded in separate history entries,
@@ -595,7 +615,7 @@ An active assigned technician can open Start technical work from ticket details
 and submit the versioned, antiforgery-protected confirmation. The operation
 transitions Assigned to In Progress, records the first UTC response timestamp,
 renews the record version and atomically persists the StartWork audit entry.
-The original 24-hour response deadline and unrelated ticket data are preserved.
+The applicable stored response deadline and unrelated ticket data are preserved.
 The existing response evaluator reports On Time at or before the deadline and
 Late after it. Repeated, unauthorized, stale or invalid operations are rejected;
 account eligibility and the original assignment are checked again at commit.
@@ -677,9 +697,13 @@ subsequent resolution and owner closure, followed by terminal rejection.
 
 ## Response Deadlines and Overdue Information (US-12 / CIHD-34)
 
-The approved initial SLA is a uniform 24 elapsed hours from UTC ticket creation.
-All four priorities use the same duration. Category or priority changes,
-assignment, reassignment and reopening preserve the original deadline.
+The initial MVP used a uniform 24-hour policy. Approved [CR-01](docs/requirements-change-log.md#cr-01--priority-based-sla-and-escalation-policy)
+changes response targets to Low 24h, Medium 12h, High 4h and Critical 30min
+(elapsed UTC). New tickets default to Medium. Actual authorized priority changes
+before the initial response recalculate from creation; after first response,
+preserve the stored deadline and historical outcome. Category-only/no-op,
+assignment, reassignment and reopening preserve the applicable deadline.
+Legacy stored deadlines are retained until an eligible pre-response priority change.
 The first authorized Start Work records the initial response timestamp once.
 Subsequent lifecycle operations preserve it.
 
@@ -754,7 +778,7 @@ priority, assignment, deadline, concurrency version, or audit history.
 Unresolved High and Critical ticket monitoring and technician workloads
 are integrated through US-14 / CIHD-36 in the same operational dashboard.
 
-The initial uniform 24-hour response deadline remains unchanged.
+The original US-13 implementation retained the initial uniform policy; the dashboard now evaluates the applicable stored CR-01 deadline.
 No new lifecycle state, database migration, or package dependency is
 introduced by this work item.
 
@@ -804,10 +828,10 @@ assignments, deadlines, concurrency versions, or history.
 capabilities using persisted tickets, controlled time, authorized HTTP
 requests, actual reassignment, and before/after persistence snapshots.
 
-The initial uniform 24-hour response deadline is unchanged.
-Priority-dependent SLA remains deferred to controlled requirements
-change management. No database migration or package dependency is
-introduced.
+The original US-14 implementation retained the uniform policy. CR-01 now
+supplies priority-specific deadlines without changing dashboard ordering,
+workload or read-only semantics. No database migration or package dependency
+is introduced.
 
 ## Cross-Cutting Authorization Verification (US-02 / CIHD-24)
 

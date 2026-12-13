@@ -19,8 +19,8 @@ This register records controlled changes to the approved initial academic MVP ba
 | Increment / priority | INC-05 / Must Have (High) |
 | Estimated effort | 5 story points (planning estimate) |
 | Planned dates | Not separately allocated; existing planned dates unchanged |
-| Implementation status | In Progress — SLA domain implementation; controlled escalation and cross-layer verification pending |
-| Verification status | RED A and GREEN A unit evidence recorded below; integration and full regression pending |
+| Implementation status | In Progress — domain, authorization, application, persistence and Web changes implemented; final regression and UML verification pending |
+| Verification status | Local Release regression 747/747 passed across applicable reports; rendered UML checked; PR/main CI and closure pending |
 
 ### Previous requirement and rationale
 
@@ -50,7 +50,7 @@ UR-02/03/05/08; SR-02/04/07/15/18/19/23 (revision as applicable); SR-11/16/17/20
 
 ### Acceptance criteria and verification plan
 
-AC-CR-01-01–13 are specified in CIHD-48: default deadline, all priority durations, pre-response recalculation, post-response preservation, coordinator permissions, valid technician escalation, rejection rules, timing boundaries, lifecycle invariants, atomic audit, failure/concurrency integrity, authorized presentation and legacy compatibility. All remain pending verification.
+AC-CR-01-01–13 are specified in CIHD-48: default deadline, all priority durations, pre-response recalculation, post-response preservation, coordinator permissions, valid technician escalation, rejection rules, timing boundaries, lifecycle invariants, atomic audit, failure/concurrency integrity, authorized presentation and legacy compatibility. Focused verification evidence is recorded below; final regression, integration and closure remain pending.
 
 TDD-CR-01-A covers revised SLA behavior; TDD-CR-01-B covers controlled technician escalation. Identify obsolete expectations including AC-SR-07-03/05, AC-SR-15-01–03, AC-US-12-01/09 and TV-19/36/46/52. Preserve existing revisions, explicitly document intentionally revised expectations, and execute focused domain, persistence, HTTP and acceptance tests and full Release regression. Revalidate current account/assignment and concurrency, including competing start-work and priority changes, reassignment and escalation, and history-write rollback. Record actual RED/GREEN/REFACTOR evidence, review, PR/main CI and merge verification after execution. No completed post-baseline change is claimed at this preparation checkpoint.
 
@@ -75,3 +75,25 @@ TDD-CR-01-A covers revised SLA behavior; TDD-CR-01-B covers controlled technicia
 - GREEN: implemented the distinct assigned-technician authorization grant and guarded domain escalation (active eligible technician, current assignment, Assigned/In Progress, defined and strictly higher priority). Coordinator classification authority remains unchanged. Reused ChangeClassification with the current category to apply priority, applicable deadline, audit history and version changes consistently; no separate REFACTOR revision is required at this checkpoint.
 - Unchanged focused RED B cases: 18/18 escalation and 18/18 authorization cases passed. Original SLA cases: 8/8 passed. Full Release unit regression: 270/270 passed. Local TRX: `TestResults/CIHD-48/GreenB/cihd-48-escalation-green.trx`.
 - Domain and authorization-policy evidence only. The application command, transactional persistence with live actor/assignment checks, HTTP/UI, legacy database verification, acceptance regression and normative documentation remain pending. CR-01 and CIHD-48 remain In Progress. No deployment, CI, merge or release verification is claimed.
+
+### Cross-layer implementation and focused verification
+
+- GREEN B revision: `c989b15`. Application classification service exposes a separate technician escalation command; the infrastructure store revalidates live account role/activity, original ticket revision and relationship inside a serializable transaction. The versioned, antiforgery-protected Escalate page and conditional Details action preserve Coordinator-only Classify. No schema or dependency change.
+- Focused local Release verification: 49/49 cases passed, including 15 new integration cases (authorized escalation before/after first response, invalid targets, live account deactivation, competing start-work and reassignment, audit rollback, legacy deadlines, HTTP overposting, wrong roles and antiforgery). TRX: `TestResults/CIHD-48/CrossLayer/cihd-48-cross-layer.trx`. Results are local execution evidence, not CI.
+
+### Intentional baseline-test supersession and documentation synchronization
+
+- Creation persistence/HTTP/tracking assertions now expect default Medium creation + 12h; assignment/reopening tests preserve the applicable Medium deadline. Classification tests distinguish pre-response deadline recalculation and extra audit from post-response preservation.
+- AT-04/dashboard fixtures now derive creation from independent priority duration literals and the scenario deadline. The Critical tie uses the actual 30-minute duration. Existing exact-boundary, ordering, workload, history and non-mutation assertions remain. Original baseline tests are retained in Git.
+- Controlled overlays in DOC-004/005/007/013/014/015 preserve the initial approval and historical content while making approved CR-01 the effective rule. README current descriptions updated. Existing UML-01/02/05 editable sources updated; rendered exports and visual validation remain required. UML-03/04 unchanged. No separate REFACTOR needed for the two core cycles.
+- Final Release unit/integration regression, rendered UML confirmation, technical review, required PR/main CI, merge and closure remain pending until evidence exists.
+
+### Pre-integration regression and AT-02 recovery
+
+- Release solution build passed. Initial regression: 270/270 unit and 476/477 integration cases passed; the sole failure was AT02_CompleteTechnicianAssignmentAndResolutionWorkflow, which still asserted the original Medium deadline after a real coordinator change to High. Local reports: `TestResults/CIHD-48/ReleaseRegression/cihd-48-unit.trx` and `TestResults/CIHD-48/ReleaseRegression/cihd-48-integration.trx`.
+- Root cause: superseded AT-02 expectation under CR-01, not an observed production SLA failure. The test now asserts initial Medium +12h, High +4h from original creation, preservation through assignment/start/resolution, and nine audit entries including the actor, timestamp and old/new deadline. Original workflow and authorization assertions retained. No production or unit-test changes made during this recovery.
+- Recovery: integration Release build passed; all 477 integration cases passed, including AT-02. New report: `TestResults/CIHD-48/ReleaseRegression-AT02-Recovery/cihd-48-integration-recovery.trx`. The unchanged 270/270 unit result is reused; applicable total 747/747, not a single new run. Failed report retained. Local test-expectation recovery is not failed CI evidence. PR/main CI, rendered UML verification and release readiness remain pending.
+
+### Rendered UML verification
+
+- UML-01, UML-02 and UML-05: editable and rendered SVG pairs updated; XML and visible label checks passed. The project author confirmed visual inspection and local diff review before integration (author-attested self-verification, not independent review). UML-03/04 unchanged. No executable changes or additional test runs for export-only synchronization.
