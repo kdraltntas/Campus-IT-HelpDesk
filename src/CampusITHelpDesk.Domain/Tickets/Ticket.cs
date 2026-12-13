@@ -78,10 +78,21 @@ public sealed class Ticket
             RequesterId = requesterId,
             TechnicianId = null,
             CreatedAtUtc = utc,
-            ResponseDeadlineUtc = utc.AddHours(24),
+            ResponseDeadlineUtc = CalculateResponseDeadline(utc, TicketPriority.Medium),
             Version = Guid.NewGuid()
         };
     }
+
+    private static DateTimeOffset CalculateResponseDeadline(
+        DateTimeOffset createdAt, TicketPriority priority) =>
+        priority switch
+        {
+            TicketPriority.Low => createdAt.ToUniversalTime().AddHours(24),
+            TicketPriority.Medium => createdAt.ToUniversalTime().AddHours(12),
+            TicketPriority.High => createdAt.ToUniversalTime().AddHours(4),
+            TicketPriority.Critical => createdAt.ToUniversalTime().AddMinutes(30),
+            _ => throw new ArgumentOutOfRangeException(nameof(priority))
+        };
 
     public static bool CanChangeClassification(TicketStatus status) =>
         status is TicketStatus.Open
@@ -118,6 +129,7 @@ public sealed class Ticket
         }
 
         var entries = new List<TicketHistoryEntry>();
+        var deadline = ResponseDeadlineUtc;
 
         if (Category != category)
         {
@@ -141,6 +153,23 @@ public sealed class Ticket
                     "ModifyPriority",
                     Priority.ToString(),
                     priority.ToString()));
+
+            if (InitialResponseAtUtc is null)
+            {
+                deadline = CalculateResponseDeadline(CreatedAtUtc, priority);
+
+                if (deadline != ResponseDeadlineUtc)
+                {
+                    entries.Add(
+                        TicketHistoryEntry.ForClassificationChange(
+                            this,
+                            actorId,
+                            changedAt,
+                            "ModifyResponseDeadline",
+                            ResponseDeadlineUtc.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                            deadline.ToString("O", System.Globalization.CultureInfo.InvariantCulture)));
+                }
+            }
         }
 
         if (entries.Count == 0)
@@ -150,6 +179,7 @@ public sealed class Ticket
 
         Category = category;
         Priority = priority;
+        ResponseDeadlineUtc = deadline;
         Version = Guid.NewGuid();
 
         return entries;

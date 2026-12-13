@@ -167,7 +167,7 @@ public sealed class TicketReassignmentTests
         Assert.Equal(status, ticket.Status);
 
         Assert.Equal(
-            CreatedAt.AddHours(24),
+            CreatedAt.AddMinutes(30),
             ticket.ResponseDeadlineUtc);
 
         Assert.NotEqual(previousVersion, ticket.Version);

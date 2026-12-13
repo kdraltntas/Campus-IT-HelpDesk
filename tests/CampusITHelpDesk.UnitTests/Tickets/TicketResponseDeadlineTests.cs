@@ -6,14 +6,14 @@ namespace CampusITHelpDesk.UnitTests.Tickets;
 public sealed class TicketResponseDeadlineTests
 {
     [Theory]
-    [InlineData(TicketPriority.Low)]
-    [InlineData(TicketPriority.Medium)]
-    [InlineData(TicketPriority.High)]
-    [InlineData(TicketPriority.Critical)]
+    [InlineData(TicketPriority.Low, 1440)]
+    [InlineData(TicketPriority.Medium, 720)]
+    [InlineData(TicketPriority.High, 240)]
+    [InlineData(TicketPriority.Critical, 30)]
     public void ResponseDeadline_PriorityAndLifecycleChanges_ShouldPreserveOriginalResponse(
-        TicketPriority priority)
+        TicketPriority priority, int expectedMinutes)
     {
-        // Friday evening plus 24 elapsed hours crosses into Saturday.
+        // Elapsed-time deadlines use UTC, including the weekend.
         var created = new DateTimeOffset(2026, 12, 11, 20, 15, 0, TimeSpan.FromHours(3));
         var owner = Account(OperationalRoles.Requester);
         var first = Account(OperationalRoles.Technician);
@@ -23,8 +23,8 @@ public sealed class TicketResponseDeadlineTests
             new TicketCreationInput("Campus network issue", "Synthetic connectivity issue affecting multiple users.",
                 "Engineering laboratory", TicketCategory.NetworkAndConnectivity, TicketImpact.MultipleUsers),
             owner.Id, created);
-        var deadline = created.ToUniversalTime().AddHours(24);
-        var responseAt = deadline.AddTicks(1);
+        var deadline = created.ToUniversalTime().AddHours(12);
+        var responseAt = created.ToUniversalTime().AddMinutes(expectedMinutes).AddTicks(1);
 
         void AssertResponsePreserved(DateTimeOffset? expected)
         {
@@ -38,10 +38,11 @@ public sealed class TicketResponseDeadlineTests
         AssertResponsePreserved(null);
         ticket.ChangeClassification(TicketCategory.HardwareAndPeripherals, priority, coordinator.Id, created.AddMinutes(10));
         Assert.Equal(priority, ticket.Priority);
+        deadline = created.ToUniversalTime().AddMinutes(expectedMinutes);
         AssertResponsePreserved(null);
-        ticket.AssignTechnician(first, coordinator.Id, created.AddHours(1));
+        ticket.AssignTechnician(first, coordinator.Id, created.AddMinutes(11));
         AssertResponsePreserved(null);
-        ticket.ReassignTechnician(first, replacement, coordinator.Id, created.AddHours(2));
+        ticket.ReassignTechnician(first, replacement, coordinator.Id, created.AddMinutes(12));
         Assert.Equal<Guid?>(replacement.Id, ticket.TechnicianId);
         AssertResponsePreserved(null);
         var version = ticket.Version;

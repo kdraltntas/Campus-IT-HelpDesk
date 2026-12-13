@@ -76,11 +76,11 @@ public sealed class TicketClassificationTests
     }
 
     [Theory]
-    [InlineData(TicketPriority.Low)]
-    [InlineData(TicketPriority.High)]
-    [InlineData(TicketPriority.Critical)]
+    [InlineData(TicketPriority.Low, 1440)]
+    [InlineData(TicketPriority.High, 240)]
+    [InlineData(TicketPriority.Critical, 30)]
     public void ChangeClassification_ValidPriority_ShouldUpdateAndAudit(
-        TicketPriority priority)
+        TicketPriority priority, int expectedMinutes)
     {
         var ticket = CreateTicket();
         var actorId = Guid.NewGuid();
@@ -95,12 +95,22 @@ public sealed class TicketClassificationTests
             TicketCategory.NetworkAndConnectivity,
             ticket.Category);
         Assert.Equal(TicketStatus.Open, ticket.Status);
-        Assert.Equal(deadline, ticket.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.AddMinutes(expectedMinutes), ticket.ResponseDeadlineUtc);
         Assert.Equal(TicketImpact.MultipleUsers, ticket.Impact);
         Assert.NotEqual(version, ticket.Version);
         Assert.NotEqual(Guid.Empty, ticket.Version);
 
-        var entry = Assert.Single(entries);
+        Assert.Equal(2, entries.Count);
+        var entry = Assert.Single(entries, x => x.OperationType == "ModifyPriority");
+        var deadlineEntry = Assert.Single(entries, x => x.OperationType == "ModifyResponseDeadline");
+        Assert.NotEqual(Guid.Empty, deadlineEntry.Id);
+        Assert.NotEqual(entry.Id, deadlineEntry.Id);
+        Assert.Equal(ticket.Id, deadlineEntry.TicketId);
+        Assert.Equal(actorId, deadlineEntry.ActorId);
+        Assert.Equal(ChangedAt.ToUniversalTime(), deadlineEntry.TimestampUtc);
+        Assert.Equal(TimeSpan.Zero, deadlineEntry.TimestampUtc.Offset);
+        Assert.Equal(deadline.ToString("O", System.Globalization.CultureInfo.InvariantCulture), deadlineEntry.PreviousValue);
+        Assert.Equal(CreatedAt.AddMinutes(expectedMinutes).ToString("O", System.Globalization.CultureInfo.InvariantCulture), deadlineEntry.NewValue);
 
         Assert.NotEqual(Guid.Empty, entry.Id);
         Assert.Equal(ticket.Id, entry.TicketId);
@@ -138,7 +148,7 @@ public sealed class TicketClassificationTests
         Assert.Equal(TicketImpact.MultipleUsers, ticket.Impact);
         Assert.Equal(CreatedAt, ticket.CreatedAtUtc);
         Assert.Equal(
-            CreatedAt.AddHours(24),
+            CreatedAt.AddMinutes(30),
             ticket.ResponseDeadlineUtc);
 
         Assert.Null(ticket.TechnicianId);
@@ -148,7 +158,10 @@ public sealed class TicketClassificationTests
         Assert.Null(ticket.ClosedAtUtc);
         Assert.NotEqual(version, ticket.Version);
 
-        Assert.Equal(2, entries.Count);
+        Assert.Equal(3, entries.Count);
+        var deadlineEntry = Assert.Single(entries, x => x.OperationType == "ModifyResponseDeadline");
+        Assert.Equal(CreatedAt.AddHours(12).ToString("O", System.Globalization.CultureInfo.InvariantCulture), deadlineEntry.PreviousValue);
+        Assert.Equal(CreatedAt.AddMinutes(30).ToString("O", System.Globalization.CultureInfo.InvariantCulture), deadlineEntry.NewValue);
 
         var categoryEntry = Assert.Single(
             entries, x => x.OperationType == "ModifyCategory");
@@ -214,7 +227,7 @@ public sealed class TicketClassificationTests
         Assert.Empty(entries);
         Assert.Equal(version, ticket.Version);
         Assert.Equal(
-            CreatedAt.AddHours(24),
+            CreatedAt.AddHours(12),
             ticket.ResponseDeadlineUtc);
     }
 }

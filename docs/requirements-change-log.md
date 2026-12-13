@@ -19,8 +19,8 @@ This register records controlled changes to the approved initial academic MVP ba
 | Increment / priority | INC-05 / Must Have (High) |
 | Estimated effort | 5 story points (planning estimate) |
 | Planned dates | Not separately allocated; existing planned dates unchanged |
-| Implementation status | In Progress — TDD preparation |
-| Verification status | Pending; no completed implementation or regression claimed |
+| Implementation status | In Progress — SLA domain implementation; controlled escalation and cross-layer verification pending |
+| Verification status | RED A and GREEN A unit evidence recorded below; integration and full regression pending |
 
 ### Previous requirement and rationale
 
@@ -53,3 +53,11 @@ UR-02/03/05/08; SR-02/04/07/15/18/19/23 (revision as applicable); SR-11/16/17/20
 AC-CR-01-01–13 are specified in CIHD-48: default deadline, all priority durations, pre-response recalculation, post-response preservation, coordinator permissions, valid technician escalation, rejection rules, timing boundaries, lifecycle invariants, atomic audit, failure/concurrency integrity, authorized presentation and legacy compatibility. All remain pending verification.
 
 TDD-CR-01-A covers revised SLA behavior; TDD-CR-01-B covers controlled technician escalation. Identify obsolete expectations including AC-SR-07-03/05, AC-SR-15-01–03, AC-US-12-01/09 and TV-19/36/46/52. Preserve existing revisions, explicitly document intentionally revised expectations, and execute focused domain, persistence, HTTP and acceptance tests and full Release regression. Revalidate current account/assignment and concurrency, including competing start-work and priority changes, reassignment and escalation, and history-write rollback. Record actual RED/GREEN/REFACTOR evidence, review, PR/main CI and merge verification after execution. No completed post-baseline change is claimed at this preparation checkpoint.
+
+### TDD-CR-01-A — Domain SLA evidence
+
+- RED: `d2ce9c1d319c82b4c887f4242f4b024c92855850`; eight SLA cases compiled; six expected assertion failures and two passes. Local TRX: `TestResults/CIHD-48/RedA/cihd-48-sla-red.trx`.
+- Initial GREEN attempt: all eight unchanged SLA tests passed, but the Release unit regression returned 241/250 passed. Nine failures came from two legacy test methods (one assignment case and eight reassignment theory cases). Both fixtures explicitly reprioritize to Critical before assignment. Their superseded 24-hour assertions were incorrectly replaced with the Medium 12-hour default instead of the applicable Critical 30-minute deadline. Local TRX: `TestResults/CIHD-48/GreenA/cihd-48-sla-green.trx`. This was a local test-expectation defect, not a failed CI run.
+- GREEN recovery: corrected only the two literal deadline expectations to creation + 30 minutes. Existing state-preservation, history and authorization assertions and all eight original RED tests were retained. The unchanged eight SLA cases passed within the Release unit regression (250/250 passed). Local TRX: `TestResults/CIHD-48/GreenA-Recovery/cihd-48-sla-green-recovery.trx`. This is local unit evidence, not integration, CI or release verification.
+- Intentionally superseded unit expectations: TicketCreationTests (default 12h); TicketAssignmentTests and TicketReassignmentTests (preserve the applicable Critical 30-minute deadline); TicketClassificationTests (pre-response reprioritization and deadline audit); TicketResponseDeadlineTests (priority-specific applicable deadline, preserved lifecycle and strict-boundary checks). Original assertions remain in the baseline revision. Evaluator-only fixtures with explicit stored deadlines remain valid.
+- Implementation: central private elapsed-time deadline calculation in Ticket; pre-response priority changes create ModifyResponseDeadline history only when the stored deadline changes; existing classification history and version behavior reused. No separate REFACTOR revision required for this change. Controlled escalation, persistence/HTTP verification, normative documentation updates and full regression remain pending.
