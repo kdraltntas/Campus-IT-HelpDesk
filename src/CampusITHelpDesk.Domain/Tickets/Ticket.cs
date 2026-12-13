@@ -367,11 +367,20 @@ public sealed class Ticket
     }
 
     public static bool CanAutoClose(TicketStatus status, DateTimeOffset? latestResolvedAt, DateTimeOffset now) =>
-        false;
+        status == TicketStatus.Resolved && latestResolvedAt.HasValue &&
+        now - latestResolvedAt.Value > TimeSpan.FromHours(72);
 
     public IReadOnlyList<TicketHistoryEntry> AutoClose(DateTimeOffset closedAt)
     {
-        throw new InvalidOperationException("Automatic closure is not implemented.");
+        if (!CanAutoClose(Status, LatestResolvedAtUtc, closedAt))
+            throw new InvalidOperationException("Automatic closure requires a Resolved ticket with an expired reopening period.");
+
+        var utc = closedAt.ToUniversalTime();
+        var entry = TicketHistoryEntry.ForAutomaticClosure(this, utc);
+        Status = TicketStatus.Closed;
+        ClosedAtUtc = utc;
+        Version = Guid.NewGuid();
+        return new[] { entry };
     }
 
     public static bool CanReopen(TicketStatus status, Guid requesterId, Guid actorId) =>

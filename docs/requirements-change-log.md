@@ -141,3 +141,10 @@ UR-03/06/07/08; SR-10/13/18 revised; SR-02/05/14/19/20/23 regression; BR-07/09/1
 
 - Starting revision: `6fe0b9abfa1d93883a4e1f64ef747370f976ae6d`. Added fail-closed compile-time domain contracts only; no operational automatic closure enabled.
 - Focused Release compilation passed; 18 cases, 6 expected assertion failures and 12 passes. Failures demonstrate missing strict-expiry eligibility, valid automatic closure, subsequent resolution and repeat-closure behavior. Passing denial cases alone do not establish implemented guards. Local TRX: `TestResults/CIHD-49/Red/cihd-49-auto-closure-red.trx`. GREEN and cross-layer verification pending.
+
+### TDD-CR-02 GREEN
+
+- RED revision: `a186f21a951aa64763f82abd64357fe380c69d3a`; 18 focused cases compiled, with six expected assertion failures and 12 passes. Original test source and TRX preserved.
+- GREEN: implemented strict elapsed-time eligibility from the latest resolution, guarded automatic closure, actual UTC closure timestamp, one renewed version, and a single AutoCloseTicket history entry. Nullable history actor denotes System only for automatic closure; all ordinary history construction requires a nonempty user identifier. The read contract carries the same nullable actor type. Existing manual close/reopen rules and CR-01 response behavior are unchanged. No separate refactor required at this checkpoint.
+- All 18 unchanged RED cases and the full Release unit suite (288/288) passed. Local TRX: `TestResults/CIHD-49/Green/cihd-49-auto-closure-green.trx`.
+- This is domain and unit verification only. No system closure is scheduled or exposed; the database model/schema migration and check constraint, System actor UI, internal application service, transactional store, worker, migration/restart tests and full integration regression remain pending. Do not deploy this intermediate revision or interpret the unit result as database compatibility or AC-CR-02-01–16 completion.

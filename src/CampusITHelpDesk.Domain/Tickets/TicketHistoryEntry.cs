@@ -10,7 +10,7 @@ public sealed class TicketHistoryEntry
 
     public Guid TicketId { get; private set; }
 
-    public Guid ActorId { get; private set; }
+    public Guid? ActorId { get; private set; }
 
     public string OperationType { get; private set; } = string.Empty;
 
@@ -114,6 +114,11 @@ public sealed class TicketHistoryEntry
         CreateEntry(ticket.Id, actorId, "CloseTicket", closedAt.ToUniversalTime(),
             TicketStatus.Resolved.ToString(), TicketStatus.Closed.ToString());
 
+    internal static TicketHistoryEntry ForAutomaticClosure(
+        Ticket ticket, DateTimeOffset closedAt) =>
+        CreateEntry(ticket.Id, null, "AutoCloseTicket", closedAt.ToUniversalTime(),
+            TicketStatus.Resolved.ToString(), TicketStatus.Closed.ToString());
+
     internal static TicketHistoryEntry ForReopening(
         Ticket ticket, Guid actorId, DateTimeOffset reopenedAt) =>
         CreateEntry(ticket.Id, actorId, "ReopenTicket", reopenedAt.ToUniversalTime(),
@@ -121,12 +126,16 @@ public sealed class TicketHistoryEntry
 
     private static TicketHistoryEntry CreateEntry(
         Guid ticketId,
-        Guid actorId,
+        Guid? actorId,
         string operationType,
         DateTimeOffset timestampUtc,
         string? previousValue,
-        string newValue) =>
-        new()
+        string newValue)
+    {
+        if (operationType == "AutoCloseTicket" ? actorId.HasValue : !actorId.HasValue || actorId == Guid.Empty)
+            throw new ArgumentException("Automatic closure requires a system actor; other operations require a valid user identifier.", nameof(actorId));
+
+        return new TicketHistoryEntry
         {
             Id = Guid.NewGuid(),
             TicketId = ticketId,
@@ -136,4 +145,5 @@ public sealed class TicketHistoryEntry
             PreviousValue = previousValue,
             NewValue = newValue
         };
+    }
 }
