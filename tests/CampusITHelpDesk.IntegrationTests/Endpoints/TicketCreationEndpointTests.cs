@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using CampusITHelpDesk.Domain.Identity;
 using CampusITHelpDesk.Domain.Tickets;
@@ -24,7 +25,8 @@ public sealed class TicketCreationEndpointTests
         Path.GetTempPath(),
         $"cihd-creation-endpoint-{Guid.NewGuid():N}.db");
 
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly Func<WebApplicationFactory<Program>> _startHost;
+    private WebApplicationFactory<Program> _factory;
 
     public TicketCreationEndpointTests(
         WebApplicationFactory<Program> factory)
@@ -60,13 +62,14 @@ public sealed class TicketCreationEndpointTests
             configuration[$"{prefix}:IsActive"] = "true";
         }
 
-        _factory = factory.WithWebHostBuilder(builder =>
+        _startHost = () => factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration((_, config) =>
             {
                 config.AddInMemoryCollection(configuration);
             });
         });
+        _factory = _startHost();
     }
 
     private HttpClient CreateClient() =>
@@ -304,8 +307,10 @@ public sealed class TicketCreationEndpointTests
         }
     }
 
+    [Trait("Reliability", "REL-01")]
     [Theory]
     [InlineData("title")]
+    [InlineData("title-missing")]
     [InlineData("description")]
     [InlineData("location")]
     [InlineData("category-missing")]
@@ -328,6 +333,9 @@ public sealed class TicketCreationEndpointTests
         {
             case "title":
                 fields["Input.Title"] = "abcd";
+                break;
+            case "title-missing":
+                fields.Remove("Input.Title");
                 break;
             case "description":
                 fields["Input.Description"] = new string('x', 19);
@@ -528,6 +536,59 @@ public sealed class TicketCreationEndpointTests
             "Synthetic history failure", html);
 
         await AssertNoTicketsAsync();
+    }
+
+    [Trait("Reliability", "REL-08")]
+    [Theory]
+    [MemberData(nameof(Reliability.Runs), MemberType = typeof(Reliability))]
+    public async Task Restart_ShouldRetainCommittedTicketAndHistory(int run)
+    {
+        var title = $"Campus network issue {run}";
+        using (var client = CreateClient())
+        {
+            await SignInAsync(client, Requester);
+            var fields = ValidFields(await GetTokenAsync(client, Route));
+            fields["Input.Title"] = title;
+            using var created = await PostAsync(client, fields);
+            Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
+        }
+
+        async Task<(Guid Id, string State)> ReadCommittedAsync()
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
+            var ticket = await db.Tickets.AsNoTracking().SingleAsync();
+            var entry = await db.TicketHistoryEntries.AsNoTracking().SingleAsync();
+            var owner = await db.UserAccounts.SingleAsync(x => x.UserName == Requester);
+            Assert.Equal(owner.Id, ticket.RequesterId);
+            Assert.Equal(title, ticket.Title);
+            Assert.NotEqual(Guid.Empty, ticket.Id);
+            Assert.NotEqual(Guid.Empty, ticket.Version);
+            Assert.Equal(TicketStatus.Open, ticket.Status);
+            Assert.Null(ticket.TechnicianId);
+            Assert.Equal(TicketPriority.Medium, ticket.Priority);
+            Assert.Equal(TicketCategory.NetworkAndConnectivity, ticket.Category);
+            Assert.Equal(ticket.CreatedAtUtc.AddHours(12), ticket.ResponseDeadlineUtc);
+            Assert.Equal(ticket.Id, entry.TicketId);
+            Assert.Equal(owner.Id, entry.ActorId);
+            Assert.Equal("CreateTicket", entry.OperationType);
+            Assert.Equal(ticket.CreatedAtUtc, entry.TimestampUtc);
+            return (ticket.Id, JsonSerializer.Serialize(new { ticket, entry }));
+        }
+
+        var before = await ReadCommittedAsync();
+        await _factory.DisposeAsync();
+        _factory = _startHost();
+
+        using var restarted = CreateClient();
+        await SignInAsync(restarted, Requester);
+        using var response = await restarted.GetAsync($"/Tickets/Details/{before.Id}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains(title, html);
+        Assert.Contains(before.Id.ToString(), html);
+        Assert.Contains("Ticket history", html);
+        Assert.Equal(before, await ReadCommittedAsync());
     }
 
     public void Dispose()

@@ -900,7 +900,8 @@ acceptance regression, not a new claimed Red-Green cycle.
 
 The [NVT-02 security report](evidence/security/NVT-02.md) maps these
 checks to SEC-01–18 and the effective role matrix, including CR-01
-escalation and CR-02 system closure. CIHD-39 tracks reliability separately.
+escalation and CR-02 system closure. The [NVT-03 reliability report](evidence/reliability/NVT-03.md)
+covers data integrity and competing writes.
 
 ## Testing
 
@@ -1167,6 +1168,14 @@ Development activities, verification results, and project evidence shall reflect
 ## Performance Verification (NFR-01)
 
 The [NVT-01 measurement report](evidence/performance/NVT-01.md) includes the load driver, reproduction steps, per-run results and environment limitations. Three 20-user runs on local Windows Kestrel met the thresholds. The highest operation-group p95 was 507.80 ms with no unexpected failures in 18,928 measured HTTP requests. Performance under Docker resource limits remains unverified.
+
+## Reliability and Data Integrity (NFR-03)
+
+All eight NVT-03 scenarios passed ten independently seeded SQLite cases
+each. The [verification report](evidence/reliability/NVT-03.md) covers
+competing assignments, closure versus reopening, stale writes, transaction
+rollback, invalid operations and a controlled application-host restart.
+It includes reproduction steps and the scope of the 80 checks.
 
 ## Core Business Logic Coverage Verification (NFR-05)
 
