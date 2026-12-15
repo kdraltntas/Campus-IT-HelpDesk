@@ -203,15 +203,17 @@ public sealed class AuthenticationTests
 
     // AC-US-01-02, AC-US-01-03, SEC-02, SEC-03.
     [Theory]
-    [InlineData("requester-test", "Incorrect-Test-Password")]
-    [InlineData("unknown-test", TestPassword)]
-    [InlineData("inactive-test", TestPassword)]
+    [InlineData("requester-test", false)]
+    [InlineData("unknown-test", true)]
+    [InlineData("inactive-test", true)]
     public async Task Login_InvalidOrInactiveAccount_ShouldDenyAccess(
         string userName,
-        string password)
+        bool useCorrectPassword)
     {
         using var client = CreateClient();
 
+        // xUnit includes theory arguments in report names.
+        var password = useCorrectPassword ? TestPassword : "Incorrect-Test-Password";
         using var login = await LoginAsync(
             client, userName, password);
 

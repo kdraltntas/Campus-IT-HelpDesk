@@ -458,8 +458,12 @@ public sealed class TicketCreationEndpointTests
         await AssertNoTicketsAsync();
     }
 
-    [Fact]
-    public async Task MissingAntiforgeryToken_ShouldRejectSubmission()
+    // SEC-12 covers both an absent field and a present but invalid token.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MissingOrInvalidAntiforgeryToken_ShouldRejectSubmission(
+        bool includeInvalidToken)
     {
         using var client = CreateClient();
 
@@ -468,7 +472,14 @@ public sealed class TicketCreationEndpointTests
         var fields = ValidFields(
             await GetTokenAsync(client, Route));
 
-        fields.Remove("__RequestVerificationToken");
+        if (includeInvalidToken)
+        {
+            fields["__RequestVerificationToken"] = "invalid-token";
+        }
+        else
+        {
+            fields.Remove("__RequestVerificationToken");
+        }
 
         using var response = await PostAsync(client, fields);
 

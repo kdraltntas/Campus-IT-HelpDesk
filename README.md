@@ -898,9 +898,9 @@ package dependency is introduced by this verification work.
 The existing authorization TDD history is retained. AT-05 is an
 acceptance regression, not a new claimed Red-Green cycle.
 
-Complete security and reliability assessments remain tracked under
-CIHD-38 and CIHD-39. Functional authorization verification does not
-establish full NFR-02 or NFR-03 compliance.
+The [NVT-02 security report](evidence/security/NVT-02.md) maps these
+checks to SEC-01–18 and the effective role matrix, including CR-01
+escalation and CR-02 system closure. CIHD-39 tracks reliability separately.
 
 ## Testing
 
@@ -1100,9 +1100,19 @@ The project uses synthetic demonstration data.
 
 Production university credentials, authentication secrets, private configuration values, and sensitive operational information shall not be committed to the repository.
 
+### Security verification (CIHD-38 / NFR-02)
+
+All 18 defined scenarios passed in the local Release run. The
+[evidence and reproduction steps](evidence/security/NVT-02.md) cover
+authorization, session handling, password storage, output encoding and
+antiforgery checks for all 11 state-changing forms. These results apply
+to the tested workflows and configuration. Production security certification
+is outside this assessment.
+
 ## Project Status
 
-The project is currently in the first product development increment (INC-01).
+The following status snapshot records the first product development increment
+(INC-01). See the individual verification reports for subsequent results.
 
 Completed activities:
 
