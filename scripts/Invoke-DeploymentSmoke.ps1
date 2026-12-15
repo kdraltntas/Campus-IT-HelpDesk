@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $env:GIT_PAGER = 'cat'
+. (Join-Path $PSScriptRoot 'DeploymentSmokeChecks.ps1')
 function Git { & git.exe --no-pager @args; if ($LASTEXITCODE -ne 0) { throw "Git failed: $args" } }
 function Docker {
     $old = $ErrorActionPreference
@@ -129,7 +130,7 @@ function Sign-In([string]$User,[string]$Role,[Security.SecureString]$Password) {
     try {
         $html = Post-Form $session '/Account/Login' @{'Input.UserName'=$User;'Input.Password'=$plain;'__RequestVerificationToken'=(Get-Hidden $login '__RequestVerificationToken')}
     } finally { $plain = $null }
-    if ($html -notmatch 'You are signed in to the Campus IT Help Desk\.' -or $html -notmatch ('Role:\s*'+[regex]::Escape($Role)+'\b')) { throw "Authentication failed for synthetic $Role account." }
+    Assert-SmokeSession $html $Role
     return ,$session
 }
 function Assert-Ticket([string]$Html,[string]$Status) {
@@ -180,9 +181,7 @@ try {
     $step='DEP-04'; $title="Deployment smoke $Project"
     $form=Get-Page $requester '/Tickets/Create'
     $html=Post-Form $requester '/Tickets/Create' @{'Input.Title'=$title;'Input.Description'='Synthetic deployment verification ticket with sufficient detail.';'Input.Category'='NetworkAndConnectivity';'Input.Location'='Synthetic deployment environment';'Input.Impact'='Individual';'__RequestVerificationToken'=(Get-Hidden $form '__RequestVerificationToken')}
-    $match=[regex]::Match($html,'(?is)Ticket submitted successfully\.\s*Ticket ID:\s*<strong>([0-9a-f-]{36})</strong>')
-    if (-not $match.Success) { throw 'Creation confirmation missing.' }
-    $ticketId=([guid]$match.Groups[1].Value).ToString(); $results.TicketId=$ticketId
+    $ticketId=Get-SmokeSubmittedTicketId $html; $results.TicketId=$ticketId
     $detailPath="/Tickets/Details/$ticketId"; $details=Get-Page $requester $detailPath
     Assert-Ticket $details 'Open'; Pass 'DEP-04' "Created and retrieved ticket $ticketId."
     $step='DEP-05'; $assignPath="/Tickets/Assign/$ticketId"; $form=Get-Page $coordinator $assignPath
@@ -196,7 +195,7 @@ try {
     if ($historyIds.Count -lt 2) { throw 'Expected creation and assignment history.' }
     Pass 'DEP-05' 'Authorized assignment, technician identity and history verified.'
     $step='DEP-06'; $dash=Get-Page $coordinator '/Operations/Dashboard'
-    if ($dash -notmatch 'Operational Dashboard' -or $dash -notmatch 'id="status-Assigned"[^>]*>\s*1\s*</td>') { throw 'Dashboard did not show the expected Assigned ticket count.' }
+    Assert-SmokeOperationsDashboard $dash
     Pass 'DEP-06' 'Authorized operational dashboard shows one Assigned ticket.'
     $step='DEP-07'; Compose restart web
     $restartWatch=[Diagnostics.Stopwatch]::StartNew(); $null=Ready $restartWatch
