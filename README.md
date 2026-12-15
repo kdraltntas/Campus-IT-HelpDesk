@@ -1177,6 +1177,15 @@ competing assignments, closure versus reopening, stale writes, transaction
 rollback, invalid operations and a controlled application-host restart.
 It includes reproduction steps and the scope of the 80 checks.
 
+## Usability Evaluation (NFR-04)
+
+Three participants attempted 15 tasks across the Requester, Technician
+and Coordinator roles. At least 14 attempts met the success criteria
+(93.33%). The [NVT-04 report](evidence/usability/NVT-04.md) explains
+the combined timing for the first two tasks and the separate follow-up.
+The [improvement plan](evidence/usability/NVT-04.md#improvement-plan)
+prioritizes recovery from validation errors and clearer action feedback.
+
 ## Core Business Logic Coverage Verification (NFR-05)
 
 At main revision 931556394af885bbf49992956a02eaee95080c15, CI #53 yielded 783/783 passing tests and 390/395 (98.73%) combined Domain line coverage. The wider Domain + Application scope achieved 1039/1059 (98.11%). The approved minimum is 80%. See [scope, evidence, and reproduction](docs/testing-infrastructure.md#final-core-business-logic-coverage--cihd-41--nvt-05). Coverage is structural evidence, not a release-readiness claim.
