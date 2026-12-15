@@ -3,16 +3,25 @@
 @using CampusITHelpDesk.Domain.Tickets
 @using CampusITHelpDesk.Web.Pages.Tickets
 @{
-    ViewData["Title"] = "Operational Dashboard";
+    ViewData["Title"] = "Operations Dashboard";
     var statistics = Model.Statistics;
 }
 
 <div class="container py-3">
-    <h1 class="h2">Operational Dashboard</h1>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h1 class="h2 mb-0">Operations Dashboard</h1>
+        <a asp-page="/Tickets/Index" class="btn btn-primary">View all tickets</a>
+    </div>
 
     <p class="text-secondary">
         Monitor ticket distributions, urgent requests, outstanding responses, and technician workloads.
     </p>
+
+    <nav class="shortcuts" aria-label="Dashboard sections">
+        <a href="#urgent">High and Critical <strong>@statistics.UrgentTickets.Count</strong></a>
+        <a href="#overdue">Overdue <strong>@statistics.OverdueCount</strong></a>
+        <a href="#workloads">Technician workloads</a>
+    </nav>
 
     <div class="row g-3 mb-4">
         <div class="col-md-6">
@@ -31,7 +40,7 @@
                             @foreach (var status in Enum.GetValues<TicketStatus>())
                             {
                                 <tr>
-                                    <th scope="row">@TicketDisplay.Status(status)</th>
+                                    <th scope="row"><span class="tag status-@status">@TicketDisplay.Status(status)</span></th>
                                     <td id="status-@(status)" class="text-end">@statistics.StatusCounts[status]</td>
                                 </tr>
                             }
@@ -57,7 +66,7 @@
                             @foreach (var priority in Enum.GetValues<TicketPriority>())
                             {
                                 <tr>
-                                    <th scope="row">@priority</th>
+                                    <th scope="row"><span class="tag priority-@priority">@priority</span></th>
                                     <td id="priority-@(priority)" class="text-end">@statistics.PriorityCounts[priority]</td>
                                 </tr>
                             }
@@ -68,7 +77,7 @@
         </div>
     </div>
 
-    <section class="card shadow-sm mb-4">
+    <section id="urgent" class="card shadow-sm mb-4">
         <div class="card-body">
             <h2 class="h5">Unresolved High and Critical tickets</h2>
 
@@ -83,8 +92,8 @@
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle">
+                <div class="table-responsive ticket-grid">
+                    <table class="table align-middle">
                         <thead>
                             <tr>
                                 <th scope="col">Ticket</th>
@@ -98,7 +107,7 @@
                             @foreach (var ticket in statistics.UrgentTickets)
                             {
                                 <tr data-urgent-ticket-id="@ticket.Id">
-                                    <td class="text-break">
+                                    <td data-label="Ticket" class="text-break">
                                         <a asp-page="/Tickets/Details"
                                            asp-route-id="@ticket.Id">
                                             @ticket.Title
@@ -107,19 +116,19 @@
                                             @ticket.Id
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Priority">
                                         @if (ticket.Priority == TicketPriority.Critical)
                                         {
-                                            <span class="badge text-bg-danger">Critical</span>
+                                            <span class="tag priority-Critical">Critical</span>
                                         }
                                         else
                                         {
-                                            <span class="badge text-bg-warning">High</span>
+                                            <span class="tag priority-High">High</span>
                                         }
                                     </td>
-                                    <td>@TicketDisplay.Status(ticket.Status)</td>
-                                    <td>@(ticket.TechnicianName ?? "Unassigned")</td>
-                                    <td>@TicketDisplay.Timestamp(ticket.CreatedAtUtc)</td>
+                                    <td data-label="Status"><span class="tag status-@ticket.Status">@TicketDisplay.Status(ticket.Status)</span></td>
+                                    <td data-label="Technician">@(ticket.TechnicianName ?? "Unassigned")</td>
+                                    <td data-label="Created (UTC)">@TicketDisplay.Timestamp(ticket.CreatedAtUtc)</td>
                                 </tr>
                             }
                         </tbody>
@@ -129,7 +138,7 @@
         </div>
     </section>
 
-    <section class="card shadow-sm mb-4">
+    <section id="overdue" class="card shadow-sm mb-4">
         <div class="card-body">
             <h2 class="h5">
                 Currently overdue tickets
@@ -147,8 +156,8 @@
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle">
+                <div class="table-responsive ticket-grid">
+                    <table class="table align-middle">
                         <thead>
                             <tr>
                                 <th scope="col">Ticket</th>
@@ -161,7 +170,7 @@
                             @foreach (var ticket in statistics.OverdueTickets)
                             {
                                 <tr data-ticket-id="@ticket.Id">
-                                    <td class="text-break">
+                                    <td data-label="Ticket" class="text-break">
                                         <a asp-page="/Tickets/Details"
                                            asp-route-id="@ticket.Id">
                                             @ticket.Title
@@ -170,9 +179,9 @@
                                             @ticket.Id
                                         </div>
                                     </td>
-                                    <td>@TicketDisplay.Status(ticket.Status)</td>
-                                    <td>@ticket.Priority</td>
-                                    <td>@TicketDisplay.Timestamp(ticket.ResponseDeadlineUtc)</td>
+                                    <td data-label="Status"><span class="tag status-@ticket.Status">@TicketDisplay.Status(ticket.Status)</span></td>
+                                    <td data-label="Priority"><span class="tag priority-@ticket.Priority">@ticket.Priority</span></td>
+                                    <td data-label="Response deadline">@TicketDisplay.Timestamp(ticket.ResponseDeadlineUtc)</td>
                                 </tr>
                             }
                         </tbody>
@@ -182,7 +191,7 @@
         </div>
     </section>
 
-    <section class="card shadow-sm mb-4">
+    <section id="workloads" class="card shadow-sm mb-4">
         <div class="card-body">
             <h2 class="h5">Technician workloads</h2>
 
@@ -197,8 +206,8 @@
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle">
+                <div class="table-responsive ticket-grid">
+                    <table class="table align-middle">
                         <thead>
                             <tr>
                                 <th scope="col">Technician</th>
@@ -210,16 +219,16 @@
                             @foreach (var workload in statistics.TechnicianWorkloads)
                             {
                                 <tr data-technician-id="@workload.TechnicianId">
-                                    <th scope="row" class="text-break">
+                                    <th data-label="Technician" scope="row" class="text-break">
                                         @workload.DisplayName
                                         <div class="small fw-normal text-secondary">
                                             @workload.TechnicianId
                                         </div>
                                     </th>
-                                    <td id="technician-state-@(workload.TechnicianId)">
+                                    <td data-label="Account status" id="technician-state-@(workload.TechnicianId)">
                                         @(workload.IsActive ? "Active" : "Inactive")
                                     </td>
-                                    <td id="workload-@(workload.TechnicianId)"
+                                    <td data-label="Active workload" id="workload-@(workload.TechnicianId)"
                                         class="text-end">@workload.ActiveTicketCount</td>
                                 </tr>
                             }
@@ -229,10 +238,6 @@
             }
         </div>
     </section>
-
-    <a asp-page="/Tickets/Index" class="btn btn-outline-primary">
-        View all tickets
-    </a>
 
     <a asp-page="/Dashboard" class="btn btn-outline-secondary">
         Back to Dashboard

@@ -1,66 +1,40 @@
 @page
 @model CampusITHelpDesk.Web.Pages.DashboardModel
+@using CampusITHelpDesk.Domain.Identity
 @{
     ViewData["Title"] = "Dashboard";
+    var requester = User.IsInRole(OperationalRoles.Requester);
+    var coordinator = User.IsInRole(OperationalRoles.Coordinator);
 }
 
-<div class="container py-3">
-    <h1 class="h2">Dashboard</h1>
+@if (Model.CreatedTicketId is Guid ticketId)
+{
+    <partial name="_TicketConfirmation" model='("Ticket submitted successfully.", ticketId)' />
+}
 
-    <p class="lead">
-        Welcome, @User.Identity?.Name.
-    </p>
-
-    <div class="card shadow-sm mb-3">
-        <div class="card-body">
-            <h2 class="h5">Your session</h2>
-
-            <p class="mb-1">
-                Role:
-                @User.FindFirst(
-                    System.Security.Claims.ClaimTypes.Role)?.Value
-            </p>
-
-            <p class="text-secondary mb-0">
-                You are signed in to the Campus IT Help Desk.
-            </p>
+<section class="campus">
+    <div>
+        <h1 class="eyebrow">Dashboard</h1>
+        <p class="headline">Welcome, @User.Identity?.Name.</p>
+        <div class="actions">
+            @if (requester)
+            {
+                <a asp-page="/Tickets/Create" class="btn btn-light">Create a support ticket</a>
+            }
+            @if (coordinator)
+            {
+                <a asp-page="/Operations/Dashboard" class="btn btn-light">View operational dashboard</a>
+            }
+            <a asp-page="/Tickets/Index" class="btn @(requester || coordinator ? "btn-outline-light" : "btn-light")">View tickets</a>
         </div>
     </div>
+</section>
 
-    @if (User.IsInRole(
-        CampusITHelpDesk.Domain.Identity.OperationalRoles.Requester))
-    {
-        @if (Model.CreatedTicketId is Guid ticketId)
-        {
-            <div class="alert alert-success" role="status">
-                Ticket submitted successfully.
-                Ticket ID: <strong>@ticketId</strong>
-            </div>
-        }
-
-        <div class="mb-3">
-            <a asp-page="/Tickets/Create" class="btn btn-primary">
-                Create a support ticket
-            </a>
-        </div>
-    }
-
-    @if (User.IsInRole(
-        CampusITHelpDesk.Domain.Identity.OperationalRoles.Coordinator))
-    {
-        <div class="mb-3">
-            <a asp-page="/Operations/Dashboard" class="btn btn-primary">
-                View operational dashboard
-            </a>
-        </div>
-    }
-
-    <div class="mb-3">
-        <a asp-page="/Tickets/Index" class="btn btn-outline-primary">
-            View tickets
-        </a>
+<section class="session">
+    <div>
+        <h2 class="h5">Your session</h2>
+        <p class="mb-0">Role: @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
     </div>
-
     <form method="post"
           asp-page="/Account/Logout"
           asp-antiforgery="true">
@@ -68,4 +42,4 @@
             Sign out
         </button>
     </form>
-</div>
+</section>

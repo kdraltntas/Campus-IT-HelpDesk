@@ -1,20 +1,34 @@
 @page "{id:guid}"
 @model CampusITHelpDesk.Web.Pages.Tickets.ResolveModel
+@using CampusITHelpDesk.Domain.Tickets
 @{
+    var invalid = Model.ResolutionNote is not null;
     ViewData["Title"] = "Resolve ticket";
 }
 
-<div class="container py-3">
+<div class="ticket-form">
     <h1 class="h2">Resolve ticket</h1>
     <p class="lead text-break">@Model.TicketTitle</p>
     <form method="post" asp-page="./Resolve" asp-route-id="@Model.TicketId">
         <input asp-for="ExpectedVersion" type="hidden" />
         <div class="mb-3">
             <label for="ResolutionNote" class="form-label">Resolution note</label>
-            <textarea id="ResolutionNote" name="ResolutionNote" class="form-control" rows="5"
-                      aria-describedby="resolution-help" required></textarea>
+            <textarea id="ResolutionNote" name="ResolutionNote" rows="5" required
+                      class="form-control @(invalid ? "is-invalid" : null)"
+                      aria-invalid="@(invalid ? "true" : null)" autofocus="@invalid"
+                      aria-describedby="@(invalid ? "resolution-error resolution-help" : "resolution-help")">
+@Model.ResolutionNote</textarea>
+            @if (invalid)
+            {
+                <div id="resolution-error" class="invalid-feedback" role="alert">
+                    Add more detail. Use at least @TicketInputValidator.MinimumResolutionNoteLength non-whitespace characters.
+                </div>
+            }
             <div id="resolution-help" class="form-text">
-                Describe the solution using at least 20 non-whitespace characters.
+                @if (!invalid)
+                {
+                    <text>Describe the solution using at least @TicketInputValidator.MinimumResolutionNoteLength non-whitespace characters.</text>
+                }
                 Spaces, tabs and line breaks do not count toward the minimum.
             </div>
         </div>

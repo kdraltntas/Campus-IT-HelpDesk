@@ -366,6 +366,9 @@ public sealed class TicketTrackingSecurityTests
         Assert.Contains("Ticket submitted successfully", dashboardHtml);
         Assert.Contains(ticket.Id.ToString(), dashboardHtml);
         Assert.Contains("View tickets", dashboardHtml);
+        Assert.True(dashboardHtml.IndexOf("Ticket submitted successfully", StringComparison.Ordinal) <
+          dashboardHtml.IndexOf("Your session", StringComparison.Ordinal));
+        Assert.DoesNotContain("Ticket submitted successfully", await client.GetStringAsync("/Dashboard"));
 
         using var list = await client.GetAsync(ListRoute);
 

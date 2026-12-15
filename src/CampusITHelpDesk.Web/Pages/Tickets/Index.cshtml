@@ -20,7 +20,7 @@
     </div>
 
     <p class="text-secondary">
-        Tickets available within your authorized access scope.
+        @Model.Tickets.Count @(Model.Tickets.Count == 1 ? "ticket" : "tickets")
     </p>
 
     @if (Model.Tickets.Count == 0)
@@ -34,9 +34,8 @@
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <caption>Authorized support tickets</caption>
+        <div class="table-responsive ticket-grid">
+            <table class="table align-middle" aria-label="Authorized support tickets">
                 <thead>
                     <tr>
                         <th scope="col">Ticket</th>
@@ -52,7 +51,7 @@
                     @foreach (var ticket in Model.Tickets)
                     {
                         <tr>
-                            <td class="text-break">
+                            <td data-label="Ticket" class="text-break">
                                 <a asp-page="./Details"
                                    asp-route-id="@ticket.Id">
                                     @ticket.Title
@@ -61,12 +60,12 @@
                                     @ticket.Id
                                 </div>
                             </td>
-                            <td>@TicketDisplay.Category(ticket.Category)</td>
-                            <td>@TicketDisplay.Status(ticket.Status)</td>
-                            <td>@ticket.Priority</td>
-                            <td>@TicketDisplay.Technician(ticket)</td>
-                            <td>@TicketDisplay.Outcome(ticket.ResponseOutcome)</td>
-                            <td>@TicketDisplay.Timestamp(ticket.CreatedAtUtc)</td>
+                            <td data-label="Category">@TicketDisplay.Category(ticket.Category)</td>
+                            <td data-label="Status" class="status-@ticket.Status">@TicketDisplay.Status(ticket.Status)</td>
+                            <td data-label="Priority"><span class="tag priority-@ticket.Priority">@ticket.Priority</span></td>
+                            <td data-label="Technician">@TicketDisplay.Technician(ticket)</td>
+                            <td data-label="Response" class="outcome-@ticket.ResponseOutcome">@TicketDisplay.Outcome(ticket.ResponseOutcome)</td>
+                            <td data-label="Created">@TicketDisplay.Timestamp(ticket.CreatedAtUtc)</td>
                         </tr>
                     }
                 </tbody>

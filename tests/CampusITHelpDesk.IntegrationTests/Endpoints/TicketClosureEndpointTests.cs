@@ -845,7 +845,7 @@ public sealed class TicketClosureEndpointTests
         {
             var html = await GetPageAsync(client, DetailsRoute(seed.TicketId));
             Assert.Contains("Automatically closed", html);
-            Assert.Contains("<td class=\"text-break\">System</td>", html);
+            Assert.Contains("<td data-label=\"Actor ID\" class=\"text-break\">System</td>", html);
             Assert.DoesNotContain(CloseRoute(seed.TicketId), html);
             Assert.DoesNotContain($"/Tickets/Reopen/{seed.TicketId}", html);
             using var get = await client.GetAsync($"/Tickets/AutoClose/{seed.TicketId}");

@@ -1,48 +1,67 @@
-﻿/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-for details on configuring this project to bundle and minify static web assets. */
-
-a.navbar-brand {
-  white-space: normal;
-  text-align: center;
-  word-break: break-all;
+﻿.skip-link:focus {
+    position: absolute;
+    z-index: 1;
+    background: white;
+    padding: .75rem;
 }
 
-a {
-  color: #0077cc;
+header {
+    border-bottom: 1px solid var(--line);
+    background: white;
 }
 
-.btn-primary {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+nav, footer .container, .destinations, nav ::deep .brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
-.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+nav, footer .container {
+    justify-content: space-between;
+    gap: .75rem;
+    padding-block: 1rem;
 }
 
-.border-top {
-  border-top: 1px solid #e5e5e5;
-}
-.border-bottom {
-  border-bottom: 1px solid #e5e5e5;
-}
-
-.box-shadow {
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+nav ::deep .brand {
+    color: var(--ink);
+    gap: .7rem;
+    font-weight: 750;
+    letter-spacing: -.035em;
+    font-size: 1.2rem;
+    text-decoration: none;
 }
 
-button.accept-policy {
-  font-size: 1rem;
-  line-height: inherit;
+.destinations { gap: .35rem; }
+
+.destinations ::deep a {
+    padding: .65rem .85rem;
+    border-radius: .6rem;
+    color: #41536a;
+    font-size: .925rem;
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+.destinations ::deep a:hover { background: var(--mist); }
+.destinations ::deep a[aria-current] {
+    color: var(--pine);
+    background: #dff3ee;
+    text-decoration: underline;
+    text-underline-offset: .3rem;
+}
+
+main {
+    flex: 1;
+    padding-block: clamp(1rem, 3vw, 2.75rem) 3rem;
+}
+
+footer {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+@media (max-width: 48rem) {
+    .destinations { gap: 0; }
+    .destinations ::deep a { padding: .6rem .45rem; }
 }

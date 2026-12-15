@@ -2,16 +2,17 @@ using CampusITHelpDesk.Application.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
 
 [Authorize(Policy = OperationalAuthorizationPolicies.TechnicianOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class ResolveModel(TicketLifecycleService lifecycleService) : PageModel
+public sealed class ResolveModel(TicketLifecycleService lifecycleService) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
     public string? TicketTitle { get; private set; }
+
+    public string? ResolutionNote { get; private set; }
 
     [BindProperty]
     public Guid ExpectedVersion { get; set; }
@@ -57,19 +58,43 @@ public sealed class ResolveModel(TicketLifecycleService lifecycleService) : Page
         var note = Request.Form["ResolutionNote"][0];
         var outcome = await lifecycleService.ResolveAsync(actor, id, ExpectedVersion, note, cancellationToken);
 
+        if (outcome == TicketLifecycleOutcome.InvalidInput && id != Guid.Empty)
+        {
+            // Recheck visibility before redisplaying the title. Never upgrade a stale version.
+            var details = await lifecycleService.GetResolutionAsync(actor, id, cancellationToken);
+            if (details is null)
+            {
+                return NotFound();
+            }
+
+            if (details.Version != ExpectedVersion)
+            {
+                return ConflictResponse();
+            }
+
+            TicketId = details.Id;
+            TicketTitle = details.Title;
+            ResolutionNote = note ?? string.Empty;
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            return Page();
+        }
+
         return outcome switch
         {
-            TicketLifecycleOutcome.Success => RedirectToPage("./Details", new { id }),
+            TicketLifecycleOutcome.Success => Confirm(id, "Ticket resolved."),
             TicketLifecycleOutcome.Forbidden => Forbid(),
             TicketLifecycleOutcome.NotFound => NotFound(),
-            TicketLifecycleOutcome.InvalidInput => BadRequest("A resolution note must contain at least 20 non-whitespace characters."),
+            TicketLifecycleOutcome.InvalidInput => BadRequest(),
             TicketLifecycleOutcome.InvalidStatus or TicketLifecycleOutcome.Conflict =>
-                new ObjectResult("This ticket changed or cannot be resolved. Reload its details.")
-                { StatusCode = StatusCodes.Status409Conflict },
+                ConflictResponse(),
             TicketLifecycleOutcome.PersistenceFailure =>
                 new ObjectResult("The operation could not be saved. Reload the ticket before retrying.")
                 { StatusCode = StatusCodes.Status503ServiceUnavailable },
             _ => throw new InvalidOperationException("Unexpected lifecycle result.")
         };
     }
+
+    private static ObjectResult ConflictResponse() =>
+        new("This ticket changed or cannot be resolved. Reload its details.")
+        { StatusCode = StatusCodes.Status409Conflict };
 }

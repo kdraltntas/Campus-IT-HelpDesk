@@ -417,6 +417,10 @@ public sealed class TicketReassignmentEndpointTests
         Assert.Contains(DetailsRoute(seed.TicketId),
             response.Headers.Location!.OriginalString);
 
+        var destination = DetailsRoute(seed.TicketId);
+        Assert.Contains("Ticket reassigned.", await GetPageAsync(coordinator, destination));
+        Assert.DoesNotContain("Ticket reassigned.", await GetPageAsync(coordinator, destination));
+
         var saved = await ReadTicketAsync(seed.TicketId);
 
         Assert.Equal<Guid?>(replacementId, saved.TechnicianId);

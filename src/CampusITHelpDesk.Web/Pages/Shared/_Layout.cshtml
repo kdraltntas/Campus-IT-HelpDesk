@@ -1,61 +1,66 @@
+@using CampusITHelpDesk.Domain.Identity
+@using CampusITHelpDesk.Web.Identity
+@{
+    var role = OperationalAuthorizationPolicies.ReadValidatedActor(User)?.Role;
+    var currentPage = ViewContext.RouteData.Values["page"] as string;
+    var tickets = role switch
+    {
+        OperationalRoles.Requester => "My tickets",
+        OperationalRoles.Technician => "Assigned tickets",
+        _ => "All tickets"
+    };
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - CampusITHelpDesk.Web</title>
+    <title>@ViewData["Title"] · Campus IT Help Desk</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CampusITHelpDesk.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">CampusITHelpDesk.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-page="/Dashboard">Dashboard</a>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-page="/Account/Login">Sign in</a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+        <nav class="container" aria-label="Main">
+            <a class="brand" asp-page="@(role is null ? "/Index" : "/Dashboard")">
+                <svg viewBox="0 0 40 40" width="38" height="38" fill="none" aria-hidden="true">
+                    <rect width="40" height="40" rx="11" fill="#12635e"/>
+                    <path d="m6 16 14-8 14 8H6Zm5 4v9m6-9v9m6-9v9m6-9v9M8 32h24" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+                    <circle cx="20" cy="13" r="1.7" fill="#ffda83"/>
+                </svg>
+                Campus IT Help Desk
+            </a>
+            <div class="destinations">
+                @if (role is not null)
+                {
+                    <a asp-page="/Dashboard" aria-current="@(currentPage == "/Dashboard" ? "page" : null)">Dashboard</a>
+                    <a asp-page="/Tickets/Index" aria-current="@(currentPage == "/Tickets/Index" ? "page" : null)">@tickets</a>
+                    @if (role == OperationalRoles.Coordinator)
+                    {
+                        <a asp-page="/Operations/Dashboard" aria-current="@(currentPage == "/Operations/Dashboard" ? "page" : null)">Operations Dashboard</a>
+                    }
+                    @if (role == OperationalRoles.Requester)
+                    {
+                        <a asp-page="/Tickets/Create" aria-current="@(currentPage == "/Tickets/Create" ? "page" : null)">New ticket</a>
+                    }
+                }
+                else if (currentPage != "/Account/Login")
+                {
+                    <a asp-page="/Account/Login">Sign in</a>
+                }
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
+    <main class="container" id="main" tabindex="-1">
+        @RenderBody()
+    </main>
+    <footer>
         <div class="container">
-            &copy; 2026 - CampusITHelpDesk.Web - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            <span>&copy; 2026 Campus IT Help Desk</span>
+            <a asp-page="/Privacy">Privacy</a>
         </div>
     </footer>
 
