@@ -135,9 +135,16 @@ public sealed class TicketResolutionPersistenceTests
         Assert.Equal(before, await fixture.SnapshotAsync());
     }
 
+    [Trait("Reliability", "REL-07")]
     [Theory]
     [InlineData(null)]
     [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("Incomplete")]
+    [InlineData("1234567890123456789")]
+    [InlineData("1234567890 123456789")]
+    [InlineData("123456789012345678\U0001F527")]
+    [InlineData("1234567890123456789\u3000")]
     [InlineData(" \t\r\n\u00A0")]
     [InlineData("1234567890123456789 \t\u2003")]
     public async Task InvalidNote_ShouldNotPersist(string? note)

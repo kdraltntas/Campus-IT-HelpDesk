@@ -16,9 +16,9 @@ public sealed class TicketAssignmentPersistenceTests
     private static readonly DateTimeOffset AssignedAt =
         CreatedAt.AddHours(2);
 
-    private sealed class FixedTimeProvider : TimeProvider
+    private sealed class FixedTimeProvider(int minuteOffset = 0) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => AssignedAt;
+        public override DateTimeOffset GetUtcNow() => AssignedAt.AddMinutes(minuteOffset);
     }
 
     private static TicketAssignmentService Service(
@@ -157,25 +157,37 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.Equal(before, await fixture.SnapshotAsync());
     }
 
+    [Trait("Reliability", "REL-02")]
     [Theory]
     [InlineData(null, true, true)]
     [InlineData(OperationalRoles.Requester, true, true)]
     [InlineData(OperationalRoles.Technician, true, true)]
+    [InlineData(OperationalRoles.Requester, true, true, true)]
+    [InlineData(OperationalRoles.Requester, true, false)]
+    [InlineData(OperationalRoles.Technician, true, true, true)]
+    [InlineData(OperationalRoles.Technician, true, false)]
     [InlineData(OperationalRoles.Coordinator, false, true)]
     [InlineData(OperationalRoles.Coordinator, true, false)]
     [InlineData("Unsupported", true, true)]
     public async Task UnauthorizedActor_ShouldNotReadOrAssign(
-        string? role, bool authenticated, bool active)
+        string? role, bool authenticated, bool active, bool useCoordinatorId = false)
     {
         await using var fixture = await DatabaseFixture.CreateAsync();
         var before = await fixture.SnapshotAsync();
 
         await using var database = fixture.Open();
 
+        // Include mismatched role claims for a real coordinator as well as ordinary users.
+        var actorId = useCoordinatorId ? fixture.Coordinator.AccountId : role switch
+        {
+            OperationalRoles.Requester => fixture.RequesterId,
+            OperationalRoles.Technician => fixture.TechnicianId,
+            _ => fixture.Coordinator.AccountId
+        };
         var actor = role is null
             ? null
             : new AuthorizationActor(
-                fixture.Coordinator.AccountId,
+                actorId,
                 role, authenticated, active);
 
         var service = Service(database);
@@ -311,7 +323,16 @@ public sealed class TicketAssignmentPersistenceTests
     }
 
     [Fact]
-    public async Task CompetingAssignments_ShouldCommitOnlyOneWinner()
+    public Task CompetingAssignments_ShouldCommitOnlyOneWinner() =>
+        VerifyAssignmentsAsync(AssignedAt, together: false);
+
+    [Trait("Reliability", "REL-03")]
+    [Theory]
+    [MemberData(nameof(Reliability.Runs), MemberType = typeof(Reliability))]
+    public Task ConcurrentAssignments_ShouldCommitOnlyOneWinner(int run) =>
+        VerifyAssignmentsAsync(AssignedAt.AddMinutes(run), together: true);
+
+    private static async Task VerifyAssignmentsAsync(DateTimeOffset time, bool together)
     {
         await using var fixture = await DatabaseFixture.CreateAsync();
 
@@ -330,6 +351,7 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.NotNull(second);
         Assert.Equal(fixture.Version, first.Version);
         Assert.Equal(first.Version, second.Version);
+        var creation = await firstDatabase.TicketHistoryEntries.AsNoTracking().SingleAsync();
 
         var firstTechnician = await firstStore.LoadTechnicianAsync(
             fixture.TechnicianId);
@@ -340,21 +362,31 @@ public sealed class TicketAssignmentPersistenceTests
         var firstHistory = first.AssignTechnician(
             firstTechnician,
             fixture.Coordinator.AccountId,
-            AssignedAt);
+            time);
 
         var secondHistory = second.AssignTechnician(
             secondTechnician,
             fixture.Coordinator.AccountId,
-            AssignedAt);
+            time);
 
-        var firstResult = await firstStore.SaveAsync(
+        Task<TicketAssignmentOutcome> SaveFirst() => firstStore.SaveAsync(
             first, firstHistory, fixture.Coordinator.AccountId);
 
-        var secondResult = await secondStore.SaveAsync(
+        Task<TicketAssignmentOutcome> SaveSecond() => secondStore.SaveAsync(
             second, secondHistory, fixture.Coordinator.AccountId);
 
-        Assert.Equal(TicketAssignmentOutcome.Success, firstResult);
-        Assert.Equal(TicketAssignmentOutcome.Conflict, secondResult);
+        var (left, right) = together
+            ? await Reliability.SaveTogetherAsync(SaveFirst, SaveSecond)
+            : (await SaveFirst(), await SaveSecond());
+        var firstWon = left == TicketAssignmentOutcome.Success;
+        if (!together)
+            Assert.True(firstWon);
+        Assert.Equal(TicketAssignmentOutcome.Success, firstWon ? left : right);
+        Assert.Equal(TicketAssignmentOutcome.Conflict, firstWon ? right : left);
+        var winner = firstWon ? first : second;
+        var loser = firstWon ? secondDatabase : firstDatabase;
+        Assert.Equal(EntityState.Detached, loser.Entry(firstWon ? second : first).State);
+        Assert.Equal(0, await loser.SaveChangesAsync());
 
         await using var verification = fixture.Open();
 
@@ -363,25 +395,27 @@ public sealed class TicketAssignmentPersistenceTests
         var history = await verification.TicketHistoryEntries
             .AsNoTracking().ToListAsync();
 
-        Assert.Equal<Guid?>(fixture.TechnicianId, saved.TechnicianId);
+        Assert.Equal<Guid?>(firstWon ? fixture.TechnicianId : fixture.SecondTechnicianId, saved.TechnicianId);
         Assert.Equal(TicketStatus.Assigned, saved.Status);
-        Assert.Equal(first.Version, saved.Version);
+        Assert.NotEqual(fixture.Version, saved.Version);
+        Assert.Equal(winner.Version, saved.Version);
+        Assert.Equal(fixture.RequesterId, saved.RequesterId);
         Assert.Equal(CreatedAt.AddHours(12), saved.ResponseDeadlineUtc);
+        Assert.Equal(JsonSerializer.Serialize(winner), JsonSerializer.Serialize(saved));
         Assert.Equal(3, history.Count);
+        Assert.Equal(JsonSerializer.Serialize(creation),
+            JsonSerializer.Serialize(Assert.Single(history, x => x.Id == creation.Id)));
 
-        foreach (var entry in firstHistory)
+        foreach (var entry in firstWon ? firstHistory : secondHistory)
         {
-            Assert.Contains(history, x => x.Id == entry.Id);
+            var stored = Assert.Single(history, x => x.Id == entry.Id);
+            Assert.Equal(JsonSerializer.Serialize(entry), JsonSerializer.Serialize(stored));
         }
 
-        foreach (var entry in secondHistory)
+        foreach (var entry in firstWon ? secondHistory : firstHistory)
         {
             Assert.DoesNotContain(history, x => x.Id == entry.Id);
         }
-
-        Assert.Equal(
-            EntityState.Detached,
-            secondDatabase.Entry(second).State);
     }
 
     [Theory]
@@ -467,8 +501,10 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.Equal(before, await fixture.SnapshotAsync());
     }
 
-    [Fact]
-    public async Task HistoryInsertFailure_ShouldRollbackEntireAssignment()
+    [Trait("Reliability", "REL-06")]
+    [Theory]
+    [MemberData(nameof(Reliability.Runs), MemberType = typeof(Reliability))]
+    public async Task HistoryInsertFailure_ShouldRollbackEntireAssignment(int run)
     {
         await using var fixture = await DatabaseFixture.CreateAsync();
         var before = await fixture.SnapshotAsync();
@@ -486,7 +522,9 @@ public sealed class TicketAssignmentPersistenceTests
             END;
             """);
 
-        var outcome = await Service(database).AssignAsync(
+        var service = new TicketAssignmentService(
+            new TicketAssignmentStore(database), new FixedTimeProvider(run));
+        var outcome = await service.AssignAsync(
             fixture.Coordinator,
             fixture.TicketId,
             fixture.TechnicianId,
@@ -495,11 +533,25 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.Equal(
             TicketAssignmentOutcome.PersistenceFailure, outcome);
 
+        Assert.Equal(0, await database.SaveChangesAsync());
         Assert.Equal(before, await fixture.SnapshotAsync());
+
+        // With the fault removed, the same original version must still be usable.
+        await database.Database.ExecuteSqlRawAsync("DROP TRIGGER fail_assignment_status_history;");
+        Assert.Equal(TicketAssignmentOutcome.Success, await service.AssignAsync(
+            fixture.Coordinator, fixture.TicketId, fixture.TechnicianId, fixture.Version));
+        await using var verification = fixture.Open();
+        var saved = await verification.Tickets.SingleAsync();
+        Assert.Equal(fixture.TechnicianId, saved.TechnicianId);
+        Assert.Equal(TicketStatus.Assigned, saved.Status);
+        Assert.NotEqual(fixture.Version, saved.Version);
+        Assert.Equal(3, await verification.TicketHistoryEntries.CountAsync());
     }
 
-    [Fact]
-    public async Task ClassificationAfterAssignmentSnapshot_ShouldCauseConflict()
+    [Trait("Reliability", "REL-05")]
+    [Theory]
+    [MemberData(nameof(Reliability.Runs), MemberType = typeof(Reliability))]
+    public async Task ClassificationAfterAssignmentSnapshot_ShouldCauseConflict(int run)
     {
         await using var fixture = await DatabaseFixture.CreateAsync();
         await using var assignmentDatabase = fixture.Open();
@@ -523,7 +575,7 @@ public sealed class TicketAssignmentPersistenceTests
 
         var classificationService = new TicketClassificationService(
             new TicketClassificationStore(classificationDatabase),
-            new FixedTimeProvider());
+            new FixedTimeProvider(run));
 
         var classification = await classificationService.ChangeAsync(
             fixture.Coordinator,
@@ -535,6 +587,18 @@ public sealed class TicketAssignmentPersistenceTests
         Assert.Equal(
             TicketClassificationOutcome.Success, classification);
 
+        await using var verification = fixture.Open();
+        var winner = await verification.Tickets.AsNoTracking().SingleAsync();
+        Assert.NotEqual(fixture.Version, winner.Version);
+        Assert.Equal(TicketStatus.Open, winner.Status);
+        Assert.Null(winner.TechnicianId);
+        Assert.Equal(TicketCategory.AccountAndAccess, winner.Category);
+        Assert.Equal(TicketPriority.High, winner.Priority);
+        Assert.Equal(CreatedAt.AddHours(4), winner.ResponseDeadlineUtc);
+        var operations = await verification.TicketHistoryEntries
+            .Select(entry => entry.OperationType).ToListAsync();
+        Assert.Equal(new[] { "CreateTicket", "ModifyCategory", "ModifyPriority", "ModifyResponseDeadline" },
+            operations.Order(StringComparer.Ordinal));
         var afterClassification = await fixture.SnapshotAsync();
 
         var assignment = await assignmentStore.SaveAsync(

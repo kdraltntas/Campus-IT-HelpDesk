@@ -138,7 +138,16 @@ public sealed class TicketReopeningPersistenceTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task CompetingClosureAndReopening_ShouldCommitOnlyWinner(bool reopenWins)
+    public Task CompetingClosureAndReopening_ShouldCommitOnlyWinner(bool reopenWins) =>
+        VerifyClosureAndReopeningAsync(ClosedAt, reopenWins);
+
+    [Trait("Reliability", "REL-04")]
+    [Theory]
+    [MemberData(nameof(Reliability.Runs), MemberType = typeof(Reliability))]
+    public Task ConcurrentClosureAndReopening_ShouldCommitOnlyOneWinner(int run) =>
+        VerifyClosureAndReopeningAsync(ClosedAt.AddMinutes(run), reopenFirst: null);
+
+    private static async Task VerifyClosureAndReopeningAsync(DateTimeOffset time, bool? reopenFirst)
     {
         await using var fixture = await Fixture.CreateAsync();
         await using var closeDb = fixture.Open();
@@ -148,22 +157,50 @@ public sealed class TicketReopeningPersistenceTests
         var closing = (await closeStore.LoadAsync(fixture.TicketId))!;
         var reopening = (await reopenStore.LoadAsync(fixture.TicketId))!;
         Assert.Equal(closing.Version, reopening.Version);
-        var closeHistory = closing.Close(await closeStore.LoadAccountAsync(fixture.RequesterId), ClosedAt);
+        Assert.Equal(fixture.Version, closing.Version);
+        var originalHistory = await closeDb.TicketHistoryEntries.AsNoTracking()
+            .OrderBy(x => x.Id).ToListAsync();
+        var closeHistory = closing.Close(await closeStore.LoadAccountAsync(fixture.RequesterId), time);
         var reopenHistory = reopening.Reopen(await reopenStore.LoadAccountAsync(fixture.RequesterId),
-            await reopenStore.LoadAccountAsync(fixture.CurrentId), ClosedAt);
+            await reopenStore.LoadAccountAsync(fixture.CurrentId), time);
         Task<TicketLifecycleOutcome> Close() => closeStore.SaveClosureAsync(closing, closeHistory, fixture.RequesterId);
-        Task<TicketLifecycleOutcome> Reopen() => reopenStore.SaveReopeningAsync(reopening, reopenHistory, fixture.RequesterId, ClosedAt);
-        Assert.Equal(TicketLifecycleOutcome.Success, await (reopenWins ? Reopen() : Close()));
-        var committed = await fixture.SnapshotAsync();
-        Assert.Equal(TicketLifecycleOutcome.Conflict, await (reopenWins ? Close() : Reopen()));
-        Assert.Equal(committed, await fixture.SnapshotAsync());
+        Task<TicketLifecycleOutcome> Reopen() => reopenStore.SaveReopeningAsync(reopening, reopenHistory, fixture.RequesterId, time);
+
+        bool reopenWins;
+        if (reopenFirst is bool ordered)
+        {
+            reopenWins = ordered;
+            Assert.Equal(TicketLifecycleOutcome.Success, await (ordered ? Reopen() : Close()));
+            var committed = await fixture.SnapshotAsync();
+            Assert.Equal(TicketLifecycleOutcome.Conflict, await (ordered ? Close() : Reopen()));
+            Assert.Equal(committed, await fixture.SnapshotAsync());
+        }
+        else
+        {
+            var (close, reopen) = await Reliability.SaveTogetherAsync(Close, Reopen);
+            reopenWins = reopen == TicketLifecycleOutcome.Success;
+            Assert.Equal(TicketLifecycleOutcome.Success, reopenWins ? reopen : close);
+            Assert.Equal(TicketLifecycleOutcome.Conflict, reopenWins ? close : reopen);
+        }
+
         var loser = reopenWins ? closeDb : reopenDb;
         Assert.Equal(EntityState.Detached, loser.Entry(reopenWins ? closing : reopening).State);
         Assert.Equal(0, await loser.SaveChangesAsync());
         await using var verification = fixture.Open();
         var saved = await verification.Tickets.SingleAsync();
         Assert.Equal(reopenWins ? TicketStatus.InProgress : TicketStatus.Closed, saved.Status);
-        Assert.Single(await verification.TicketHistoryEntries.Where(x => x.OperationType == "CloseTicket" || x.OperationType == "ReopenTicket").ToListAsync());
+        Assert.NotEqual(fixture.Version, saved.Version);
+        Assert.Equal(fixture.CurrentId, saved.TechnicianId);
+        Assert.Equal(CreatedAt.AddHours(2), saved.InitialResponseAtUtc);
+        Assert.Equal(CreatedAt.AddHours(12), saved.ResponseDeadlineUtc);
+        Assert.Equal(JsonSerializer.Serialize(reopenWins ? reopening : closing), JsonSerializer.Serialize(saved));
+        var history = await verification.TicketHistoryEntries.AsNoTracking()
+            .OrderBy(x => x.Id).ToListAsync();
+        var entry = Assert.Single(history, x => x.OperationType == "CloseTicket" || x.OperationType == "ReopenTicket");
+        var expected = Assert.Single(reopenWins ? reopenHistory : closeHistory);
+        Assert.Equal(JsonSerializer.Serialize(expected), JsonSerializer.Serialize(entry));
+        Assert.Equal(JsonSerializer.Serialize(originalHistory),
+            JsonSerializer.Serialize(history.Where(x => x.Id != entry.Id)));
     }
 
     [Theory]
