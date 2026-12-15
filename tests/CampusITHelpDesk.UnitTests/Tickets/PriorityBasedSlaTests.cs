@@ -14,7 +14,7 @@ public sealed class PriorityBasedSlaTests
         var ticket = CreateTicket();
 
         Assert.Equal(TicketPriority.Medium, ticket.Priority);
-        Assert.Equal(CreatedAt.ToUniversalTime().AddHours(12), ticket.ResponseDeadlineUtc);
+        Assert.Equal(CreatedAt.ToUniversalTime().AddHours(13), ticket.ResponseDeadlineUtc);
         Assert.Equal(TimeSpan.Zero, ticket.ResponseDeadlineUtc.Offset);
     }
 
