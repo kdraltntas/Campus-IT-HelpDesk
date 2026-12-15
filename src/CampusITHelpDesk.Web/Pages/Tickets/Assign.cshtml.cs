@@ -2,7 +2,6 @@ using CampusITHelpDesk.Application.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
@@ -10,7 +9,7 @@ namespace CampusITHelpDesk.Web.Pages.Tickets;
 [Authorize(Policy = OperationalAuthorizationPolicies.CoordinatorOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class AssignModel(
-    TicketAssignmentService assignmentService) : PageModel
+    TicketAssignmentService assignmentService) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
 
@@ -105,7 +104,7 @@ public sealed class AssignModel(
         switch (outcome)
         {
             case TicketAssignmentOutcome.Success:
-                return RedirectToPage("./Details", new { id });
+                return Confirm(id, "Technician assigned.");
 
             case TicketAssignmentOutcome.Forbidden:
                 return Forbid();

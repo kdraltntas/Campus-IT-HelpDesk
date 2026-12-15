@@ -1,31 +1,255 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+:root {
+    --ink: #152e43;
+    --muted: #506277;
+    --line: #d9e4e8;
+    --mist: #f3f7f8;
+    --pine: #075b57;
+    --shadow: 0 6px 22px #1b425508;
 }
 
 body {
-  margin-bottom: 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    background: var(--mist);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    overflow-wrap: anywhere;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a { color: var(--pine); text-underline-offset: .18em; }
+a:hover { color: #073948; }
+:is(a, button, input, textarea, select, [tabindex]):focus-visible,
+.form-control:focus, .form-select:focus {
+    outline: 3px solid #1563cc;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, .h2, .h3, .h5, .h6 { font-weight: 700; letter-spacing: -.025em; }
+.h5 { margin-bottom: 1rem; }
+.text-secondary, .form-text, dt { color: var(--muted) !important; }
+.text-danger, .invalid-feedback, .field-validation-error { color: #ad2438 !important; }
+.lead { color: var(--muted); font-weight: 450; }
+.eyebrow {
+    font-size: .82rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: .11em;
+    color: var(--pine);
+    margin-bottom: .65rem;
+}
+
+.btn {
+    border-radius: .6rem;
+    padding: .65rem 1.05rem;
+    font-weight: 600;
+    white-space: normal;
+}
+
+.btn-primary, .btn-outline-primary:hover {
+    background: #096961;
+    border-color: #096961;
+    color: white;
+}
+
+.btn-primary:hover, .btn-primary:active {
+    background: #054842;
+    border-color: #054842;
+}
+
+.btn-outline-primary { color: var(--pine); border-color: var(--pine); }
+.btn-outline-secondary { color: #3b5167; border-color: #97adbc; }
+.btn-outline-secondary:hover { background: #354c60; color: white; }
+.btn-light { color: #124247; }
+
+.card, .session, .login, .ticket-form, .ticket-grid {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+}
+
+.card-body, .session, .ticket-form { padding: clamp(1rem, 2.3vw, 1.8rem); }
+.card { min-width: 0; }
+.card-body { min-width: 0; }
+dd { margin-bottom: .85rem; }
+
+.actions, .session, .shortcuts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.session { justify-content: space-between; margin-top: 1.4rem; }
+.session .h5 { margin-bottom: .25rem; }
+.shortcuts { margin-block: 1.5rem; }
+.shortcuts a {
+    padding: .65rem 1rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    font-weight: 600;
+}
+
+.shortcuts strong { margin-left: .5rem; color: var(--ink); }
+section[id] { scroll-margin-top: 1rem; }
+
+/* Welcome and sign-in */
+.campus {
+    display: flex;
+    align-items: center;
+    min-height: 21rem;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    border-radius: 1.3rem;
+    color: white;
+    background: url("../images/campus.svg") right bottom / 46% auto no-repeat,
+                linear-gradient(115deg, #112f44 10%, #115357 70%, #17867b);
+}
+
+.campus > div { width: 54%; }
+.campus .eyebrow { color: #abe8d9; }
+.headline {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    margin-bottom: 1.5rem;
+}
+
+.login {
+    max-width: 59rem;
+    margin: 3vh auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+}
+
+.login .campus { border-radius: 0; background-size: 100% auto, cover; }
+.login-form { padding: clamp(1.25rem, 4vw, 3.5rem); }
+
+/* Ticket actions and validation */
+.ticket-form { max-width: 45rem; margin-inline: auto; }
+.ticket-form .btn { margin: .4rem .25rem 0 0; }
+.form-label { font-weight: 600; }
+.form-control, .form-select {
+    border: 1px solid #879eaa;
+    border-radius: .55rem;
+    padding: .68rem .85rem;
+    color: var(--ink);
+}
+
+.form-select { padding-right: 2.5rem; }
+.input-validation-error, .is-invalid { border-color: #ad2438; }
+.confirmation {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    margin-bottom: 1.3rem;
+    padding: 1rem 1.25rem;
+    background: #e1f6eb;
+    color: #124f40;
+    border: 1px solid #a8d7c3;
+    border-left: 5px solid #168269;
+    border-radius: .85rem;
+}
+
+.confirmation svg { flex-shrink: 0; }
+
+/* Tables and indicators */
+.table {
+    color: var(--ink);
+    --bs-table-color: var(--ink);
+    --bs-table-bg: transparent;
+    border-color: var(--line);
+    font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * { padding: .8rem .7rem; vertical-align: middle; }
+.table-sm > :not(caption) > * > * { padding: .5rem; }
+.table thead th {
+    background: var(--mist);
+    color: #42596b;
+    font-size: .825rem;
+    font-weight: 650;
+}
+
+.table th { font-weight: 600; }
+.table a { font-weight: 650; }
+.table .small { margin-top: .25rem; font-size: .8rem; }
+.table tbody tr:last-child > * { border-bottom: none; }
+.table tbody tr:hover { background: #eef8f6; }
+.ticket-grid { margin-bottom: 1.25rem; }
+@media (min-width: 62.001rem) {
+    .ticket-grid td:first-child { width: 26%; }
+}
+.ticket-grid td, .ticket-grid th { overflow-wrap: anywhere; }
+.tag {
+    display: inline-block;
+    white-space: nowrap;
+    border-radius: .5rem;
+    color: #354f64;
+    background: #edf2f6;
+    padding: .22rem .6rem;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.tag.status-Open, .tag.status-Assigned { color: #204980; background: #e8f1ff; }
+.tag.status-InProgress { color: #4d3783; background: #f0ebff; }
+.tag.status-Resolved { color: #0b6050; background: #dbf5eb; }
+.tag.priority-High { color: #804106; background: #ffedc9; }
+.tag.priority-Critical { color: #942037; background: #ffe4e6; }
+.outcome-Overdue { color: #a21e38 !important; font-weight: 700; }
+td[data-label="Status"] { font-weight: 600; }
+:is(td, dd).status-Resolved { color: #0b6050; }
+:is(td, dd).status-InProgress { color: #4d3783; }
+:is(td, dd).status-Assigned { color: #204980; }
+
+@media (max-width: 62rem) {
+    .ticket-grid { border: 0; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+    .ticket-grid thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .ticket-grid :is(table, tbody, tr) { display: block; }
+    .ticket-grid tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1rem;
+        background: white;
+        border-radius: .8rem;
+        border: 1px solid var(--line);
+        padding: .7rem 1rem;
+        margin-bottom: .85rem;
+    }
+
+    .ticket-grid tbody tr > :is(td, th) {
+        display: block;
+        text-align: left !important;
+        width: 100%;
+        border: none;
+        padding: .35rem 0;
+    }
+
+    .ticket-grid tbody tr > :first-child,
+    .ticket-grid tbody tr > :last-child:nth-child(even),
+    .ticket-grid tbody tr > [data-label="Operation"] { grid-column: 1 / -1; }
+
+    .ticket-grid [data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: .8125rem;
+        font-weight: 600;
+        color: var(--muted);
+    }
+}
+
+@media (max-width: 48rem) {
+    .campus { padding-bottom: 48%; background-size: 72% auto, cover; }
+    .campus > div { width: 100%; }
+    .login { display: block; margin-top: 0; }
+    .login .campus { min-height: 0; padding: 0 0 35%; background-size: 54% auto, cover; background-position: center bottom; }
+    .container .container { padding-inline: 0; }
+    .actions .btn { width: 100%; }
 }

@@ -8,8 +8,89 @@
 }
 
 <div class="container py-3">
-    <h1 class="h2">Ticket details</h1>
-    <p class="lead text-break">@ticket.Title</p>
+    @if (Model.Confirmation is string message)
+    {
+        <partial name="_TicketConfirmation" model="(message, ticket.Id)" />
+    }
+
+    <h1 class="eyebrow">Ticket details</h1>
+    <p class="h2 text-break">@ticket.Title</p>
+
+    <div class="actions mb-4">
+        @if (Model.CanAssign)
+        {
+            <a asp-page="./Assign"
+               asp-route-id="@ticket.Id"
+               class="btn btn-primary">
+                Assign technician
+            </a>
+        }
+
+        @if (Model.CanReassign)
+        {
+            <a asp-page="./Reassign"
+               asp-route-id="@ticket.Id"
+               class="btn btn-primary">
+                Reassign technician
+            </a>
+        }
+
+        @if (Model.CanStartWork)
+        {
+            <a asp-page="./StartWork"
+               asp-route-id="@ticket.Id"
+               class="btn btn-primary">
+                Start technical work
+            </a>
+        }
+
+        @if (Model.CanResolve)
+        {
+            <a asp-page="./Resolve"
+               asp-route-id="@ticket.Id"
+               class="btn btn-primary">
+                Resolve ticket
+            </a>
+        }
+
+        @if (Model.CanClose)
+        {
+            <a asp-page="./Close"
+               asp-route-id="@ticket.Id"
+               class="btn btn-primary">
+                Confirm resolution
+            </a>
+        }
+
+        @if (Model.CanReopen)
+        {
+            <a asp-page="./Reopen" asp-route-id="@ticket.Id" class="btn btn-outline-primary">
+                Reopen ticket
+            </a>
+        }
+        else if (Model.CanClose)
+        {
+            <p class="text-secondary small mt-2">Reopening is unavailable unless the latest resolution is within 72 elapsed hours and the assigned technician is eligible.</p>
+        }
+
+        @if (Model.CanEscalate)
+        {
+            <a asp-page="./Escalate" asp-route-id="@ticket.Id" class="btn btn-outline-primary">
+                Escalate priority
+            </a>
+        }
+
+        @if (Model.CanClassify)
+        {
+            <a asp-page="./Classify"
+               asp-route-id="@ticket.Id"
+               class="btn btn-outline-primary">
+                Classify ticket
+            </a>
+        }
+
+        <a asp-page="./Index" class="btn btn-outline-secondary">Back to tickets</a>
+    </div>
 
     <section class="card shadow-sm mb-3">
         <div class="card-body">
@@ -32,10 +113,10 @@
                 <dd class="col-sm-8 text-break">@details.Location</dd>
 
                 <dt class="col-sm-4">Status</dt>
-                <dd class="col-sm-8">@TicketDisplay.Status(ticket.Status)</dd>
+                <dd class="col-sm-8 fw-semibold status-@ticket.Status">@TicketDisplay.Status(ticket.Status)</dd>
 
                 <dt class="col-sm-4">Priority</dt>
-                <dd class="col-sm-8">@ticket.Priority</dd>
+                <dd class="col-sm-8"><span class="tag priority-@ticket.Priority">@ticket.Priority</span></dd>
 
                 <dt class="col-sm-4">Assigned technician</dt>
                 <dd class="col-sm-8 text-break">
@@ -75,7 +156,7 @@
                 </dd>
 
                 <dt class="col-sm-4">Response outcome</dt>
-                <dd class="col-sm-8">
+                <dd class="col-sm-8 outcome-@ticket.ResponseOutcome">
                     @TicketDisplay.Outcome(ticket.ResponseOutcome)
                 </dd>
             </dl>
@@ -132,7 +213,7 @@
             }
             else
             {
-                <div class="table-responsive">
+                <div class="table-responsive ticket-grid">
                     <table class="table align-middle">
                         <caption>Successful ticket operations</caption>
                         <thead>
@@ -148,20 +229,20 @@
                             @foreach (var entry in details.History)
                             {
                                 <tr>
-                                    <td>
+                                    <td data-label="Timestamp">
                                         @TicketDisplay.Timestamp(entry.TimestampUtc)
                                     </td>
-                                    <td>
+                                    <td data-label="Operation">
                                         @TicketDisplay.Operation(entry.OperationType)
                                         <div class="small text-secondary text-break">
                                             Entry ID: @entry.Id
                                         </div>
                                     </td>
-                                    <td class="text-break">@(entry.ActorId?.ToString() ?? "System")</td>
-                                    <td class="text-break">
+                                    <td data-label="Actor ID" class="text-break">@(entry.ActorId?.ToString() ?? "System")</td>
+                                    <td data-label="Previous value" class="text-break">
                                         @(entry.PreviousValue ?? "Not applicable")
                                     </td>
-                                    <td class="text-break">
+                                    <td data-label="New value" class="text-break">
                                         @(entry.NewValue ?? "Not applicable")
                                     </td>
                                 </tr>
@@ -172,80 +253,4 @@
             }
         </div>
     </section>
-
-    @if (Model.CanAssign)
-    {
-        <a asp-page="./Assign"
-           asp-route-id="@ticket.Id"
-           class="btn btn-primary">
-            Assign technician
-        </a>
-    }
-
-    @if (Model.CanReassign)
-    {
-        <a asp-page="./Reassign"
-           asp-route-id="@ticket.Id"
-           class="btn btn-primary">
-            Reassign technician
-        </a>
-    }
-
-    @if (Model.CanStartWork)
-    {
-        <a asp-page="./StartWork"
-           asp-route-id="@ticket.Id"
-           class="btn btn-primary">
-            Start technical work
-        </a>
-    }
-
-    @if (Model.CanResolve)
-    {
-        <a asp-page="./Resolve"
-           asp-route-id="@ticket.Id"
-           class="btn btn-primary">
-            Resolve ticket
-        </a>
-    }
-
-    @if (Model.CanClose)
-    {
-        <a asp-page="./Close"
-           asp-route-id="@ticket.Id"
-           class="btn btn-primary">
-            Confirm resolution
-        </a>
-    }
-
-    @if (Model.CanReopen)
-    {
-        <a asp-page="./Reopen" asp-route-id="@ticket.Id" class="btn btn-primary">
-            Reopen ticket
-        </a>
-    }
-    else if (Model.CanClose)
-    {
-        <p class="text-secondary small mt-2">Reopening is unavailable unless the latest resolution is within 72 elapsed hours and the assigned technician is eligible.</p>
-    }
-
-    @if (Model.CanEscalate)
-    {
-        <a asp-page="./Escalate" asp-route-id="@ticket.Id" class="btn btn-primary">
-            Escalate priority
-        </a>
-    }
-
-    @if (Model.CanClassify)
-    {
-        <a asp-page="./Classify"
-           asp-route-id="@ticket.Id"
-           class="btn btn-primary">
-            Classify ticket
-        </a>
-    }
-
-    <a asp-page="./Index" class="btn btn-outline-secondary">
-        Back to tickets
-    </a>
 </div>

@@ -1186,6 +1186,15 @@ the combined timing for the first two tasks and the separate follow-up.
 The [improvement plan](evidence/usability/NVT-04.md#improvement-plan)
 prioritizes recovery from validation errors and clearer action feedback.
 
+The separate CIHD-50 follow-up implements U-01 through U-05. Technicians
+can correct a short resolution note in place. Successful actions show a
+one-time confirmation tied to the current session and ticket. The creation
+form includes a location example, and Coordinators can open Operations
+Dashboard from the main navigation. Ticket actions precede the history,
+and narrow screens show labeled rows. The original participant results
+describe the earlier interface. A timed retest would measure the effect
+of these changes.
+
 ## Core Business Logic Coverage Verification (NFR-05)
 
 At main revision 931556394af885bbf49992956a02eaee95080c15, CI #53 yielded 783/783 passing tests and 390/395 (98.73%) combined Domain line coverage. The wider Domain + Application scope achieved 1039/1059 (98.11%). The approved minimum is 80%. See [scope, evidence, and reproduction](docs/testing-infrastructure.md#final-core-business-logic-coverage--cihd-41--nvt-05). Coverage is structural evidence, not a release-readiness claim.

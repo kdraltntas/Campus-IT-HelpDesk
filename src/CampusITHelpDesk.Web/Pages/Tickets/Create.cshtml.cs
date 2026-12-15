@@ -3,7 +3,6 @@ using CampusITHelpDesk.Domain.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
@@ -12,7 +11,7 @@ namespace CampusITHelpDesk.Web.Pages.Tickets;
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class CreateModel(
     TicketCreationService creationService,
-    ILogger<CreateModel> logger) : PageModel
+    ILogger<CreateModel> logger) : TicketActionPage
 {
     [BindProperty]
     public TicketForm Input { get; set; } = new();

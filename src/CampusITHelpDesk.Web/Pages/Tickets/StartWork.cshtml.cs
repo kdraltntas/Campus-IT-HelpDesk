@@ -2,13 +2,12 @@ using CampusITHelpDesk.Application.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
 
 [Authorize(Policy = OperationalAuthorizationPolicies.TechnicianOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class StartWorkModel(TicketLifecycleService lifecycleService) : PageModel
+public sealed class StartWorkModel(TicketLifecycleService lifecycleService) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
     public string? TicketTitle { get; private set; }
@@ -58,7 +57,7 @@ public sealed class StartWorkModel(TicketLifecycleService lifecycleService) : Pa
 
         return outcome switch
         {
-            TicketLifecycleOutcome.Success => RedirectToPage("./Details", new { id }),
+            TicketLifecycleOutcome.Success => Confirm(id, "Technical work started. Ticket in progress."),
             TicketLifecycleOutcome.Forbidden => Forbid(),
             TicketLifecycleOutcome.NotFound => NotFound(),
             TicketLifecycleOutcome.InvalidInput => BadRequest(),

@@ -17,6 +17,8 @@ public sealed class DetailsModel(
 {
     public TicketDetails? Details { get; private set; }
 
+    public string? Confirmation { get; private set; }
+
     public bool CanClassify { get; private set; }
     public bool CanEscalate { get; private set; }
 
@@ -43,6 +45,7 @@ public sealed class DetailsModel(
             return Forbid();
         }
 
+        var confirmation = TicketActionPage.TakeConfirmation(this, id);
         Details = await trackingService.GetAsync(
             actor, id, cancellationToken);
 
@@ -51,6 +54,7 @@ public sealed class DetailsModel(
             return NotFound();
         }
 
+        Confirmation = confirmation;
         var ticket = Details.Ticket;
         var context = new TicketAccessContext(
             ticket.RequesterId, ticket.TechnicianId);

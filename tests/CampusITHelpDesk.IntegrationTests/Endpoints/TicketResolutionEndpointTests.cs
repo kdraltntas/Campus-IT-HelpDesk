@@ -321,6 +321,119 @@ public sealed class TicketResolutionEndpointTests
     private const string ValidNote = "Campus network configuration restored.";
 
     [Fact]
+    public async Task ShortNote_ShouldPreserveEncodedInputAndAllowOneSuccessfulRetry()
+    {
+        using var client = CreateClient();
+        var seed = await SeedAsync();
+        await SignInAsync(client, "technician");
+        var html = await GetPageAsync(client, ResolveRoute(seed.TicketId));
+        var before = await SnapshotAsync();
+        const string note = "  </textarea>\n& <b>  ";
+        var fields = Fields(Token(html), seed.Version);
+        fields["ResolutionNote"] = note;
+        using var invalid = await PostAsync(client, seed.TicketId, fields);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.True(invalid.Headers.CacheControl?.NoStore);
+        Assert.Equal(before, await SnapshotAsync());
+        var form = await invalid.Content.ReadAsStringAsync();
+        var textarea = Regex.Match(form, @"<textarea\b([^>]*)>(.*?)</textarea>", RegexOptions.Singleline);
+        Assert.True(textarea.Success);
+        Assert.Contains("autofocus", textarea.Groups[1].Value);
+        Assert.Contains("aria-invalid=\"true\"", textarea.Groups[1].Value);
+        Assert.Contains("aria-describedby=\"resolution-error resolution-help\"", textarea.Groups[1].Value);
+        Assert.Equal(note, WebUtility.HtmlDecode(textarea.Groups[2].Value.TrimStart('\r', '\n')));
+        Assert.Contains("20 non-whitespace", form);
+        Assert.Contains("Spaces, tabs and line breaks do not count", form);
+        Assert.DoesNotContain("Ticket resolved.", form);
+        var version = Guid.Parse(InputValue(form, "ExpectedVersion"));
+        Assert.Equal(seed.Version, version);
+
+        using var retry = await PostAsync(client, seed.TicketId, Fields(Token(form), version));
+        Assert.Equal(HttpStatusCode.Redirect, retry.StatusCode);
+        var route = DetailsRoute(seed.TicketId);
+        var result = await GetPageAsync(client, route);
+        Assert.Contains("role=\"status\"", result);
+        Assert.Contains("Ticket resolved.", result);
+        Assert.DoesNotContain("Ticket resolved.", await GetPageAsync(client, route));
+        Assert.Equal(ValidNote, (await ReadTicketAsync(seed.TicketId)).ResolutionNote);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
+        Assert.Equal(1, await db.TicketHistoryEntries.CountAsync(
+            entry => entry.TicketId == seed.TicketId && entry.OperationType == "ResolveTicket"));
+    }
+
+    [Theory]
+    [InlineData("other-ticket")]
+    [InlineData("other-account")]
+    [InlineData("new-session")]
+    [InlineData("failed-post")]
+    public async Task PendingConfirmation_ShouldNotSurviveUnrelatedOrFailedActions(string scenario)
+    {
+        using var client = CreateClient();
+        var seed = await SeedAsync();
+        await SignInAsync(client, "technician");
+        var html = await GetPageAsync(client, ResolveRoute(seed.TicketId));
+        var fields = Fields(Token(html), seed.Version);
+        using var post = await PostAsync(client, seed.TicketId, fields);
+        Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
+
+        if (scenario == "other-ticket")
+        {
+            var other = await SeedAsync();
+            var unrelated = await GetPageAsync(client, DetailsRoute(other.TicketId));
+            Assert.DoesNotContain("Ticket resolved.", unrelated);
+        }
+        else if (scenario == "failed-post")
+        {
+            using var stale = await PostAsync(client, seed.TicketId, fields);
+            Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        }
+        else
+        {
+            using var logoutForm = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = Token(html)
+            });
+            using var logout = await client.PostAsync("/Account/Logout", logoutForm);
+            Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
+            await SignInAsync(client, scenario == "other-account" ? "requester" : "technician");
+        }
+
+        var details = await GetPageAsync(client, DetailsRoute(seed.TicketId));
+        Assert.DoesNotContain("Ticket resolved.", details);
+    }
+
+    [Theory]
+    [InlineData("requester", "My tickets")]
+    [InlineData("technician", "Assigned tickets")]
+    [InlineData("coordinator", "All tickets")]
+    public async Task Navigation_ShouldMatchAuthorizedRole(string account, string heading)
+    {
+        using var client = CreateClient();
+        await SignInAsync(client, account);
+        var list = await GetPageAsync(client, "/Tickets");
+        var nav = Regex.Match(list, @"<nav\b.*?</nav>", RegexOptions.Singleline).Value;
+        Assert.Contains("Campus IT Help Desk", nav);
+        Assert.Contains(heading, nav);
+        Assert.DoesNotContain("Privacy", nav);
+        Assert.Contains("Privacy", list);
+        Assert.Equal(account == "coordinator", nav.Contains("Operations Dashboard"));
+        Assert.Equal(account == "requester", nav.Contains("/Tickets/Create"));
+        using var operations = await client.GetAsync("/Operations/Dashboard");
+        Assert.Equal(account == "coordinator" ? HttpStatusCode.OK : HttpStatusCode.Forbidden,
+            operations.StatusCode);
+
+        if (account == "requester")
+        {
+            var create = await GetPageAsync(client, "/Tickets/Create");
+            Assert.Contains("aria-describedby=\"location-help\"", create);
+            Assert.Contains("B-204", create);
+            Assert.Contains("remote setup", create);
+            Assert.Contains("1 to 200 characters after trimming", create);
+        }
+    }
+
+    [Fact]
     public async Task AssignedTechnician_ShouldResolveAndIgnoreOverposting()
     {
         using var technician = CreateClient();
@@ -566,6 +679,11 @@ public sealed class TicketResolutionEndpointTests
         var before = await SnapshotAsync();
         using var post = await PostAsync(former, seed.TicketId, Fields(Token(html), seed.Version));
         Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
+        var shortNote = Fields(Token(html), seed.Version);
+        shortNote["ResolutionNote"] = "short";
+        using var rejected = await PostAsync(former, seed.TicketId, shortNote);
+        Assert.Equal(HttpStatusCode.NotFound, rejected.StatusCode);
+        Assert.DoesNotContain("resolution-error", await rejected.Content.ReadAsStringAsync());
         Assert.Equal(before, await SnapshotAsync());
         await SignInAsync(replacement, "technician-two");
         var newForm = await GetPageAsync(replacement, ResolveRoute(seed.TicketId));

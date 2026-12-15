@@ -2,13 +2,12 @@ using CampusITHelpDesk.Application.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
 
 [Authorize(Policy = OperationalAuthorizationPolicies.RequesterOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class ReopenModel(TicketLifecycleService lifecycleService) : PageModel
+public sealed class ReopenModel(TicketLifecycleService lifecycleService) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
     public string? TicketTitle { get; private set; }
@@ -60,7 +59,7 @@ public sealed class ReopenModel(TicketLifecycleService lifecycleService) : PageM
 
         return outcome switch
         {
-            TicketLifecycleOutcome.Success => RedirectToPage("./Details", new { id }),
+            TicketLifecycleOutcome.Success => Confirm(id, "Ticket reopened."),
             TicketLifecycleOutcome.Forbidden => Forbid(),
             TicketLifecycleOutcome.NotFound => NotFound(),
             TicketLifecycleOutcome.InvalidInput => BadRequest(),

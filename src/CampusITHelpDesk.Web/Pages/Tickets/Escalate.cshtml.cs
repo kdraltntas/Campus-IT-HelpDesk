@@ -3,14 +3,13 @@ using CampusITHelpDesk.Domain.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
 
 [Authorize(Policy = OperationalAuthorizationPolicies.TechnicianOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class EscalateModel(TicketClassificationService service) : PageModel
+public sealed class EscalateModel(TicketClassificationService service) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
     public string? TicketTitle { get; private set; }
@@ -50,7 +49,7 @@ public sealed class EscalateModel(TicketClassificationService service) : PageMod
         var result = await service.EscalateAsync(actor, id, Priority, ExpectedVersion, cancellationToken);
         switch (result)
         {
-            case TicketClassificationOutcome.Success: return RedirectToPage("./Details", new { id });
+            case TicketClassificationOutcome.Success: return Confirm(id, "Priority escalated.");
             case TicketClassificationOutcome.NotFound: return NotFound();
             case TicketClassificationOutcome.Forbidden: return Forbid();
             case TicketClassificationOutcome.InvalidInput:

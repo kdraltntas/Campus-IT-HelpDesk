@@ -2,7 +2,6 @@ using CampusITHelpDesk.Application.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
@@ -10,7 +9,7 @@ namespace CampusITHelpDesk.Web.Pages.Tickets;
 [Authorize(Policy = OperationalAuthorizationPolicies.CoordinatorOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class ReassignModel(
-    TicketReassignmentService reassignmentService) : PageModel
+    TicketReassignmentService reassignmentService) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
 
@@ -117,7 +116,7 @@ public sealed class ReassignModel(
         switch (outcome)
         {
             case TicketAssignmentOutcome.Success:
-                return RedirectToPage("./Details", new { id });
+                return Confirm(id, "Ticket reassigned.");
 
             case TicketAssignmentOutcome.Forbidden:
                 return Forbid();

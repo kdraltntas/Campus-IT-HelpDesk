@@ -3,7 +3,6 @@ using CampusITHelpDesk.Domain.Tickets;
 using CampusITHelpDesk.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CampusITHelpDesk.Web.Pages.Tickets;
@@ -11,7 +10,7 @@ namespace CampusITHelpDesk.Web.Pages.Tickets;
 [Authorize(Policy = OperationalAuthorizationPolicies.CoordinatorOnly)]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class ClassifyModel(
-    TicketClassificationService classificationService) : PageModel
+    TicketClassificationService classificationService) : TicketActionPage
 {
     public Guid TicketId { get; private set; }
 
@@ -94,7 +93,7 @@ public sealed class ClassifyModel(
         switch (outcome)
         {
             case TicketClassificationOutcome.Success:
-                return RedirectToPage("./Details", new { id });
+                return Confirm(id, "Ticket classification updated.");
 
             case TicketClassificationOutcome.Forbidden:
                 return Forbid();

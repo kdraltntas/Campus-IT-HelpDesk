@@ -344,6 +344,10 @@ public sealed class TicketAssignmentEndpointTests
             DetailsRoute(seed.TicketId),
             response.Headers.Location!.OriginalString);
 
+        var destination = DetailsRoute(seed.TicketId);
+        Assert.Contains("Technician assigned.", await GetPageAsync(coordinator, destination));
+        Assert.DoesNotContain("Technician assigned.", await GetPageAsync(coordinator, destination));
+
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider
