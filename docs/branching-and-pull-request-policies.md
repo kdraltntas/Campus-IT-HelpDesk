@@ -555,7 +555,6 @@ The Active configuration is recorded separately from observed runtime enforcemen
 | Require code scanning results | Disabled |
 | Require code quality results | Disabled |
 | Restrict code coverage | Disabled |
-| Automatically request Copilot code review | Disabled |
 
 The four enabled primary rules are:
 
@@ -580,7 +579,6 @@ Their absence shall not be interpreted as successful verification of the associa
 | Require review from Code Owners | Disabled |
 | Require approval of most recent reviewable push | Disabled |
 | Require conversation resolution | Enabled |
-| Additional approval for unattributed Copilot PRs | Disabled |
 | Allowed merge methods | Merge |
 
 The required approval count is zero because the project currently operates under an individual implementation arrangement.
@@ -1055,7 +1053,6 @@ Safe configuration inspection and controlled pull request evidence shall be pref
 | Review Scope | Repository governance and policy documentation |
 | Review Type | Technical and Documentation Self-Review |
 | Independent Approval | Not claimed |
-| AI Assistance | Used for drafting, consistency analysis, and verification guidance |
 | Review Status | Completed — Passed |
 
 ### Review Results

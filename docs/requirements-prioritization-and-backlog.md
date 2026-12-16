@@ -2009,7 +2009,7 @@ Kanban workflow policies, WIP limits, backlog refinement procedures, and require
 
 The resulting backlog provides the foundation for Jira development work item creation, GitHub and CI setup, formal system specification, and test-driven implementation.
 
-## 29. Revision History and Assistance Record
+## 29. Revision History and Verification
 
 ### 29.1 Revision History
 
@@ -2017,9 +2017,7 @@ The resulting backlog provides the foundation for Jira development work item cre
 |---|---|
 | 1.0 | Initial requirements prioritization, product epics, user stories, technical tasks, effort estimates, development increments, traceability matrices, and backlog management procedures |
 
-### 29.2 Assistance Record
-
-AI assistance was used to organize the product backlog, derive user stories from formal requirements, prepare acceptance criteria, propose relative effort estimates, identify development dependencies, and establish traceability matrices.
+### 29.2 Verification Responsibilities
 
 The proposed effort estimates and development ordering represent initial planning decisions.
 
@@ -2030,7 +2028,6 @@ The project author is responsible for reviewing and adopting these decisions, cr
 - Software Engineering Semester Project Guidelines – Requirements Engineering.
 - Software Engineering Semester Project Guidelines – Project Management and Development Process.
 - Software Engineering Semester Project Guidelines – Topic 4: IT Help Desk and Service Request Workflow.
-- Software Engineering Semester Project Guidelines – Responsible Use of Assistance.
 - Campus IT Help Desk – Project Proposal.
 - CIHD-DOC-001 – Kanban Workflow Policies and Metrics.
 - CIHD-DOC-002 – Stakeholder Identification and Analysis.

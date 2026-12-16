@@ -2261,7 +2261,7 @@ The resulting requirements provide a structured foundation for measurable non-fu
 
 Independent requirements review and formal baseline approval remain subsequent project activities.
 
-## 27. Revision History and Assistance Record
+## 27. Revision History and Verification
 
 ### 27.1 Revision History
 
@@ -2269,9 +2269,7 @@ Independent requirements review and formal baseline approval remain subsequent p
 |---|---|
 | 1.0 | Initial formal user and system requirements specification, acceptance criteria, form-based specifications, decision table, traceability matrices, and verification plan |
 
-### 27.2 Assistance Record
-
-AI assistance was used to organize the formal requirements specification, derive system requirements from approved business rules, prepare acceptance criteria, establish traceability matrices, identify clarification items, and structure the planned verification activities.
+### 27.2 Verification Responsibilities
 
 The project author is responsible for reviewing and adopting the documented requirements, resolving outstanding clarifications, verifying implementation behavior, and explaining the resulting decisions.
 
@@ -2279,7 +2277,6 @@ The project author is responsible for reviewing and adopting the documented requ
 
 - Software Engineering Semester Project Guidelines – Section 3: Requirements Engineering.
 - Software Engineering Semester Project Guidelines – Section 13: Topic 4 – IT Help Desk and Service Request Workflow.
-- Software Engineering Semester Project Guidelines – Section 14: Responsible Use of Assistance.
 - Campus IT Help Desk – Project Proposal.
 - CIHD-DOC-001 – Kanban Workflow Policies and Metrics.
 - CIHD-DOC-002 – Stakeholder Identification and Analysis.

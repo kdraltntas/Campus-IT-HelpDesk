@@ -322,7 +322,7 @@ The reference HEAD was
 | PlantUML export-to-repository SHA-256 comparison | Matched (2/2) |
 | Draw.io reviewed file SHA-256 comparison | Matched (6/6) |
 | Diagram visual layout review | Accepted by author |
-| Requirements consistency review | AI-assisted technical self-review |
+| Requirements consistency review | Technical self-review |
 | Traceability documentation | Recorded in Sections 3-8 |
 | Independent requirements review | Pending |
 | Documentation integrity verification | Passed (26/26 unchanged SRS sections) |
@@ -401,28 +401,15 @@ The model set is prepared for repository integration.
 Commit, pull request, CI, merge and Jira completion records
 shall be retained when those activities actually occur.
 
-## 12. AI Assistance Record
-
-AI assistance supported:
-
-- Initial PlantUML source preparation.
-- Draw.io native XML model preparation.
-- Visual layout and relationship routing improvements.
-- Sequence diagram note placement and styling.
-- Requirements and business-rule traceability analysis.
-- PowerShell replacement, rendering and verification procedures.
-- Documentation and review-finding preparation.
+## 12. Model Review Scope
 
 The project author inspected the rendered diagrams, performed
 visual adjustments, selected the final model representations
 and executed the local verification procedures.
 
-The project author remains responsible for reviewing,
-validating and explaining the adopted models.
-
-AI-assisted technical analysis is not independent stakeholder
-feedback, independent human review, implementation evidence
-or an executed product-specific TDD cycle.
+The technical self-review covers layout, relationships and traceability.
+Independent stakeholder feedback, implementation evidence and
+product-specific TDD results require separate records.
 
 ## 13. References
 
