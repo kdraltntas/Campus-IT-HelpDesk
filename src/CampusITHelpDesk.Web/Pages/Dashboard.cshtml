@@ -31,15 +31,6 @@
 </section>
 
 <section class="session">
-    <div>
-        <h2 class="h5">Your session</h2>
-        <p class="mb-0">Role: @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
-    </div>
-    <form method="post"
-          asp-page="/Account/Logout"
-          asp-antiforgery="true">
-        <button type="submit" class="btn btn-outline-secondary">
-            Sign out
-        </button>
-    </form>
+    <h2 class="h5">Your session</h2>
+    <p class="mb-0">Role: @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
 </section>
