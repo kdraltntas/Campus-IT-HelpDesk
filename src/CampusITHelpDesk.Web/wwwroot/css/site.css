@@ -75,14 +75,14 @@ h1, .h2, .h3, .h5, .h6 { font-weight: 700; letter-spacing: -.025em; }
 .card-body { min-width: 0; }
 dd { margin-bottom: .85rem; }
 
-.actions, .session, .shortcuts {
+.actions, .shortcuts {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: .75rem;
 }
 
-.session { justify-content: space-between; margin-top: 1.4rem; }
+.session { margin-top: 1.4rem; }
 .session .h5 { margin-bottom: .25rem; }
 .shortcuts { margin-block: 1.5rem; }
 .shortcuts a {

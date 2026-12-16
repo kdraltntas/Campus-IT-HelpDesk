@@ -112,8 +112,11 @@ public sealed class AuthenticationTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var html = await response.Content.ReadAsStringAsync();
+        return ExtractAntiForgeryToken(await response.Content.ReadAsStringAsync(), path);
+    }
 
+    private static string ExtractAntiForgeryToken(string html, string path)
+    {
         var match = Regex.Match(
             html,
             "name=\"__RequestVerificationToken\"[^>]*" +
@@ -169,6 +172,47 @@ public sealed class AuthenticationTests
         using var response = await client.GetAsync(LoginPath);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain(LogoutPath, await response.Content.ReadAsStringAsync());
+    }
+
+    // CIHD-52, AC-US-01-05. Exercise the header form even on pages with another POST.
+    [Theory]
+    [InlineData("requester-test", "/Tickets/Create")]
+    [InlineData("technician-test", "/Tickets")]
+    [InlineData("coordinator-test", "/Operations/Dashboard")]
+    public async Task HeaderSignOut_ShouldBeUniqueAndTerminateSession(
+        string userName, string path)
+    {
+        using var client = CreateClient();
+        using var login = await LoginAsync(client, userName, TestPassword);
+        AssertRedirect(client, login, DashboardPath);
+
+        var dashboard = await client.GetStringAsync(DashboardPath);
+        AssertHeaderSignOut(dashboard);
+        var page = await client.GetStringAsync(path);
+        var signOut = AssertHeaderSignOut(page);
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = ExtractAntiForgeryToken(signOut, path)
+        });
+
+        using var logout = await client.PostAsync(LogoutPath, form);
+        AssertRedirect(client, logout, LoginPath);
+        using var protectedPage = await client.GetAsync(path);
+        AssertRedirect(client, protectedPage, LoginPath);
+    }
+
+    private static string AssertHeaderSignOut(string html)
+    {
+        var action = $"action=\"{LogoutPath}\"";
+        Assert.Single(Regex.Matches(html, Regex.Escape(action)));
+        var header = Regex.Match(html, @"<header\b.*?</header>", RegexOptions.Singleline);
+        var form = Assert.Single(
+            Regex.Matches(header.Value, @"<form\b.*?</form>", RegexOptions.Singleline),
+            match => match.Value.Contains(action));
+        Assert.Contains("method=\"post\"", form.Value);
+        Assert.Contains("Sign out", form.Value);
+        return form.Value;
     }
 
     // AC-US-01-04, AC-SR-01-04, SEC-04.
