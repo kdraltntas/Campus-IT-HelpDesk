@@ -1,12 +1,23 @@
 # Campus IT Help Desk
 
-A web-based IT help desk and service request management application developed as a Software Engineering semester project.
+Campus IT Help Desk is a web application for reporting and resolving university IT incidents. Requesters track their tickets, coordinators assign work and monitor response deadlines, and technicians record repairs. Requesters can confirm a resolution or reopen a ticket within 72 hours.
+
+[**Download v1.0.0**](https://github.com/kdraltntas/Campus-IT-HelpDesk/releases/tag/v1.0.0) · [Release verification](#project-status) · [Build from source](#build-and-run) · [Documentation](#documentation)
+
+## Run the Windows package
+
+Use Windows 11 x64 with Docker Desktop running Linux containers and port `7454` available. The ZIP includes the application image and a Turkish installation guide. You can run it without Git or the .NET SDK.
+
+1. Download `CIHD-Windows-v1.0.0.zip` and `CIHD-Windows-v1.0.0.zip.sha256` from the release assets. In PowerShell, run `Get-FileHash .\CIHD-Windows-v1.0.0.zip -Algorithm SHA256`. Stop if the result differs from the checksum file.
+2. Extract the entire ZIP into a new folder. Open `01-Kilavuz.html`, run `Kurulum.cmd` and choose **1** to install.
+3. When the menu reports **HTTPS hazır**, choose **3** to create a test account with the `Requester` role. Use synthetic data and a new password. Create separate `Coordinator` and `Technician` accounts to try the full workflow.
+4. Choose **4** to open [the local sign-in page](https://localhost:7454/Account/Login). Review the local certificate and approve the Windows trust prompt only if authorized.
+
+Choose **5** to stop the application and **2** to restart it with the same data. **6** removes this installation and its ticket data after confirmation.
 
 ## Project Overview
 
-Campus IT Help Desk aims to centralize technical support requests within a university environment.
-
-The application provides a structured workflow for ticket creation, classification, prioritization, technician assignment, technical resolution, requester confirmation, automatic closure after the reopening period, and initial response deadline monitoring.
+The application uses ASP.NET Core Razor Pages and SQLite. The [deployment guide](docs/deployment-guide.md) covers Docker Compose, storage, smoke tests and recovery for a source checkout.
 
 ## Project Information
 
@@ -19,12 +30,10 @@ The application provides a structured workflow for ticket creation, classificati
 | Development Methodology | Kanban |
 | Project Management | Jira |
 | Jira Project Key | CIHD |
-| Version | 0.1.0-dev |
-| Current Status | Product Development |
+| Version | [v1.0.0](https://github.com/kdraltntas/Campus-IT-HelpDesk/releases/tag/v1.0.0) |
+| Current Status | Released for academic evaluation |
 
 ## Core Features
-
-The following capabilities are planned for the initial Minimum Viable Product:
 
 - Local user authentication.
 - Role-based authorization.
@@ -35,7 +44,7 @@ The following capabilities are planned for the initial Minimum Viable Product:
 - Technician assignment and reassignment.
 - Controlled ticket lifecycle transitions.
 - Technical resolution documentation.
-- Requester confirmation and ticket closure.
+- Requester confirmation and automatic closure of eligible unconfirmed resolutions.
 - Time-limited ticket reopening.
 - Initial response deadline monitoring.
 - Operational coordinator dashboard.
@@ -244,11 +253,11 @@ The project adopts the following software engineering practices:
 | [Continuous Integration](docs/continuous-integration.md) | GitHub Actions workflow, automated build and test verification, and CI execution evidence |
 | [Branching and Pull Request Policies](docs/branching-and-pull-request-policies.md) | Git branching conventions, pull request workflow, review policies, branch protection, and CI quality gates |
 
-Additional technical documentation will be introduced as development progresses.
+See the [requirements change log](docs/requirements-change-log.md) for the approved deadline and closure rules and the [UML model register](docs/uml-system-models.md) for the design diagrams.
 
 ## Prerequisites
 
-The planned development environment requires:
+For development from source, use the following tools.
 
 - Git.
 - .NET 10 SDK 10.0.405 or a compatible later servicing patch permitted by `global.json`.
@@ -268,9 +277,7 @@ Development, CI, and deployment environments must use supported
 patched runtimes. Dependency auditing includes transitive packages.
 Application authentication behavior and database schema remain unchanged.
 
-Container and deployment runtime verification is required before
-release under CIHD-42. Package remediation alone does not establish
-deployment security or overall release readiness.
+The [release verification results](#project-status) cover the packaged runtime and local deployment checks.
 
 ## Build and Run
 
@@ -464,8 +471,7 @@ the original response deadline.
 
 Ticket tracking is read-only. Authorized coordinator operations
 are available through separate classification, assignment, and reassignment forms.
-Further lifecycle transitions, resolution recording, and the operational
-monitoring dashboard remain within their planned user stories.
+The [operations dashboard](#operational-ticket-statistics-us-13--cihd-35) shows coordinators the current workload and overdue tickets.
 
 ## Ticket Classification
 
@@ -605,9 +611,7 @@ Scoped reassignment domain line coverage: 100%
 ReassignTechnician, IsReassignmentStateAllowed, and ForReassignment
 only; it does not establish system-wide coverage compliance.
 
-The full AT-02 acceptance scenario remains pending because it also
-requires technical work and resolution operations. Synthetic later-state
-test fixtures do not establish implementation of those operations.
+The [AT-02 integration test](tests/CampusITHelpDesk.IntegrationTests/Endpoints/TicketResolutionEndpointTests.cs) exercises assignment, technical work and resolution. It passed in the v1.0.0 build.
 
 ## Start Technical Work (US-08 / CIHD-30)
 
@@ -746,9 +750,7 @@ The injected fault is not committed or pushed. Execution evidence is linked
 from CIHD-34; this is distinct from TDD and a failed CI pipeline.
 
 Traceability: UR-03/08, SR-15/16/17, BR-10/17/18/21, AC-US-12-01–09,
-TV-06/07/20/22/35/36/37/46/52/53. The operational dashboard, TV-58 and full
-AT-04 remain in CIHD-35/36. Priority-dependent SLA remains deferred pending
-controlled requirements change approval; no normative change is introduced here.
+TV-06/07/20/22/35/36/37/46/52/53. CIHD-35 and CIHD-36 cover the operational dashboard and TV-58. The [AT-04 integration test](tests/CampusITHelpDesk.IntegrationTests/Endpoints/TicketReopeningEndpointTests.cs) checks the dashboard workflow. CR-01 introduced the priority-based deadlines above.
 
 ## Operational Ticket Statistics (US-13 / CIHD-35)
 
@@ -958,13 +960,13 @@ Generated test results and coverage artifacts are excluded from version control.
 
 The initial coverage results describe the application infrastructure rather than implemented business functionality.
 
-The minimum 80% core business logic line coverage target will be evaluated after the relevant product functionality has been implemented.
+The [v1.0.0 results](#project-status) report line coverage for the Domain and Application projects against the 80% course target.
 
 Detailed testing architecture and verification evidence are available in [Testing Infrastructure](docs/testing-infrastructure.md).
 
 ## Continuous Integration
 
-The project uses GitHub Actions for automated build and test verification.
+GitHub Actions runs the **Build and Test** job first. After it passes, **Package and Deploy Test Environment** builds the versioned image and checks HTTPS startup and SQLite initialization in an ephemeral container.
 
 [![Continuous Integration](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/workflows/ci.yml)
 
@@ -1112,52 +1114,18 @@ is outside this assessment.
 
 ## Project Status
 
-The following status snapshot records the first product development increment
-(INC-01). See the individual verification reports for subsequent results.
+The [v1.0.0 release](https://github.com/kdraltntas/Campus-IT-HelpDesk/releases/tag/v1.0.0) packages [commit `480b7fb`](https://github.com/kdraltntas/Campus-IT-HelpDesk/commit/480b7fba77511d2677b391f8531edba868f13273). [Main CI #77](https://github.com/kdraltntas/Campus-IT-HelpDesk/actions/runs/49876548951) built and tested that revision.
 
-Completed activities:
+| Check | Result for v1.0.0 |
+|---|---|
+| Automated tests | 288 unit and 566 integration tests passed, with no failures or skips |
+| Core line coverage | 1,039 of 1,059 executable lines (98.11%) across Domain and Application |
+| CI deployment | The container ran as a non-root user, initialized SQLite and served the HTTPS sign-in page in 2.137 seconds |
+| Windows installation | The packaged image started with an empty volume. HTTPS was ready in 1.885 seconds |
+| Ticket workflow | Three test accounts completed submission, classification, assignment, resolution, reopening and closure |
+| Session and persistence | Sign out required a new login to access a protected page. The same ticket remained closed after restart |
 
-- Initial requirements engineering documentation.
-- Git and private GitHub repository initialization.
-- Four-layer .NET solution initialization.
-- Architectural project reference configuration.
-- Repository-level SDK and build configuration.
-- Initial web application smoke tests (3/3).
-- xUnit unit and integration test infrastructure.
-- WebApplicationFactory and TestServer configuration.
-- Initial automated test execution (6/6).
-- Code coverage collection infrastructure.
-- GitHub Actions CI infrastructure.
-- Three successful CI workflow executions.
-- Successful pull request opening and synchronization checks.
-- Successful post-merge main branch CI execution.
-- Remote Linux Release build verification (6/6 projects).
-- Remote automated test execution (6/6).
-- Automated test and coverage artifact publication.
-- Initial CI artifact SHA-256 integrity verification.
-- Repository merge strategy configuration.
-- Main Branch Protection ruleset configuration.
-- Required CI status check configuration.
-- Workflow permissions inspection.
-- Standardized Pull Request Template creation.
-
-Current activities:
-
-- INC-01 local authentication and security verification.
-- Incremental role-based authorization and ticket development.
-- Requirements traceability and product-specific testing.
-
-Remaining activities:
-
-- Ticket management and lifecycle implementation.
-- Representative business logic TDD cycles.
-- Full authorization matrix verification.
-- Requirements change management.
-- Deployment and operational verification.
-- Acceptance testing and final quality evaluation.
-- Outstanding independent review and academic evidence obligations.
-
-Authentication is implemented and locally verified. Full MVP functionality and final quality compliance have not yet been established.
+**Known limitation.** If an active assignee loses the Technician role, reopening can be blocked. The current reassignment recovery flow handles inactive assignees only.
 
 ## Academic Use
 
@@ -1205,4 +1173,6 @@ The version-aligned multi-stage Dockerfile and Compose configuration support loc
 
 ### Deployment verification checkpoint
 
-Two isolated local clean deployments completed DEP-01–07 (14/14); HTTPS readiness 3.287 s and 2.861 s. A controlled invalid-TLS startup failure and recovery on a restored synthetic SQLite volume completed REC-01–06 (6/6), with committed ticket, assignment and history preserved. See [execution and recovery records](docs/deployment-guide.md#local-deployment-execution-results-cihd-42) for exact tested revisions, limitations and evidence. Non-author independent setup remains unverified. CI adds a success-gated versioned container package and ephemeral HTTPS test deployment; execution is pending until verified on the final PR/main revisions.
+Two earlier clean deployments passed all 14 smoke checks (DEP-01 through DEP-07 on each installation). HTTPS was ready in 3.287 and 2.861 seconds. After an intentional TLS configuration failure, the recovery exercise passed all six checks on a restored SQLite volume. The ticket, assignment and history survived. See the [execution and recovery records](docs/deployment-guide.md#local-deployment-execution-results-cihd-42) for the revisions and test conditions.
+
+A separate participant reported completing installation from the written guide on the earlier `ba2e8d0` build. The [v1.0.0 verification](#project-status) covers the CI deployment and a local installation of the released Windows package.
