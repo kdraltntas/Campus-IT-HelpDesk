@@ -637,7 +637,7 @@ Evidence records:
 - CIHD-16: Baseline Decision - Author-Reported Acceptance.
 - CIHD-16: Author Review and Baseline Approval Evidence.
 - Jira work item: https://kadiraltintas.atlassian.net/browse/CIHD-16
-- Approval evidence comment: https://kadiraltintas.atlassian.net/browse/CIHD-16?focusedCommentId=10021
+- Approval evidence comment: https://kadiraltintas.atlassian.net/browse/CIHD-16?focusedCommentId=10197
 
 The approval date is recorded solely as actual approval evidence.
 The original planned schedule remains unchanged.
