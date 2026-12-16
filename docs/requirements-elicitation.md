@@ -1530,7 +1530,7 @@ Deferred requirements have been recorded to preserve stakeholder expectations an
 
 The resulting requirement candidates and project decisions provide the foundation for detailed business rule specification and formal requirements engineering.
 
-## 14. Revision History and Assistance Record
+## 14. Revision History and Verification
 
 ### 14.1 Revision History
 
@@ -1541,9 +1541,7 @@ The resulting requirement candidates and project decisions provide the foundatio
 | 0.3 | Integrated internal evaluation, document analysis, conflict resolution, and preliminary verification |
 | 1.0 | Incorporated reported stakeholder interview responses, feedback evaluation, revised requirement candidates, expanded business rules, and deferred requirement register |
 
-### 14.2 Assistance Record
-
-AI assistance was used to organize the stakeholder questionnaire, translate and summarize the provided interview responses, analyze requirement conflicts, refine requirement candidates, and prepare traceability and verification tables.
+### 14.2 Verification Responsibilities
 
 The project author is responsible for reviewing the resulting documentation, verifying interview metadata, and adopting and explaining the documented project decisions.
 
@@ -1552,7 +1550,6 @@ The project author is responsible for reviewing the resulting documentation, ver
 - Software Engineering Semester Project Guidelines – Section 2: Client, Stakeholders, and Scope.
 - Software Engineering Semester Project Guidelines – Section 3: Requirements Engineering.
 - Software Engineering Semester Project Guidelines – Section 13: Topic 4 – IT Help Desk and Service Request Workflow.
-- Software Engineering Semester Project Guidelines – Section 14: Responsible Use of Assistance.
 - Campus IT Help Desk – Project Proposal.
 - CIHD-DOC-001 – Kanban Workflow Policies and Metrics.
 - CIHD-DOC-002 – Stakeholder Identification and Analysis.

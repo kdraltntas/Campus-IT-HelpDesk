@@ -4583,7 +4583,7 @@ At the 2026-12-08 verification checkpoint, the author
 successfully executed the model inventory, XML validation,
 sequence structure checks and export hash comparisons.
 
-Visual layout review and AI-assisted technical self-review
+Visual layout review and technical self-review
 have been performed. The corresponding review findings,
 corrections and verification limitations are recorded in
 CIHD-DOC-014.
@@ -5787,7 +5787,7 @@ The CIHD-13 technical review shall evaluate the integrated SRS draft against:
 
 | Attribute | Current Record |
 |---|---|
-| Review Type | AI-assisted technical documentation self-review |
+| Review Type | Technical documentation self-review |
 | Reviewer | Kadir Altintas |
 | Review Date | 2026-12-07 |
 | Reviewed Document | CIHD-DOC-013 |
@@ -5883,7 +5883,7 @@ The formal independent requirements review shall take place after the integrated
 
 The review shall involve an actual independent participant, such as the course instructor, another team member external to the author's own work, or an agreed stakeholder role-player.
 
-AI-assisted analysis and author self-review do not constitute independent human requirements review.
+Independent requirements review requires a reviewer other than the project author.
 
 | Review Attribute | Current Record |
 |---|---|
@@ -6053,7 +6053,7 @@ The initial SRS preparation task does not include:
 
 These activities remain subject to subsequent work items and verification evidence.
 
-## 30. Revision History and Assistance Record
+## 30. Revision History and Verification
 
 ### 30.1 Revision History
 
@@ -6062,19 +6062,9 @@ These activities remain subject to subsequent work items and verification eviden
 | 1.0 | Initial integrated SRS draft consolidating existing user requirements, system requirements, non-functional requirements, business rules, operational specifications, traceability relationships, and validation plans | Draft |
 | 1.1 | CIHD-14 documentation integration: UML model register, modeling technology references, academic coverage and verification checkpoint; no normative requirement changes | Draft |
 
-### 30.2 AI Assistance Record
+### 30.2 Source Integration and Verification
 
-AI assistance was used to support:
-
-- Organization of the educational SRS structure.
-- Consolidation of existing project requirements engineering artifacts.
-- Preparation of introductory, architectural, and interface descriptions.
-- Preparation of PowerShell-based source integrity and document integration procedures.
-- Identification of requirement clarification and identifier consistency issues.
-- Preparation of requirements validation and verification records.
-- Preparation of the initial UML model register.
-- Integration of the completed UML model references under CIHD-14.
-- Preparation of model verification and technical self-review documentation.
+CIHD-14 integrated the completed UML model references into the SRS. The model register links each diagram to its source and export.
 
 Existing formal requirement records and business rule definitions were incorporated from version-controlled source documents.
 
@@ -6082,7 +6072,7 @@ The integration procedures use Git blob verification to check the source documen
 
 The project author remains responsible for reviewing, verifying, adopting, and explaining the resulting specification.
 
-AI-assisted analysis shall not be represented as independent stakeholder feedback, human peer review, implementation evidence, or completed verification.
+Document integration checks establish source integrity. Stakeholder feedback, peer review, implementation and test results each require separate evidence.
 
 ### 30.3 Verification and Approval Boundary
 

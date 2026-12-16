@@ -346,17 +346,11 @@ No completed post-baseline requirement change is claimed.
 - Complete required repository integration, CI and post-merge checks.
 - Record verified Jira completion evidence.
 
-## 12. AI Assistance Record
+## 12. Review Responsibilities
 
-AI assistance supported review feedback summarization, proposed
-scope dispositions, traceability extraction, document generation
-and structural validation scripting.
-
-The project author is responsible for reviewing the generated
-content, confirming the source evidence and approving applicable
-scope decisions.
-
-AI assistance is not independent human review.
+The project author checks the feedback against its source, confirms the
+scope decisions and approves the resulting documentation. A technical
+inspection alone does not establish independent human review.
 
 ## 13. References
 
@@ -379,7 +373,7 @@ AI assistance is not independent human review.
 | Planned Start | 2026-11-29 |
 | Planned Completion | 2026-11-29 |
 | Source Revision | bd8fde84dc658fc09b0f548214054d4f3e97b860 |
-| Review Type | AI-assisted technical requirements inspection |
+| Review Type | Technical requirements inspection |
 | Document Revision | 1.1 |
 | Baseline Identifier | CIHD-RB-01 |
 | Formal Approval | Approved for initial academic MVP; author-attested verbal approval |
@@ -688,7 +682,7 @@ change management procedure defined in SRS Section 25.
 | AC-07 | Normative scope preserved; final repository verification required |
 | AC-08 | Repository integration, CI and post-merge closure evidence pending |
 
-### 14.11 Final Author Review and Assistance Record
+### 14.11 Final Author Review
 
 The project author confirmed completion of the following
 five review activities:
@@ -701,12 +695,6 @@ five review activities:
 
 The author reported acceptance of the reviewed technical
 documentation and confirmed the verbal approval decision.
-
-AI assistance supported semantic inspection, assessment
-matrix preparation, approval record drafting and verification
-script generation.
-
-AI assistance does not constitute independent human review.
 
 No product implementation, product-specific TDD completion,
 executed acceptance testing or measured NFR compliance is

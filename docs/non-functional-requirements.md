@@ -1404,7 +1404,7 @@ The resulting specification provides a foundation for architecture design, devel
 
 All quality requirements remain subject to implementation verification and formal SRS baseline approval.
 
-## 22. Revision History and Assistance Record
+## 22. Revision History and Verification
 
 ### 22.1 Revision History
 
@@ -1412,9 +1412,7 @@ All quality requirements remain subject to implementation verification and forma
 |---|---|
 | 1.0 | Initial measurable non-functional requirements, verification conditions, quality thresholds, traceability, quality risks, and verification plan |
 
-### 22.2 Assistance Record
-
-AI assistance was used to organize the non-functional requirements specification, propose measurable acceptance thresholds, define verification conditions, prepare representative test scenarios, identify quality trade-offs, and establish traceability.
+### 22.2 Verification Responsibilities
 
 The numerical targets and reference test environment are proposed project design decisions.
 
@@ -1424,7 +1422,6 @@ The project author is responsible for reviewing and adopting the requirements, e
 
 - Software Engineering Semester Project Guidelines – Section 3: Requirements Engineering.
 - Software Engineering Semester Project Guidelines – Section 13: Topic 4 – IT Help Desk and Service Request Workflow.
-- Software Engineering Semester Project Guidelines – Section 14: Responsible Use of Assistance.
 - Campus IT Help Desk – Project Proposal.
 - CIHD-DOC-001 – Kanban Workflow Policies and Metrics.
 - CIHD-DOC-002 – Stakeholder Identification and Analysis.

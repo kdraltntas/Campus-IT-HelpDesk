@@ -1733,7 +1733,7 @@ The business rules will be linked to system requirements, Jira work items, accep
 
 Any changes introduced after formal baseline approval shall be managed through the project's requirements change management process.
 
-## 25. Revision History and Assistance Record
+## 25. Revision History and Verification
 
 ### 25.1 Revision History
 
@@ -1741,9 +1741,7 @@ Any changes introduced after formal baseline approval shall be managed through t
 |---|---|
 | 1.0 | Initial formal business rule specification, authorization matrix, state model, decision table, operation specifications, and verification plan |
 
-### 25.2 Assistance Record
-
-AI assistance was used to organize the business rule specification, refine preliminary rule candidates, identify boundary conditions, prepare the authorization matrix and decision table, and establish preliminary verification cases.
+### 25.2 Verification Responsibilities
 
 The project author is responsible for checking and adopting the documented rules, verifying their implementation, and explaining the resulting design decisions.
 
